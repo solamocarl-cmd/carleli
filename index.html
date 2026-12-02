@@ -628,6 +628,129 @@ button.list-row:hover{background:var(--surface-2)}
 .install-card strong{display:block;font-size:14.5px}
 .install-card span{font-size:12.5px;color:var(--muted);line-height:1.4}
 
+/* Plan picker (Basic / Pro) */
+.plan-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.plan-opt{text-align:left;padding:14px 12px;border-radius:16px;background:var(--surface);border:1.5px solid var(--line-2);display:flex;flex-direction:column;gap:4px;min-width:0;transition:border-color .2s,background .2s,transform .15s}
+.plan-opt:active{transform:scale(.98)}
+.plan-opt.on{border-color:var(--gold);background:linear-gradient(160deg,var(--gold-soft),var(--surface) 70%);box-shadow:0 0 0 3px var(--gold-soft)}
+.plan-top{display:flex;align-items:center;justify-content:space-between;gap:6px}
+.plan-top b{font-size:16px}
+.plan-badge{font-size:10px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--gold);background:var(--gold-soft);padding:3px 7px;border-radius:999px}
+.plan-price{font-size:22px;font-weight:800;letter-spacing:-.03em}
+.plan-price small{font-size:12px;font-weight:600;color:var(--muted)}
+.plan-tag{font-size:12px;color:var(--muted);line-height:1.35;min-height:32px}
+.plan-opt ul{list-style:none;margin:6px 0 0;padding:0;display:grid;gap:6px}
+.plan-opt li{display:flex;gap:6px;font-size:12px;line-height:1.35;color:var(--ink-2)}
+.plan-opt li .ic{width:14px;height:14px;flex:0 0 14px;color:var(--gold);stroke-width:2.4;margin-top:1px}
+.paywall .plan-opt{background:color-mix(in srgb,var(--surface) 92%,transparent)}
+
+/* Train switch (Programs | Exercises) */
+.train-switch{margin:0 0 16px;max-width:360px}
+@media(min-width:900px){.train-switch{display:none}}
+
+/* Progression assistant + effort */
+.last-time{display:flex;align-items:center;gap:7px;font-size:12.5px;color:var(--muted);margin:2px 0 10px}
+.last-time b{color:var(--ink-2)}
+.prog{display:flex;gap:12px;padding:12px;border-radius:14px;margin-bottom:12px;background:var(--surface-2);border:1px solid var(--line)}
+.prog.up{background:var(--green-soft);border-color:color-mix(in srgb,var(--green) 30%,transparent)}
+.prog.hold,.prog.repeat{background:var(--amber-soft);border-color:color-mix(in srgb,var(--amber) 28%,transparent)}
+.prog-ic{width:34px;height:34px;flex:0 0 34px;border-radius:10px;display:grid;place-items:center;background:var(--surface);color:var(--ink-2)}
+.prog.up .prog-ic{color:var(--green)}.prog.hold .prog-ic,.prog.repeat .prog-ic{color:var(--amber)}
+.prog-t{flex:1;min-width:0;display:grid;gap:3px}
+.prog-t strong{font-size:14.5px}
+.prog-t>span{font-size:12.5px;color:var(--ink-2);line-height:1.45}
+.prog-btns{display:flex;gap:6px;align-items:center;margin-top:6px;flex-wrap:wrap}
+.up-chip{display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:700;color:var(--green);background:var(--green-soft);padding:4px 8px;border-radius:999px;white-space:nowrap}
+.swapped{display:flex;align-items:center;gap:5px;font-size:11.5px!important;color:var(--gold)!important}
+.effort{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 12px;font-size:12.5px;color:var(--muted);font-weight:600}
+.seg-mini{display:flex;gap:4px;padding:3px;border-radius:11px;background:var(--surface-2);border:1px solid var(--line)}
+.seg-mini button{height:30px;padding:0 12px;border-radius:8px;font-size:12.5px;font-weight:600;color:var(--muted)}
+.seg-mini button.on{background:var(--surface);color:var(--ink);box-shadow:0 0 0 1px var(--line-2)}
+.log.skipped{opacity:.6}
+.log.skipped .log-head{cursor:default}
+.log.skipped .check{border-style:dashed;color:var(--faint)}
+.log.skipped .check .ic{width:13px;height:13px}
+
+/* Smart replacement */
+.alt-list{display:grid;gap:8px}
+.alt{display:flex;gap:12px;align-items:flex-start;padding:13px;border-radius:14px;background:var(--surface);border:1px solid var(--line)}
+.alt-main{flex:1;min-width:0}
+.alt-top{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.alt h4{font-size:14.5px}
+.alt ul{list-style:none;margin:6px 0 0;padding:0;display:grid;gap:3px}
+.alt li{font-size:12.5px;color:var(--ink-2);padding-left:14px;position:relative}
+.alt li::before{content:"";position:absolute;left:2px;top:7px;width:5px;height:5px;border-radius:50%;background:var(--red)}
+.alt-cue{font-size:12px;color:var(--muted);margin-top:6px;line-height:1.45}
+
+/* Missed workout */
+.missed{padding:14px;border-radius:var(--r-lg);margin-bottom:14px;background:linear-gradient(120deg,var(--amber-soft),transparent 80%),var(--surface);border:1px solid color-mix(in srgb,var(--amber) 30%,transparent)}
+.missed-top{display:flex;gap:12px}
+.missed-ic{width:38px;height:38px;flex:0 0 38px;border-radius:11px;display:grid;place-items:center;background:var(--surface);color:var(--amber)}
+.missed strong{display:block;font-size:14.5px}
+.missed-top span{font-size:12.5px;color:var(--muted)}
+.missed-btns{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+
+/* Pro coach card */
+.coach-card{margin-top:14px;padding:16px;border-radius:var(--r-lg);background:radial-gradient(120% 120% at 100% 0%,var(--gold-soft),transparent 55%),var(--surface);border:1px solid color-mix(in srgb,var(--gold) 28%,transparent)}
+.coach-top{display:flex;align-items:center;gap:12px}
+.coach-top>div{flex:1;min-width:0}
+.coach-top strong{display:block;font-size:15px}
+.coach-top span{font-size:12.5px;color:var(--muted)}
+.coach-av{width:42px;height:42px;flex:0 0 42px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:14px;color:var(--gold);background:var(--gold-soft);border:1px solid color-mix(in srgb,var(--gold) 35%,transparent)}
+.coach-card p{font-size:13.5px;color:var(--ink-2);margin:12px 0}
+.coach-btns{display:flex;gap:8px;flex-wrap:wrap}
+.ck-preview{white-space:pre-wrap;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12px;line-height:1.5;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px;margin:4px 0 8px;color:var(--ink-2)}
+#ckEnergy button{font-size:12px;padding:0 2px}
+
+/* Nutrition */
+.food-day{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px;text-align:center}
+.food-day b{font-size:16px}
+.kcal-big{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+.kcal-big span{font-size:34px;font-weight:800;letter-spacing:-.04em}
+.kcal-big small{font-size:13px;color:var(--muted);font-weight:600}
+.macro-bar{position:relative;height:8px;border-radius:999px;background:var(--surface-3);margin:10px 0 4px;overflow:visible}
+.macro-bar span{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,#ff6b71,var(--red));transition:width .5s var(--ease)}
+.macro-bar.p span{background:linear-gradient(90deg,#5fd896,var(--green))}
+.macro-bar i{position:absolute;top:-3px;width:2px;height:14px;background:var(--ink-2);border-radius:2px;opacity:.5}
+.macros{display:grid;grid-template-columns:1.6fr 1fr 1fr;gap:12px;margin-top:14px}
+.macros span{display:block;font-size:11.5px;color:var(--muted);font-weight:600}
+.macros b{font-size:17px;font-weight:800}
+.macros b small{font-size:11.5px;color:var(--muted);font-weight:600}
+.food-setup-cta{text-align:left}
+.photo-soon{display:flex;gap:12px;align-items:center;margin-top:12px;padding:14px;border-radius:var(--r-md);border:1px dashed var(--line-2);background:var(--surface)}
+.photo-soon strong{display:block;font-size:14px}
+.photo-soon span{font-size:12.5px;color:var(--muted)}
+.meal{padding:14px;border-radius:var(--r-md);background:var(--surface);border:1px solid var(--line)}
+.meal-head{display:flex;align-items:center;gap:10px}
+.meal-head h3{font-size:15px;font-weight:700;margin-right:auto}
+.meal-head .muted{font-size:12.5px;font-weight:600}
+.meal-empty{font-size:12.5px;color:var(--faint);margin-top:8px}
+.food-row{display:flex;align-items:center;gap:10px;padding:10px 0 0;margin-top:10px;border-top:1px solid var(--line)}
+.food-row .t,.food-pick .t{flex:1;min-width:0}
+.food-row .t b,.food-pick .t b{display:block;font-size:13.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.food-row .t span,.food-pick .t span{font-size:12px;color:var(--muted)}
+.food-row .v,.food-pick .v{text-align:right}
+.food-row .v b,.food-pick .v b{display:block;font-size:14px}
+.food-row .v span,.food-pick .v span{font-size:11.5px;color:var(--muted);white-space:nowrap}
+.food-results{display:grid;gap:6px;max-height:52vh;overflow-y:auto}
+.food-pick{display:flex;align-items:center;gap:10px;width:100%;text-align:left;padding:12px;border-radius:12px;background:var(--surface);border:1px solid var(--line)}
+.food-pick:hover{border-color:var(--line-2)}
+.qty-chips{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.qty-chips .input{width:90px;height:36px;font-size:15px}
+.portion-total{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:14px;padding:12px;border-radius:12px;background:var(--surface);border:1px solid var(--line);text-align:center}
+.portion-total b{display:block;font-size:16px}
+.portion-total span{font-size:11px;color:var(--muted)}
+.idea{display:flex;gap:12px;align-items:center;padding:13px;border-radius:var(--r-md);background:var(--surface);border:1px solid var(--line)}
+.idea>div{flex:1;min-width:0}
+.idea b{display:block;font-size:14px}
+.idea span{display:block;font-size:12.5px;color:var(--muted)}
+.idea em{display:block;font-style:normal;font-size:12px;color:var(--ink-2);margin-top:3px}
+.food-snap{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:13px;border-radius:var(--r-md);background:var(--surface);border:1px solid var(--line)}
+.food-snap>div{flex:1;min-width:0}
+.food-snap strong{display:block;font-size:14px}
+.food-snap span{font-size:12.5px;color:var(--muted)}
+.food-snap>.ic{color:var(--muted)}
+
 </style>
 </head>
 <body>
@@ -641,6 +764,7 @@ button.list-row:hover{background:var(--surface-2)}
       <button data-page="library">Library</button>
       <button data-page="programs">Programs</button>
       <button data-page="week">My Week</button>
+      <button data-page="food">Nutrition</button>
       <button data-page="progress">Progress</button>
     </nav>
     <div class="header-actions">
@@ -656,7 +780,9 @@ button.list-row:hover{background:var(--surface-2)}
   <section class="page active" id="page-home" aria-label="Home">
     <div class="greeting"><div class="eyebrow" id="greetDate"></div><h1 id="greetText">Welcome back</h1></div>
     <div id="trialBanner"></div>
+    <div id="homeMissed"></div>
     <div id="todayCard"></div>
+    <div id="coachCard"></div>
     <div id="installCard"></div>
 
     <div class="section-title"><h2>This week</h2><button class="link" data-goto="week">Open log</button></div>
@@ -667,6 +793,7 @@ button.list-row:hover{background:var(--surface-2)}
       <div class="stat"><div class="k">Best lift</div><div class="v tnum" id="hsBest">—</div></div>
     </div>
 
+    <div id="homeFood" style="margin-top:10px"></div>
     <div class="section-title"><h2>Verse of the day</h2></div>
     <div class="quote"><div class="eyebrow red">Strength for today</div><p id="quoteText"></p><div class="foot" id="quoteFoot"></div></div>
 
@@ -681,6 +808,7 @@ button.list-row:hover{background:var(--surface-2)}
 
   <!-- ============================== LIBRARY ============================== -->
   <section class="page" id="page-library" aria-label="Exercise library">
+    <div class="segmented train-switch"><button data-page="programs">Programs</button><button data-page="library">Exercises</button></div>
     <div class="page-head"><div><h1>Library</h1><p>Tap any exercise for form cues and a video demo.</p></div></div>
     <div class="replace-bar" id="replaceBar" hidden><span data-ic="swap"></span><div><strong>Swap exercise</strong>Pick a replacement for <span id="replaceName"></span>.</div><button class="btn btn-xs" type="button" id="cancelReplace">Cancel</button></div>
     <div class="toolbar">
@@ -702,6 +830,7 @@ button.list-row:hover{background:var(--surface-2)}
 
   <!-- ============================== PROGRAMS ============================== -->
   <section class="page" id="page-programs" aria-label="Programs">
+    <div class="segmented train-switch"><button data-page="programs">Programs</button><button data-page="library">Exercises</button></div>
     <div class="page-head"><div><h1>Programs</h1><p>Add a full split or a single session to your week.</p></div></div>
     <div class="segmented" id="progTabs" role="tablist" style="margin-bottom:16px">
       <button class="active" data-tab="splits" role="tab">Splits</button>
@@ -731,6 +860,7 @@ button.list-row:hover{background:var(--surface-2)}
       <button class="icon-btn" id="nextWeek" type="button" aria-label="Next week"><span data-ic="chevR"></span></button>
     </div>
     <div class="week-strip" id="weekStrip"></div>
+    <div id="weekMissed" style="margin-top:12px"></div>
     <div class="card week-summary">
       <div class="ring-lg" id="weekRing"><b class="tnum">0%</b></div>
       <div class="nums">
@@ -746,6 +876,12 @@ button.list-row:hover{background:var(--surface-2)}
     </div>
     <div id="sessionList"></div>
     <p class="footer-note">Enter the weight used for each set. For bodyweight moves, leave weight blank or enter added load only. Keep the same unit each week.</p>
+  </section>
+
+  <!-- ============================== NUTRITION ============================== -->
+  <section class="page" id="page-food" aria-label="Nutrition">
+    <div class="page-head"><div><h1>Nutrition</h1><p>Simple, Filipino-first food tracking.</p></div></div>
+    <div id="foodBody"></div>
   </section>
 
   <!-- ============================== PROGRESS ============================== -->
@@ -772,9 +908,9 @@ button.list-row:hover{background:var(--surface-2)}
 
 <nav class="tabbar" aria-label="Main">
   <button data-page="home" class="active"><span data-ic="home"></span>Home</button>
-  <button data-page="library"><span data-ic="dumbbell"></span>Library</button>
-  <button data-page="programs"><span data-ic="layers"></span>Programs</button>
+  <button data-page="programs" data-also="library"><span data-ic="dumbbell"></span>Train</button>
   <button data-page="week"><span data-ic="calendar"></span>My Week</button>
+  <button data-page="food"><span data-ic="target"></span>Food</button>
   <button data-page="progress"><span data-ic="trend"></span>Progress</button>
 </nav>
 
@@ -813,7 +949,7 @@ button.list-row:hover{background:var(--surface-2)}
         </ul>
       </div>
       <div class="gate-cta">
-        <div class="trial-pill"><span data-ic="sparkle"></span><span><b id="gateTrialDays">5 days free</b>, then <span id="gatePrice">$29.99/month</span></span></div>
+        <div class="trial-pill"><span data-ic="sparkle"></span><span><b id="gateTrialDays">5 days free</b>, then <span id="gatePrice">from ₱399/month</span></span></div>
         <button class="btn btn-primary btn-block" type="button" data-gate="signup">Start free trial</button>
         <button class="btn btn-ghost btn-block" type="button" data-gate="signin">I already have an account</button>
       </div>
@@ -832,6 +968,7 @@ button.list-row:hover{background:var(--surface-2)}
           <div class="field"><span class="label">Units</span><div class="segmented unit-toggle" id="suUnit"><button type="button" class="active" data-unit="kg">kg</button><button type="button" data-unit="lb">lb</button></div></div>
         </div>
         <div class="timeline" id="suTimeline"></div>
+        <label class="checkbox"><input type="checkbox" id="suAdult"><span>I'm 18 or older.</span></label>
         <label class="checkbox"><input type="checkbox" id="suAgree"><span id="suAgreeText">I understand my free trial ends after 5 days, and an active membership is needed to keep using the app.</span></label>
         <button class="btn btn-primary btn-block" type="submit" id="suSubmit">Start 5-day free trial</button>
       </form>
@@ -856,21 +993,13 @@ button.list-row:hover{background:var(--surface-2)}
 <div class="gate paywall" id="paywall" aria-label="Membership required">
   <div class="gate-inner">
     <div class="pw-lock"><span data-ic="lock"></span></div>
+    <span id="pwDemo" class="demo-tag" style="align-self:flex-start;margin-bottom:12px" hidden>Demo billing</span>
     <h2 id="pwTitle">Your free trial has ended</h2>
     <p class="lead" id="pwLead" style="margin-top:8px">Keep your plan, logs and progress going with a CARLELI membership.</p>
-    <div class="member-card" style="margin-top:22px">
-      <div class="row"><div class="tier"><span data-ic="crown"></span>Membership</div><span id="pwDemo" class="status" hidden>Demo</span></div>
-      <h3 id="pwPrice">$29.99<span style="font-size:15px;font-weight:600;color:rgba(244,236,220,.7)"> / month</span></h3>
-      <div class="price">Paid monthly via GCash · no lock-in</div>
-      <ul class="pw-features">
-        <li><span data-ic="check"></span>All programs, splits &amp; the custom builder</li>
-        <li><span data-ic="check"></span>Full exercise library with demos</li>
-        <li><span data-ic="check"></span>Weekly logging, reports &amp; progress charts</li>
-        <li><span data-ic="check"></span>Direct check-ins with your coach</li>
-      </ul>
-    </div>
+    <div id="pwPlans" style="margin-top:22px"></div>
+    <p class="muted" style="font-size:12.5px;text-align:center;margin-top:10px">Paid monthly via GCash, Maya or your bank app · no lock-in</p>
     <div class="gate-cta">
-      <button class="btn btn-gold btn-block" id="pwSubscribe" type="button">Pay monthly</button>
+      <button class="btn btn-gold btn-block" id="pwSubscribe" type="button">Continue</button>
       <button class="btn btn-ghost btn-block" id="pwRestore" type="button">I have an access code</button>
     </div>
     <div class="pw-links">
@@ -883,9 +1012,9 @@ button.list-row:hover{background:var(--surface-2)}
 
 <script>
 /* CARLELI membership access codes — shared by the app and the coach code generator.
-   A code looks like  CRL-270102-K7PQ2M
+   A code looks like  CRL-270102-K7PQ2M  (Basic)  or  PRO-270102-K7PQ2M  (Pro)
      270102  = valid-until date (YYMMDD → 2 Jan 2027)
-     K7PQ2M  = HMAC-SHA256 signature of  email|date  with the coach's secret.
+     K7PQ2M  = HMAC-SHA256 signature of  email|date  (Basic) or  email|date|pro  (Pro).
    A code only works for the email it was made for, and only until its date. */
 const CODE_ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 const _isPrime = n => { for (let i = 2; i * i <= n; i++) if (n % i === 0) return false; return n > 1; };
@@ -921,23 +1050,23 @@ function hmacSha256(key, msg) {
 const _utf8 = s => new TextEncoder().encode(s);
 const normEmail = e => String(e || '').trim().toLowerCase();
 function ymdOf(d) { return String(d.getFullYear() % 100).padStart(2, '0') + String(d.getMonth() + 1).padStart(2, '0') + String(d.getDate()).padStart(2, '0'); }
-function codeSignature(secret, email, ymd) {
-  const h = hmacSha256(_utf8(secret), _utf8(normEmail(email) + '|' + ymd));
+function codeSignature(secret, email, ymd, plan) {
+  const h = hmacSha256(_utf8(secret), _utf8(normEmail(email) + '|' + ymd + (plan === 'pro' ? '|pro' : '')));
   let bits = ((h[0] << 24) | (h[1] << 16) | (h[2] << 8) | h[3]) >>> 0, s = '';
   for (let i = 0; i < 6; i++) { s += CODE_ALPHABET[(bits >>> (27 - i * 5)) & 31]; }
   return s;
 }
-function makeAccessCode(secret, email, untilDate) { const ymd = ymdOf(untilDate); return `CRL-${ymd}-${codeSignature(secret, email, ymd)}`; }
-/* Returns {ok:true, until:Date(end of that day)} or {ok:false, error:'format'|'mismatch'} */
+function makeAccessCode(secret, email, untilDate, plan) { const ymd = ymdOf(untilDate); return `${plan === 'pro' ? 'PRO' : 'CRL'}-${ymd}-${codeSignature(secret, email, ymd, plan)}`; }
+/* Returns {ok:true, plan:'basic'|'pro', until:Date(end of that day)} or {ok:false, error:'format'|'mismatch'} */
 function checkAccessCode(secret, email, input) {
-  const m = String(input || '').toUpperCase().replace(/[\s_]/g, '').replace(/O/g, '0').replace(/I/g, '1').match(/^CRL-?(\d{6})-?([A-Z2-9]{6})$/);
+  const m = String(input || '').toUpperCase().replace(/[\s_]/g, '').match(/^(CRL|PRO|PR0)-?([0-9OI]{6})-?([A-Z2-9]{6})$/);
   if (!m) return { ok: false, error: 'format' };
-  const [, ymd, sig] = m;
+  const plan = m[1] === 'CRL' ? 'basic' : 'pro', ymd = m[2].replace(/O/g, '0').replace(/I/g, '1'), sig = m[3];
   const yy = +ymd.slice(0, 2), mm = +ymd.slice(2, 4), dd = +ymd.slice(4, 6);
   const until = new Date(2000 + yy, mm - 1, dd, 23, 59, 59);
   if (mm < 1 || mm > 12 || until.getDate() !== dd) return { ok: false, error: 'format' };
-  if (codeSignature(secret, email, ymd) !== sig) return { ok: false, error: 'mismatch' };
-  return { ok: true, until, code: `CRL-${ymd}-${sig}` };
+  if (codeSignature(secret, email, ymd, plan) !== sig) return { ok: false, error: 'mismatch' };
+  return { ok: true, plan, until, code: `${plan === 'pro' ? 'PRO' : 'CRL'}-${ymd}-${sig}` };
 }
 
 </script>
@@ -1240,12 +1369,14 @@ const splitPrograms=[{id:"arnold",name:"Arnold Split",frequency:6,level:"Advance
 const CONFIG = {
   coachName: 'Coach Carleli',
   coachEmail: 'solamocarl@gmail.com',          // weekly reports, payment notices and support emails go here
-  membership: {
-    name: 'CARLELI Membership',
-    price: 399,                                  // monthly price shown in the app
-    currencySymbol: '₱',
-    interval: 'month',
+  // Monthly plans. Basic = the complete self-guided app. Pro = Basic + your personal coaching.
+  plans: {
+    basic: { name: 'Basic', price: 399, tagline: 'The complete self-guided app' },
+    pro: { name: 'Pro', price: 999, tagline: 'Everything in Basic + your personal coach' },
   },
+  currencySymbol: '₱',
+  interval: 'month',
+  coachReplyDays: 2,                             // Pro: promised reply time (business days)
   trialDays: 5,                                  // free-trial length
 
   // GCash QR shown in the app (image: src/gcash-qr.jpg). Clients scan it and send the
@@ -1411,7 +1542,7 @@ const fmtCompact = n => n >= 10000 ? (n / 1000).toFixed(n >= 100000 ? 0 : 1).rep
    ============================================================================ */
 function hash(s) { let h = 2166136261; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return (h >>> 0).toString(36); }
 const SALT = 'carleli.v2.membership';
-const signSub = (email, s) => hash([SALT, email, s.status, s.trialStart, s.trialEnd, s.activatedAt || 0, s.paidUntil || 0, s.code || '', s.source || ''].join('|'));
+const signSub = (email, s) => hash([SALT, email, s.status, s.trialStart, s.trialEnd, s.activatedAt || 0, s.paidUntil || 0, s.code || '', s.source || ''].concat(s.plan === 'pro' ? ['pro'] : []).join('|'));
 function readSub(email) {
   try { const s = JSON.parse(ls.get(K.sub + hash(email)) || 'null'); if (!s) return null; if (s.sig !== signSub(email, s)) s.tampered = true; return s; }
   catch (e) { return null; }
@@ -1424,10 +1555,13 @@ function startTrial(email) {
   if (!L[h]) { L[h] = now; ls.set(K.ledger, JSON.stringify(L)); }
   writeSub(email, { status: 'trialing', trialStart: start, trialEnd: start + CONFIG.trialDays * DAY, lastSeen: now });
 }
-function activateUntil(paidUntil, source, code) {
-  const s = readSub(activeEmail) || {}, now = Date.now();
-  const keep = s.status === 'active' && !s.tampered && s.paidUntil > paidUntil ? s.paidUntil : paidUntil; // never shorten access
-  writeSub(activeEmail, { status: 'active', trialStart: s.trialStart || now, trialEnd: s.trialEnd || now, activatedAt: (s.status === 'active' && s.activatedAt) || now, paidUntil: keep, code: code || s.code || '', source, lastSeen: now });
+function activateUntil(paidUntil, source, code, plan = 'basic') {
+  const s = readSub(activeEmail) || {}, now = Date.now(), cur = s.plan || 'basic';
+  const samePlan = s.status === 'active' && !s.tampered && cur === plan && now < (s.paidUntil || 0);
+  const keep = samePlan && s.paidUntil > paidUntil ? s.paidUntil : paidUntil; // a same-plan code never shortens access
+  const rec = { status: 'active', trialStart: s.trialStart || now, trialEnd: s.trialEnd || now, activatedAt: (s.status === 'active' && s.activatedAt) || now, paidUntil: keep, code: code || s.code || '', source, lastSeen: now };
+  if (plan === 'pro') rec.plan = 'pro';
+  writeSub(activeEmail, rec);
   return keep;
 }
 function access() {
@@ -1441,7 +1575,7 @@ function access() {
   if (s.status === 'active') {
     if (!s.paidUntil || now >= s.paidUntil) return { state: 'expired', reason: 'lapsed', sub: s };
     const left = s.paidUntil - now;
-    return { state: 'active', sub: s, daysLeft: Math.ceil(left / DAY), renewSoon: left <= 3 * DAY };
+    return { state: 'active', plan: s.plan === 'pro' ? 'pro' : 'basic', sub: s, daysLeft: Math.ceil(left / DAY), renewSoon: left <= 3 * DAY };
   }
   if (s.status === 'trialing' && now < s.trialEnd) {
     const left = s.trialEnd - now;
@@ -1449,35 +1583,50 @@ function access() {
   }
   return { state: 'expired', reason: 'trial', sub: s };
 }
-const priceText = () => { const p = CONFIG.membership.price; return CONFIG.membership.currencySymbol + (Number.isInteger(p) ? p.toLocaleString() : p.toFixed(2)); };
-const priceLabel = () => `${priceText()}/${CONFIG.membership.interval}`;
+const planOf = id => CONFIG.plans[id] || CONFIG.plans.basic;
+const priceText = (plan = 'basic') => { const p = planOf(plan).price; return CONFIG.currencySymbol + (Number.isInteger(p) ? p.toLocaleString() : p.toFixed(2)); };
+const priceLabel = (plan = 'basic') => `${priceText(plan)}/${CONFIG.interval}`;
+const fromPrice = () => `from ${priceLabel('basic')}`;
+const isPro = (a = access()) => a.state === 'active' && a.plan === 'pro';
+const PLAN_FEATURES = {
+  basic: ['Programs, splits & the exercise library', 'Smart swaps, progression tips & missed-workout help', 'Nutrition with Filipino foods', 'Weekly log, reports & progress charts'],
+  pro: ['Everything in Basic', 'Weekly check-in reviewed by your coach', 'Written feedback & next steps every week', `Coach messages, replies within ${CONFIG.coachReplyDays} business days`],
+};
+function planPickerHTML(sel) {
+  return `<div class="plan-grid" role="radiogroup" aria-label="Choose a plan">${['basic', 'pro'].map(id => `<button type="button" class="plan-opt ${id} ${sel === id ? 'on' : ''}" role="radio" aria-checked="${sel === id}" data-plan="${id}"><div class="plan-top"><b>${esc(planOf(id).name)}</b>${id === 'pro' ? '<span class="plan-badge">Coach</span>' : ''}</div><div class="plan-price">${priceText(id)}<small>/${esc(CONFIG.interval)}</small></div><div class="plan-tag">${esc(planOf(id).tagline)}</div><ul>${PLAN_FEATURES[id].map(f => `<li>${ic('check')}${esc(f)}</li>`).join('')}</ul></button>`).join('')}</div>`;
+}
 const accessEnds = a => a.state === 'active' ? a.sub.paidUntil : a.state === 'trialing' ? a.sub.trialEnd : null;
 
 /* ------------------------------------------------ pay → notify coach → enter code */
-function openPaySheet(focusCode) {
+let payPlan = 'basic';
+function openPaySheet(focusCode, plan) {
   const a = access(), ends = accessEnds(a);
+  payPlan = plan || (a.state === 'active' ? a.plan : payPlan) || 'basic';
+  const P = payPlan;
   openSheet('Membership', `
-    <div class="member-card" style="margin-bottom:18px"><div class="row"><div class="tier">${ic('crown')}Monthly membership</div>${DEMO_BILLING ? '<span class="status">Demo</span>' : ''}</div><h3>${priceText()}<span style="font-size:15px;font-weight:600;color:rgba(244,236,220,.7)"> / ${esc(CONFIG.membership.interval)}</span></h3><div class="price">${CONFIG.gcashQr ? 'GCash · Maya · bank apps via QR Ph' : 'GCash · Maya · Credit or debit card'}</div>${ends ? `<div class="fine" style="margin-top:10px">${a.state === 'active' ? 'Paid through' : 'Free trial ends'} <b style="color:#fff">${esc(fmtDate(ends))}</b>${a.state === 'active' ? ' · paying early adds a month on top' : ''}</div>` : ''}</div>
+    ${planPickerHTML(P)}
+    <div class="member-card" style="margin:14px 0 18px"><div class="row"><div class="tier">${ic('crown')}${esc(planOf(P).name)} · monthly</div>${DEMO_BILLING ? '<span class="status">Demo</span>' : ''}</div><h3>${priceText(P)}<span style="font-size:15px;font-weight:600;color:rgba(244,236,220,.7)"> / ${esc(CONFIG.interval)}</span></h3><div class="price">${CONFIG.gcashQr ? 'GCash · Maya · bank apps via QR Ph' : 'GCash · Maya · Credit or debit card'}</div>${ends ? `<div class="fine" style="margin-top:10px">${a.state === 'active' ? `${esc(planOf(a.plan).name)} paid through` : 'Free trial ends'} <b style="color:#fff">${esc(fmtDate(ends))}</b>${a.state === 'active' ? (a.plan === P ? ' · paying early adds a month on top' : ' · your coach will switch your plan') : ''}</div>` : ''}</div>
     <ol class="pay-steps">
-      <li><span class="n">1</span><div><strong>${CONFIG.gcashQr ? `Send ${priceText()} via GCash` : `Pay ${priceText()} online`}</strong>${CONFIG.gcashQr ? `<span>Scan the QR with GCash, Maya or your bank app and enter exactly <b>${priceText()}</b>.</span>
+      <li><span class="n">1</span><div><strong>${CONFIG.gcashQr ? `Send ${priceText(P)} via GCash` : `Pay ${priceText(P)} online`}</strong>${CONFIG.gcashQr ? `<span>Scan the QR with GCash, Maya or your bank app and enter exactly <b>${priceText(P)}</b>.</span>
         <div class="qr-card"><img src="${GCASH_QR_SRC}" alt="GCash QR code for ${esc(CONFIG.gcashName)}" width="585" height="775"></div>
         <span class="qr-help">Paying from this same phone? ${IS_ARTIFACT ? 'Press and hold the QR to save it' : 'Save the QR (or press and hold it)'}, then in GCash tap <b>Pay QR → Upload QR</b> and choose the saved image.</span>
         <div class="qr-actions">${IS_ARTIFACT ? '' : `<a class="btn btn-gold btn-sm" href="${GCASH_QR_SRC}" download="CARLELI-GCash-QR.jpg">${ic('download')}Save QR</a>`}${CONFIG.paymentPageUrl ? `<button class="btn btn-secondary btn-sm" type="button" data-pay>${ic('card')}Pay by card</button>` : ''}</div>`
-        : `<span>Use <b>${esc(activeEmail)}</b> at checkout so your coach can match your payment.</span><button class="btn btn-gold btn-sm" type="button" data-pay>${DEMO_BILLING ? 'Simulate payment (demo)' : `${ic('card')}Pay ${priceText()} now`}</button>`}</div></li>
+        : `<span>Use <b>${esc(activeEmail)}</b> at checkout so your coach can match your payment.</span><button class="btn btn-gold btn-sm" type="button" data-pay>${DEMO_BILLING ? 'Simulate payment (demo)' : `${ic('card')}Pay ${priceText(P)} now`}</button>`}</div></li>
       <li><span class="n">2</span><div><strong>Tell your coach you've paid</strong><span>Type the reference number from your receipt, then tap the button. An email to your coach opens. Attach a screenshot of the receipt if you can.</span><input class="input ref-input" id="refInput" inputmode="numeric" autocomplete="off" maxlength="24" placeholder="Reference no. (e.g. 1012 345 678901)" aria-label="Payment reference number"><button class="btn btn-secondary btn-sm" type="button" data-notify>${ic('mail')}I've paid · notify coach</button></div></li>
-      <li><span class="n">3</span><div><strong>Enter your access code</strong><span>Your coach replies with a code like CRL-270102-K7PQ2M.</span><form class="code-row" data-codeform><input class="input" id="codeInput" placeholder="CRL-000000-XXXXXX" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="24" aria-label="Access code"><button class="btn btn-primary" type="submit">Activate</button></form><div class="field-error" id="codeErr"></div></div></li>
+      <li><span class="n">3</span><div><strong>Enter your access code</strong><span>Your coach replies with a code like ${P === 'pro' ? 'PRO' : 'CRL'}-270102-K7PQ2M.</span><form class="code-row" data-codeform><input class="input" id="codeInput" placeholder="CRL-000000-XXXXXX" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="24" aria-label="Access code"><button class="btn btn-primary" type="submit">Activate</button></form><div class="field-error" id="codeErr"></div></div></li>
     </ol>`, body => {
+    body.querySelectorAll('[data-plan]').forEach(b => b.onclick = () => openPaySheet(false, b.dataset.plan));
     body.querySelector('[data-pay]')?.addEventListener('click', payNow);
     body.querySelector('[data-notify]').onclick = () => notifyCoachPaid(body.querySelector('#refInput').value.trim());
     body.querySelector('[data-codeform]').onsubmit = e => { e.preventDefault(); redeemCode(body.querySelector('#codeInput').value); };
     if (focusCode) setTimeout(() => body.querySelector('#codeInput').focus(), 300);
   });
 }
-const subscribe = () => openPaySheet(false);
+const subscribe = plan => openPaySheet(false, plan);
 function payNow() {
   if (DEMO_BILLING) {
-    confirmDialog({ title: 'Demo billing mode', text: `No payment method is connected yet, so nothing is charged. This simulates a paid ${priceLabel()} month on this device so you can preview the experience.`, ok: 'Simulate payment' })
-      .then(ok => { if (!ok) return; const d = new Date(); d.setMonth(d.getMonth() + 1); d.setHours(23, 59, 59, 0); activateUntil(d.getTime(), 'demo'); closeSheet(); enforce(); renderHome(); toast('Membership active · demo mode', 'ok'); });
+    confirmDialog({ title: 'Demo billing mode', text: `No payment method is connected yet, so nothing is charged. This simulates a paid ${planOf(payPlan).name} month (${priceLabel(payPlan)}) on this device so you can preview the experience.`, ok: 'Simulate payment' })
+      .then(ok => { if (!ok) return; const d = new Date(); d.setMonth(d.getMonth() + 1); d.setHours(23, 59, 59, 0); activateUntil(d.getTime(), 'demo', '', payPlan); closeSheet(); enforce(); renderHome(); toast('Membership active · demo mode', 'ok'); });
     return;
   }
   let url; try { url = new URL(CONFIG.paymentPageUrl); } catch (e) { toast('The payment page link in settings is not valid', 'warn'); return; }
@@ -1485,19 +1634,19 @@ function payNow() {
 }
 function notifyCoachPaid(ref) {
   const a = access(), ends = accessEnds(a);
-  const subject = `CARLELI payment sent · ${state.profile.name || activeEmail}`;
-  const body = [`Hi ${state.profile.coach || CONFIG.coachName},`, '', `I've paid my ${priceLabel()} CARLELI membership${CONFIG.gcashQr ? ' via GCash' : ''}.`, '', `Name: ${state.profile.name || '—'}`, `App email: ${activeEmail}`, `Paid on: ${fmtDate(Date.now())}`, `Amount: ${priceText()}`, `Reference no.: ${ref || '(see attached receipt)'}`, `Current access ends: ${ends ? fmtDate(ends) : 'already ended'}`, '', 'Please send my access code. Thank you!'].join('\n');
-  sendEmail(subject, body, { title: 'Payment notice', after: { label: 'Enter access code', run: () => openPaySheet(true) } });
+  const subject = `CARLELI ${planOf(payPlan).name} payment sent · ${state.profile.name || activeEmail}`;
+  const body = [`Hi ${state.profile.coach || CONFIG.coachName},`, '', `I've paid for CARLELI ${planOf(payPlan).name} (${priceLabel(payPlan)})${CONFIG.gcashQr ? ' via GCash' : ''}.`, '', `Name: ${state.profile.name || '—'}`, `App email: ${activeEmail}`, `Paid on: ${fmtDate(Date.now())}`, `Plan: ${planOf(payPlan).name}`, `Amount: ${priceText(payPlan)}`, `Reference no.: ${ref || '(see attached receipt)'}`, `Current access ends: ${ends ? fmtDate(ends) : 'already ended'}`, '', 'Please send my access code. Thank you!'].join('\n');
+  sendEmail(subject, body, { title: 'Payment notice', after: { label: 'Enter access code', run: () => openPaySheet(true, payPlan) } });
 }
 function redeemCode(input) {
   const err = $('codeErr'), field = $('codeInput');
   const r = checkAccessCode(CONFIG.accessSecret, activeEmail, input);
   const fail = msg => { if (err) err.textContent = msg; if (field) { field.classList.add('invalid'); field.focus(); } };
-  if (!r.ok) return fail(r.error === 'format' ? 'That doesn’t look like an access code. It should look like CRL-270102-K7PQ2M.' : `That code wasn’t made for ${activeEmail}. Check the code, or ask your coach to make one for this email.`);
+  if (!r.ok) return fail(r.error === 'format' ? 'That doesn’t look like an access code. It should look like CRL-270102-K7PQ2M (Basic) or PRO-270102-K7PQ2M (Pro).' : `That code wasn’t made for ${activeEmail}. Check the code, or ask your coach to make one for this email.`);
   if (r.until.getTime() <= Date.now()) return fail(`That code expired on ${fmtDate(r.until)}. Ask your coach for this month’s code.`);
-  const until = activateUntil(r.until.getTime(), 'code', r.code);
+  const until = activateUntil(r.until.getTime(), 'code', r.code, r.plan);
   closeSheet(); enforce(); if (activeEmail) renderHome();
-  toast(`Membership active until ${fmtDate(until)}`, 'ok');
+  toast(`${planOf(r.plan).name} active until ${fmtDate(until)}`, 'ok');
 }
 async function copyText(text, el) {
   try { await navigator.clipboard.writeText(text); return true; }
@@ -1537,28 +1686,31 @@ function enforce() {
 function renderSubChip(a) {
   const chip = $('subChip');
   if (a.state === 'trialing') { chip.hidden = false; chip.className = 'chip-status ' + (a.daysLeft <= 1 ? 'urgent' : 'trial'); chip.innerHTML = `<span class="dot"></span>${a.daysLeft}d<span class="txt-long">&nbsp;trial left</span>`; }
-  else if (a.state === 'active') { chip.hidden = false; chip.className = 'chip-status ' + (a.renewSoon ? 'urgent' : 'member'); chip.innerHTML = a.renewSoon ? `<span class="dot"></span>${a.daysLeft}d<span class="txt-long">&nbsp;to renew</span>` : `${ic('crown', 'ic-sm')}Member`; }
+  else if (a.state === 'active') { chip.hidden = false; chip.className = 'chip-status ' + (a.renewSoon ? 'urgent' : 'member'); chip.innerHTML = a.renewSoon ? `<span class="dot"></span>${a.daysLeft}d<span class="txt-long">&nbsp;to renew</span>` : `${ic('crown', 'ic-sm')}${a.plan === 'pro' ? 'Pro' : 'Member'}`; }
   else chip.hidden = true;
 }
 function renderTrialBanner(a) {
   const el = $('trialBanner');
   if (a.state === 'trialing') {
     const ends = fmtDay(new Date(a.sub.trialEnd), { weekday: 'short', month: 'short', day: 'numeric' }), urgent = a.daysLeft <= 1;
-    el.innerHTML = `<div class="trial-banner ${urgent ? 'urgent' : ''}"><div class="ring" style="--p:${a.pct.toFixed(1)}"><b>${a.daysLeft}</b></div><div class="copy"><strong>${a.daysLeft === 1 ? 'Last day of your free trial' : `${a.daysLeft} days left in your free trial`}</strong><span>Ends ${esc(ends)} · then ${priceLabel()}</span></div><button class="btn ${urgent ? 'btn-primary' : 'btn-secondary'} btn-sm" type="button" onclick="subscribe()">Join</button></div>`;
+    el.innerHTML = `<div class="trial-banner ${urgent ? 'urgent' : ''}"><div class="ring" style="--p:${a.pct.toFixed(1)}"><b>${a.daysLeft}</b></div><div class="copy"><strong>${a.daysLeft === 1 ? 'Last day of your free trial' : `${a.daysLeft} days left in your free trial`}</strong><span>Ends ${esc(ends)} · then ${fromPrice()}</span></div><button class="btn ${urgent ? 'btn-primary' : 'btn-secondary'} btn-sm" type="button" onclick="subscribe()">Join</button></div>`;
   } else if (a.state === 'active' && a.renewSoon) {
     const ends = fmtDay(new Date(a.sub.paidUntil), { weekday: 'short', month: 'short', day: 'numeric' }), pct = Math.max(4, Math.min(100, (a.sub.paidUntil - Date.now()) / (3 * DAY) * 100));
-    el.innerHTML = `<div class="trial-banner urgent"><div class="ring" style="--p:${pct.toFixed(1)}"><b>${a.daysLeft}</b></div><div class="copy"><strong>Membership ends in ${a.daysLeft} day${a.daysLeft === 1 ? '' : 's'}</strong><span>Paid through ${esc(ends)} · renew for ${priceText()}</span></div><button class="btn btn-primary btn-sm" type="button" onclick="subscribe()">Renew</button></div>`;
+    el.innerHTML = `<div class="trial-banner urgent"><div class="ring" style="--p:${pct.toFixed(1)}"><b>${a.daysLeft}</b></div><div class="copy"><strong>Membership ends in ${a.daysLeft} day${a.daysLeft === 1 ? '' : 's'}</strong><span>${esc(planOf(a.plan).name)} paid through ${esc(ends)} · renew for ${priceText(a.plan)}</span></div><button class="btn btn-primary btn-sm" type="button" onclick="subscribe(access().plan)">Renew</button></div>`;
   } else el.innerHTML = '';
 }
 function renderPaywall(a) {
-  const t = { trial: ['Your free trial has ended', 'Keep your plan, logs and progress going with a CARLELI membership.'], lapsed: ['Your membership has ended', `Pay this month’s ${priceText()} to pick up right where you left off — your history is still here.`], verify: ["We couldn't verify your access", 'Something about this device’s membership record changed. Enter an access code or contact your coach to restore access.'] }[a.reason] || ['Membership required', ''];
+  const t = { trial: ['Your free trial has ended', 'Keep your plan, logs and progress going with a CARLELI membership.'], lapsed: ['Your membership has ended', 'Pick a plan to continue right where you left off. Your history is still here.'], verify: ["We couldn't verify your access", 'Something about this device’s membership record changed. Enter an access code or contact your coach to restore access.'] }[a.reason] || ['Membership required', ''];
   $('pwTitle').textContent = t[0]; $('pwLead').textContent = t[1];
-  $('pwPrice').firstChild.textContent = priceText();
-  $('pwSubscribe').textContent = `Pay ${priceLabel()}`;
+  if (!$('pwPlans').dataset.sel) $('pwPlans').dataset.sel = a.sub?.plan === 'pro' ? 'pro' : 'basic';
+  const sel = $('pwPlans').dataset.sel;
+  $('pwPlans').innerHTML = planPickerHTML(sel);
+  $('pwPlans').querySelectorAll('[data-plan]').forEach(b => b.onclick = () => { $('pwPlans').dataset.sel = b.dataset.plan; renderPaywall(a); });
+  $('pwSubscribe').textContent = `Continue with ${planOf(sel).name} · ${priceLabel(sel)}`;
   $('pwDemo').hidden = !DEMO_BILLING;
 }
-$('pwSubscribe').onclick = () => openPaySheet(false);
-$('pwRestore').onclick = () => openPaySheet(true);
+$('pwSubscribe').onclick = () => openPaySheet(false, $('pwPlans').dataset.sel || 'basic');
+$('pwRestore').onclick = () => openPaySheet(true, $('pwPlans').dataset.sel || 'basic');
 $('pwExport').onclick = backup;
 $('pwContact').onclick = () => contactCoach('Membership question');
 $('pwSwitch').onclick = () => logout(true);
@@ -1581,7 +1733,7 @@ function renderSignupTimeline() {
   $('suTimeline').innerHTML = `
     <div class="tl-row now"><div class="tl-dot">${ic('sparkle')}</div><div><strong>Today · free trial starts</strong><span>Full access to every program, the library and tracking.</span></div></div>
     <div class="tl-row"><div class="tl-dot">${ic('clock')}</div><div><strong>${esc(endTxt)} · trial ends</strong><span>The app locks until you pay for your first month. Nothing is charged automatically.</span></div></div>
-    <div class="tl-row"><div class="tl-dot">${ic('crown')}</div><div><strong>Membership · ${priceLabel()}</strong><span>Paid monthly with GCash, Maya or card. No lock-in.</span></div></div>`;
+    <div class="tl-row"><div class="tl-dot">${ic('crown')}</div><div><strong>Basic ${priceLabel('basic')} · Pro ${priceLabel('pro')}</strong><span>Paid monthly with GCash, Maya or card. No lock-in.</span></div></div>`;
   $('suAgreeText').textContent = `I understand my free trial ends after ${CONFIG.trialDays} days (${endTxt}) and that an active membership is needed to keep using the app.`;
 }
 let signupUnit = 'kg';
@@ -1594,6 +1746,7 @@ $('signupForm').addEventListener('submit', e => {
   $('suEmail').classList.toggle('invalid', !emailOk); $('suEmailErr').textContent = emailOk ? '' : 'Enter a valid email address';
   if (!name) { $('suName').focus(); return; }
   if (!emailOk) { $('suEmail').focus(); return; }
+  if (!$('suAdult').checked) { toast('CARLELI is for adults 18 and over', 'warn'); return; }
   if (!$('suAgree').checked) { toast('Please tick the box to confirm the trial terms', 'warn'); return; }
   if (accountExists(email)) { login(email); toast('Welcome back — you already have an account here'); return; }
   // Bring over guest-mode data from the original app (one time only).
@@ -1627,13 +1780,13 @@ function logout(skipConfirm) {
 /* ============================================================================
    NAVIGATION
    ============================================================================ */
-const PAGES = ['home', 'library', 'programs', 'week', 'progress'];
+const PAGES = ['home', 'library', 'programs', 'week', 'food', 'progress'];
 function page(p) {
   if (!PAGES.includes(p)) p = 'home';
   currentPage = p;
   document.querySelectorAll('.page').forEach(s => s.classList.toggle('active', s.id === 'page-' + p));
-  document.querySelectorAll('[data-page]').forEach(b => b.classList.toggle('active', b.dataset.page === p));
-  ({ home: renderHome, library: renderLibrary, programs: renderPrograms, week: renderWeek, progress: renderProgress })[p]();
+  document.querySelectorAll('[data-page]').forEach(b => b.classList.toggle('active', b.dataset.page === p || (b.dataset.also || '').split(' ').includes(p)));
+  ({ home: renderHome, library: renderLibrary, programs: renderPrograms, week: renderWeek, food: renderFood, progress: renderProgress })[p]();
   window.scrollTo(0, 0);
   try { history.replaceState(null, '', '#' + p); } catch (e) {}
 }
@@ -1644,7 +1797,7 @@ function goWeekDay(key) { const d = parseKey(key); selectedWeek = getMonday(d); 
 /* ============================================================================
    HOME
    ============================================================================ */
-function dayStatus(items) { if (!items.length) return ''; const done = items.filter(x => x.done).length; return done === items.length ? 'complete' : done ? 'partial' : 'planned'; }
+function dayStatus(all) { const items = all.filter(x => !x.skipped); if (!items.length) return ''; const done = items.filter(x => x.done).length; return done === items.length ? 'complete' : done ? 'partial' : 'planned'; }
 function stripHTML(monday, selected) {
   const items = peekWeek(dateKey(monday)), today = todayKey();
   return weekDates(monday).map(d => {
@@ -1658,7 +1811,7 @@ function renderHome() {
   $('greetDate').textContent = fmtDay(now, { weekday: 'long', month: 'long', day: 'numeric' });
   $('greetText').textContent = `${hr < 12 ? 'Good morning' : hr < 18 ? 'Good afternoon' : 'Good evening'}${first ? ', ' + first : ''}`;
   const monday = getMonday(now), wk = dateKey(monday), items = peekWeek(wk), tk = todayKey();
-  const todays = items.filter(x => x.date === tk);
+  const todays = items.filter(x => x.date === tk && !x.skipped);
   const card = $('todayCard');
   if (todays.length) {
     const labels = [...new Set(todays.map(x => x.sessionLabel || 'Workout'))];
@@ -1671,12 +1824,16 @@ function renderHome() {
     card.innerHTML = `<div class="today"><div class="eyebrow">Today · ${esc(fmtDay(now, { weekday: 'long' }))}</div><h2>${items.length ? 'Rest &amp; recover' : 'Plan your week'}</h2><p>${esc(nextTxt)}</p><div style="display:flex;gap:10px;margin-top:20px"><button class="btn btn-primary" style="flex:1" type="button" onclick="page('programs')">${items.length ? 'Add a session' : 'Browse programs'}</button>${items.length ? `<button class="btn btn-secondary" style="flex:1" type="button" onclick="selectedWeek=getMonday(new Date());dayFilter=null;page('week')">Open week</button>` : `<button class="btn btn-secondary" style="flex:1" type="button" onclick="page('library')">Library</button>`}</div></div>`;
   }
   $('homeStrip').innerHTML = stripHTML(monday, null);
-  $('hsDone').innerHTML = `${items.filter(x => x.done).length}<small>/${items.length}</small>`;
+  const actv = items.filter(x => !x.skipped);
+  $('hsDone').innerHTML = `${actv.filter(x => x.done).length}<small>/${actv.length}</small>`;
   $('hsSets').textContent = loggedSets(items);
   const best = allLifts().reduce((m, x) => Math.max(m, x.weight), 0);
   $('hsBest').innerHTML = best ? `${best}<small>${unit()}</small>` : '—';
   renderQuote();
   renderInstallCard();
+  renderMissed('homeMissed');
+  renderCoachCard();
+  renderFoodSnapshot();
 }
 $('homeStrip').addEventListener('click', e => { const b = e.target.closest('[data-day]'); if (b) goWeekDay(b.dataset.day); });
 function renderQuote() {
@@ -1769,7 +1926,7 @@ function addExercise(id) {
   if (replacingId) {
     const old = findLog(replacingId);
     if (old) {
-      Object.assign(old, { exerciseId: x.id, name: x.name, group: x.group, muscle: x.muscle, movementType: x.movementType, video: x.video || '', sets: Array.from({ length: Math.max(1, Number(old.targetSets) || 3) }, () => ({ reps: '', weight: '' })), done: false });
+      Object.assign(old, { replacedFrom: old.replacedFrom || old.name, effort: '', progDecision: '', exerciseId: x.id, name: x.name, group: x.group, muscle: x.muscle, movementType: x.movementType, video: x.video || '', sets: Array.from({ length: Math.max(1, Number(old.targetSets) || 3) }, () => ({ reps: '', weight: '' })), done: false });
       replacingId = null; save(); openLogs.add(old.id); page('week'); toast(`Swapped to ${x.name}`); return;
     }
     replacingId = null;
@@ -1893,6 +2050,7 @@ function renderWeek() {
   $('thisWeekBtn').hidden = diff === 0;
   $('weekStrip').innerHTML = stripHTML(selectedWeek, dayFilter);
   updateWeekSummary();
+  renderMissed('weekMissed');
   const list = dayFilter ? items.filter(x => x.date === dayFilter) : items;
   const root = $('sessionList');
   if (!items.length) {
@@ -1905,11 +2063,11 @@ function renderWeek() {
     return;
   }
   root.innerHTML = groupsFor(list).map(g => {
-    const d = parseKey(g.date), done = g.items.filter(x => x.done).length, complete = done === g.items.length;
+    const act = g.items.filter(x => !x.skipped), d = parseKey(g.date), done = act.filter(x => x.done).length, complete = act.length > 0 && done === act.length, allSkipped = !act.length;
     const title = g.label ? g.label.split(' · ').slice(-1)[0] : (g.items.length === 1 ? 'Single exercise' : 'Extra exercises');
     const sub = g.label && g.label.includes(' · ') ? g.label.split(' · ').slice(0, -1).join(' · ') + ' · ' : '';
     return `<section class="session ${complete ? 'complete' : ''}" data-group="${esc(g.key)}">
-      <div class="session-head"><div class="session-date"><small>${esc(fmtDay(d, { weekday: 'short' }))}</small><b>${d.getDate()}</b></div><div class="session-title"><h3>${esc(title)}</h3><p>${esc(sub)}${done}/${g.items.length} done</p></div><button class="icon-btn plain sm" type="button" data-gact="menu" aria-label="Session options">${ic('more')}</button></div>
+      <div class="session-head"><div class="session-date"><small>${esc(fmtDay(d, { weekday: 'short' }))}</small><b>${d.getDate()}</b></div><div class="session-title"><h3>${esc(title)}</h3><p>${esc(sub)}${allSkipped ? 'Skipped' : `${done}/${act.length} done`}</p></div><button class="icon-btn plain sm" type="button" data-gact="menu" aria-label="Session options">${ic('more')}</button></div>
       ${g.items.map(logHTML).join('')}
     </section>`;
   }).join('');
@@ -1918,18 +2076,22 @@ function logHTML(x) {
   const n = x.sets.filter(setLogged).length;
   const bw = x.group === 'Bodyweight' || x.group === 'Mobility';
   const days = weekDates(selectedWeek);
+  if (x.skipped) return `<article class="log skipped" data-id="${esc(x.id)}"><div class="log-head"><span class="check" aria-hidden="true">${ic('x')}</span><div class="t"><h4>${esc(x.name)}</h4><p>Skipped</p></div><button class="btn btn-ghost btn-xs" type="button" data-act="unskip">Undo</button></div></article>`;
+  const pr = progressionFor(x), wph = pr && pr.weight && x.progDecision !== 'dismissed' ? pr.weight : (pr && pr.last.top) || '';
   return `<article class="log ${x.done ? 'done' : ''} ${openLogs.has(x.id) ? 'open' : ''}" data-id="${esc(x.id)}">
-    <div class="log-head" data-act="toggle"><button class="check ${x.done ? 'on' : ''}" type="button" data-act="done" aria-label="Mark ${esc(x.name)} complete" aria-pressed="${x.done}">${ic('check')}</button><div class="t"><h4>${esc(x.name)}</h4><p class="sum">${esc(x.targetSets)} × ${esc(x.targetReps || '—')} · ${n}/${x.sets.length} sets logged</p></div><span class="chev">${ic('chevD')}</span></div>
+    <div class="log-head" data-act="toggle"><button class="check ${x.done ? 'on' : ''}" type="button" data-act="done" aria-label="Mark ${esc(x.name)} complete" aria-pressed="${x.done}">${ic('check')}</button><div class="t"><h4>${esc(x.name)}</h4><p class="sum">${esc(x.targetSets)} × ${esc(x.targetReps || '—')} · ${n}/${x.sets.length} sets logged</p>${x.replacedFrom ? `<p class="swapped">${ic('swap', 'ic-sm')}Swapped from ${esc(x.replacedFrom)}</p>` : ''}</div>${pr && pr.kind === 'up' && !x.done && x.progDecision !== 'dismissed' ? `<span class="up-chip">${ic('trend', 'ic-sm')}Level up</span>` : ''}<span class="chev">${ic('chevD')}</span></div>
     <div class="log-body">
+      ${progHTML(x, pr)}
       <div class="sets">
         <div class="set-row head"><span></span><span>Reps</span><span>${esc(unit())}</span><span></span></div>
-        ${x.sets.map((s, j) => `<div class="set-row ${setLogged(s) ? 'filled' : ''}"><span class="set-no">${j + 1}</span><input class="set-input" type="number" inputmode="numeric" min="0" placeholder="${esc(String(x.targetReps || '').split(/[–-]/)[0] || 'Reps')}" value="${esc(s.reps)}" data-f="reps" data-i="${j}" aria-label="Set ${j + 1} reps"><input class="set-input" type="number" inputmode="decimal" min="0" step="0.5" placeholder="${bw ? 'BW' : '—'}" value="${esc(s.weight)}" data-f="weight" data-i="${j}" aria-label="Set ${j + 1} weight"><button class="set-del" type="button" data-act="delset" data-i="${j}" aria-label="Remove set ${j + 1}" ${x.sets.length < 2 ? 'disabled style="visibility:hidden"' : ''}>${ic('x', 'ic-sm')}</button></div>`).join('')}
+        ${x.sets.map((s, j) => `<div class="set-row ${setLogged(s) ? 'filled' : ''}"><span class="set-no">${j + 1}</span><input class="set-input" type="number" inputmode="numeric" min="0" placeholder="${esc(String(x.targetReps || '').split(/[–-]/)[0] || 'Reps')}" value="${esc(s.reps)}" data-f="reps" data-i="${j}" aria-label="Set ${j + 1} reps"><input class="set-input" type="number" inputmode="decimal" min="0" step="0.5" placeholder="${wph ? esc(wph) : bw ? 'BW' : '—'}" value="${esc(s.weight)}" data-f="weight" data-i="${j}" aria-label="Set ${j + 1} weight"><button class="set-del" type="button" data-act="delset" data-i="${j}" aria-label="Remove set ${j + 1}" ${x.sets.length < 2 ? 'disabled style="visibility:hidden"' : ''}>${ic('x', 'ic-sm')}</button></div>`).join('')}
       </div>
       <div class="log-tools"><button class="btn btn-secondary btn-xs" type="button" data-act="addset">${ic('plus', 'ic-sm')}Add set</button><label class="target">Target reps<input value="${esc(x.targetReps || '')}" data-f="targetReps" aria-label="Target reps"></label></div>
+      ${effortHTML(x)}
       <input class="input log-note" value="${esc(x.note || '')}" data-f="note" placeholder="Note for your coach (optional)">
       <div class="log-actions">
         ${x.video ? `<a class="btn btn-secondary btn-xs" href="${esc(x.video)}" target="_blank" rel="noopener">${ic('play', 'ic-sm')}Demo</a>` : ''}
-        <button class="btn btn-secondary btn-xs" type="button" data-act="swap">${ic('swap', 'ic-sm')}Swap</button>
+        <button class="btn btn-secondary btn-xs" type="button" data-act="swap">${ic('swap', 'ic-sm')}Replace</button>
         <select class="select" data-f="date" aria-label="Move to day">${days.map(d => { const k = dateKey(d); return `<option value="${k}" ${k === x.date ? 'selected' : ''}>${esc(fmtDay(d, { weekday: 'short', day: 'numeric' }))}</option>`; }).join('')}</select>
         <span class="spacer"></span>
         <button class="btn btn-danger btn-xs" type="button" data-act="remove" aria-label="Remove ${esc(x.name)}">${ic('trash', 'ic-sm')}</button>
@@ -1938,7 +2100,7 @@ function logHTML(x) {
   </article>`;
 }
 function updateWeekSummary() {
-  const items = peekWeek(keyWeek()), done = items.filter(x => x.done).length, pct = items.length ? Math.round(done / items.length * 100) : 0;
+  const items = peekWeek(keyWeek()).filter(x => !x.skipped), done = items.filter(x => x.done).length, pct = items.length ? Math.round(done / items.length * 100) : 0;
   $('weekRing').style.setProperty('--p', pct); $('weekRing').firstElementChild.textContent = pct + '%';
   $('wsDone').textContent = `${done}/${items.length}`;
   $('wsSets').textContent = loggedSets(items);
@@ -1975,7 +2137,11 @@ $('sessionList').addEventListener('click', async e => {
   if (act === 'done') { e.stopPropagation(); x.done = !x.done; if (x.done) openLogs.delete(x.id); save(); renderWeek(); if (x.done) toast(`${x.name} complete`, 'ok'); return; }
   if (act === 'addset') { x.sets.push({ reps: '', weight: '' }); x.targetSets = x.sets.length; save(); renderWeek(); return; }
   if (act === 'delset') { if (x.sets.length > 1) { x.sets.splice(Number(actEl.dataset.i), 1); x.targetSets = x.sets.length; save(); renderWeek(); } return; }
-  if (act === 'swap') { replacingId = x.id; libCategory = 'All'; page('library'); toast('Pick a replacement — the day and sets stay the same'); return; }
+  if (act === 'swap') { replaceEquip = 'any'; openReplaceSheet(x); return; }
+  if (act === 'effort') { x.effort = x.effort === actEl.dataset.v ? '' : actEl.dataset.v; save(); card.querySelectorAll('[data-act="effort"]').forEach(b => { const on = b.dataset.v === x.effort; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); }); return; }
+  if (act === 'prog-use') { const pr = progressionFor(x); if (pr && pr.weight) { x.sets.forEach(s => { if (!String(s.weight).trim()) s.weight = String(pr.weight); }); x.progDecision = 'accepted'; save(); renderWeek(); toast(`Set to ${fmtW(pr.weight)}. Adjust any set if needed.`); } return; }
+  if (act === 'prog-dismiss') { x.progDecision = 'dismissed'; save(); renderWeek(); return; }
+  if (act === 'unskip') { x.skipped = false; save(); renderWeek(); return; }
   if (act === 'remove') {
     if (!(await confirmDialog({ title: `Remove ${x.name}?`, text: 'This exercise and any sets you logged for it will be removed from this week.', ok: 'Remove', danger: true }))) return;
     weekData().items = weekData().items.filter(z => z.id !== x.id); save(); renderWeek(); toast(`${x.name} removed`);
@@ -2052,7 +2218,7 @@ function reportText() {
   groupsFor(items).forEach(g => {
     lines.push('', `— ${fmtDay(parseKey(g.date), { weekday: 'long', month: 'short', day: 'numeric' })}${g.label ? ' · ' + g.label : ''}`);
     g.items.forEach(x => {
-      lines.push(`${x.name} (${x.movementType || 'Exercise'}) — ${x.done ? 'COMPLETED' : 'In progress'} | Target ${x.targetSets} × ${x.targetReps}`);
+      lines.push(`${x.name} (${x.movementType || 'Exercise'}) — ${x.skipped ? 'SKIPPED' : x.done ? 'COMPLETED' : 'In progress'} | Target ${x.targetSets} × ${x.targetReps}${x.effort ? ` | Effort: ${{ easy: 'easy', good: 'solid', hard: 'max' }[x.effort]}` : ''}${x.replacedFrom ? ` | Swapped from ${x.replacedFrom}` : ''}`);
       x.sets.forEach((s, i) => lines.push(`   Set ${i + 1}: ${s.reps || '—'} reps @ ${s.weight ? s.weight + ' ' + u : 'bodyweight / no load entered'}`));
       if (x.note) lines.push(`   Note: ${x.note}`);
     });
@@ -2130,14 +2296,14 @@ function renderProgress() {
    ============================================================================ */
 function initials() { const n = (state.profile.name || activeEmail || '?').trim(); const p = n.split(/[\s@._-]+/).filter(Boolean); return ((p[0]?.[0] || '?') + (p[1]?.[0] || '')).toUpperCase(); }
 function memberCardHTML(a) {
-  const m = CONFIG.membership;
   if (a.state === 'trialing') {
-    return `<div class="member-card"><div class="row"><div class="tier">${ic('sparkle')}Free trial</div><span class="status ${a.daysLeft <= 1 ? 'bad' : ''}">${a.daysLeft} day${a.daysLeft === 1 ? '' : 's'} left</span></div><h3>${esc(m.name)}</h3><div class="price">Then <b>${priceLabel()}</b> · trial ends ${esc(fmtDate(a.sub.trialEnd))}</div><div class="meter"><span style="width:${(100 - a.pct).toFixed(1)}%"></span></div><div class="fine">Join anytime to keep access after your trial. Nothing is charged automatically.</div></div>
-      <div class="sheet-actions" style="margin-top:12px"><button class="btn btn-gold" type="button" onclick="openPaySheet(false)">${ic('crown')}Join · ${priceText()}</button><button class="btn btn-secondary" type="button" onclick="openPaySheet(true)">Enter code</button></div>`;
+    return `<div class="member-card"><div class="row"><div class="tier">${ic('sparkle')}Free trial</div><span class="status ${a.daysLeft <= 1 ? 'bad' : ''}">${a.daysLeft} day${a.daysLeft === 1 ? '' : 's'} left</span></div><h3>CARLELI membership</h3><div class="price">Then <b>Basic ${priceLabel('basic')}</b> or <b>Pro ${priceLabel('pro')}</b> · trial ends ${esc(fmtDate(a.sub.trialEnd))}</div><div class="meter"><span style="width:${(100 - a.pct).toFixed(1)}%"></span></div><div class="fine">Join anytime to keep access after your trial. Nothing is charged automatically.</div></div>
+      <div class="sheet-actions" style="margin-top:12px"><button class="btn btn-gold" type="button" onclick="openPaySheet(false)">${ic('crown')}Choose a plan</button><button class="btn btn-secondary" type="button" onclick="openPaySheet(true)">Enter code</button></div>`;
   }
   if (a.state === 'active') {
-    return `<div class="member-card"><div class="row"><div class="tier">${ic('crown')}Member</div><span class="status ${a.renewSoon ? 'bad' : ''}">${a.renewSoon ? `${a.daysLeft} day${a.daysLeft === 1 ? '' : 's'} left` : 'Active'}</span></div><h3>${esc(m.name)}</h3><div class="price"><b>${priceLabel()}</b> · paid through ${esc(fmtDate(a.sub.paidUntil))}</div><div class="fine" style="margin-top:10px">Member since ${esc(fmtDate(a.sub.activatedAt))}. Pay before your date to keep access — early payments add a month on top.</div></div>
-      <div class="sheet-actions" style="margin-top:12px"><button class="btn ${a.renewSoon ? 'btn-gold' : 'btn-secondary'}" type="button" onclick="openPaySheet(false)">${ic('card')}Renew</button><button class="btn btn-secondary" type="button" onclick="openPaySheet(true)">Enter code</button></div>`;
+    const pro = a.plan === 'pro';
+    return `<div class="member-card"><div class="row"><div class="tier">${ic('crown')}${pro ? 'Pro member' : 'Basic member'}</div><span class="status ${a.renewSoon ? 'bad' : ''}">${a.renewSoon ? `${a.daysLeft} day${a.daysLeft === 1 ? '' : 's'} left` : 'Active'}</span></div><h3>CARLELI ${esc(planOf(a.plan).name)}</h3><div class="price"><b>${priceLabel(a.plan)}</b> · paid through ${esc(fmtDate(a.sub.paidUntil))}</div><div class="fine" style="margin-top:10px">Member since ${esc(fmtDate(a.sub.activatedAt))}. Pay before your date to keep access. Early payments add a month on top.</div></div>
+      <div class="sheet-actions" style="margin-top:12px"><button class="btn ${a.renewSoon ? 'btn-gold' : 'btn-secondary'}" type="button" onclick="openPaySheet(false, '${a.plan}')">${ic('card')}Renew</button>${pro ? `<button class="btn btn-secondary" type="button" onclick="openPaySheet(true, 'pro')">Enter code</button>` : `<button class="btn btn-gold" type="button" onclick="openPaySheet(false, 'pro')">${ic('crown')}Upgrade to Pro</button>`}</div>`;
   }
   return '';
 }
@@ -2238,10 +2404,10 @@ async function installApp() {
    QUICK GUIDE
    ============================================================================ */
 const GUIDE = [
-  { ic: 'sparkle', t: 'Welcome to your hub', p: 'Everything your coach has built for you lives here: programs, an exercise library with demos, your weekly log and your progress.', tip: `Your ${CONFIG.trialDays}-day free trial gives you full access. To join, pay ${priceLabel()} with GCash, Maya or card, then enter the access code your coach sends you.` },
-  { ic: 'layers', t: 'Choose your plan', p: 'In Programs, add a full split like Arnold or PPL to your week, drop in a single workout on any day, or mix sessions in the Build tab.', tip: 'Not sure which split? Ask your coach — more days isn’t automatically better.' },
-  { ic: 'calendar', t: 'Log every set', p: 'In My Week, tap an exercise to open it, then enter reps and weight for each set. Fill every set and it ticks itself off.', tip: 'Use the day strip to jump to a single day. Use the ••• menu to move or remove a whole session.' },
-  { ic: 'mail', t: 'Report to your coach', p: 'At the end of the week tap “Send to coach”. Your email app opens with a full report — just review it and press Send.', tip: 'Your data is saved on this device. Download a backup from your account before switching phones.' },
+  { ic: 'sparkle', t: 'Welcome to your hub', p: 'Your programs, exercise demos, weekly log, nutrition and progress, all in one place.', tip: `Your ${CONFIG.trialDays}-day free trial includes everything. After that choose Basic (${priceLabel('basic')}) or Pro with coaching (${priceLabel('pro')}).` },
+  { ic: 'layers', t: 'Pick a plan to follow', p: 'In Train, add a split like Arnold or PPL, drop a single workout on any day, or mix sessions in Build.', tip: 'Missed a day? The app offers to reschedule, shorten or skip it, without stacking two sessions.' },
+  { ic: 'calendar', t: 'Log every set', p: 'Open an exercise in My Week and enter reps and weight. Next time, it tells you whether to add a rep or try a little more weight.', tip: 'Machine taken? Tap Replace to see the best alternatives for the equipment that’s free.' },
+  { ic: 'target', t: 'Eat with a plan', p: 'In Food, set your details once to get a calorie range and protein target. Log meals with familiar Filipino foods.', tip: 'Pro members send a weekly check-in from Home, and your coach reviews it and replies.' },
 ];
 let guideI = 0;
 function openGuide() { guideI = 0; renderGuide(); }
@@ -2297,15 +2463,531 @@ function toast(msg, kind) {
   el.classList.add('show'); toastT = setTimeout(() => el.classList.remove('show'), 2600);
 }
 
+
+/* Filipino-first food list for the Nutrition tab.
+   Values are approximate, per the serving shown (kcal, protein, carbs, fat in grams), drawn from
+   general food-composition references. Mixed dishes (mix:1) vary a lot by recipe and portion.
+   PENDING REVIEW by a registered nutritionist-dietitian before they are treated as verified
+   (see PRD §4.5 — DOST-FNRI data can replace these where licensing allows). */
+const FOOD_CATS = [['all', 'All'], ['rice', 'Rice & bread'], ['ulam', 'Ulam'], ['protein', 'Protein'], ['veg', 'Gulay'], ['fruit', 'Fruit'], ['dairy', 'Dairy'], ['snack', 'Snacks & drinks']];
+const FOODS = [
+  // Rice, bread, starches
+  { id: 'rice', n: 'White rice (kanin)', a: 'kanin steamed rice', cat: 'rice', s: '1 cup cooked', g: 160, kcal: 205, p: 4.3, c: 45, f: 0.4 },
+  { id: 'rice-half', n: 'White rice, half cup', a: 'kanin half rice', cat: 'rice', s: '½ cup cooked', g: 80, kcal: 103, p: 2.1, c: 22.5, f: 0.2 },
+  { id: 'brownrice', n: 'Brown rice', a: 'pinawa', cat: 'rice', s: '1 cup cooked', g: 195, kcal: 218, p: 4.5, c: 46, f: 1.6 },
+  { id: 'sinangag', n: 'Garlic fried rice (sinangag)', a: 'sinangag fried rice', cat: 'rice', s: '1 cup', g: 170, kcal: 300, p: 5, c: 48, f: 9, mix: 1 },
+  { id: 'pandesal', n: 'Pandesal', a: 'bread roll tinapay', cat: 'rice', s: '1 piece', g: 35, kcal: 100, p: 3, c: 18, f: 1.5 },
+  { id: 'wheatbread', n: 'Whole wheat bread', a: 'tinapay loaf', cat: 'rice', s: '1 slice', g: 32, kcal: 80, p: 4, c: 14, f: 1 },
+  { id: 'oats', n: 'Oatmeal, cooked in water', a: 'oats lugaw', cat: 'rice', s: '1 cup (40 g dry oats)', g: 240, kcal: 150, p: 5, c: 27, f: 2.5 },
+  { id: 'kamote', n: 'Kamote, boiled', a: 'sweet potato camote', cat: 'rice', s: '1 medium', g: 150, kcal: 135, p: 2.4, c: 31, f: 0.2 },
+  { id: 'saba', n: 'Saging na saba, boiled', a: 'saba banana nilagang saging', cat: 'rice', s: '1 piece', g: 90, kcal: 110, p: 1, c: 28, f: 0.3 },
+  { id: 'mais', n: 'Corn on the cob (mais)', a: 'mais corn', cat: 'rice', s: '1 ear', g: 100, kcal: 90, p: 3.3, c: 19, f: 1.4 },
+  { id: 'pancit', n: 'Pancit bihon / canton', a: 'noodles pansit', cat: 'rice', s: '1 cup', g: 200, kcal: 300, p: 12, c: 40, f: 10, mix: 1 },
+  { id: 'spaghetti', n: 'Filipino-style spaghetti', a: 'sweet spaghetti pasta', cat: 'rice', s: '1 plate', g: 250, kcal: 400, p: 14, c: 55, f: 13, mix: 1 },
+  { id: 'lugaw', n: 'Lugaw (plain)', a: 'rice porridge congee', cat: 'rice', s: '1 bowl', g: 300, kcal: 160, p: 4, c: 34, f: 1, mix: 1 },
+  { id: 'arrozcaldo', n: 'Arroz caldo', a: 'chicken lugaw porridge', cat: 'ulam', s: '1 bowl', g: 300, kcal: 280, p: 14, c: 40, f: 7, mix: 1 },
+
+  // Ulam (mixed dishes)
+  { id: 'chickenadobo', n: 'Chicken adobo', a: 'adobong manok', cat: 'ulam', s: '2 pieces with sauce', g: 150, kcal: 330, p: 28, c: 4, f: 22, mix: 1 },
+  { id: 'porkadobo', n: 'Pork adobo', a: 'adobong baboy', cat: 'ulam', s: '1 serving', g: 150, kcal: 450, p: 25, c: 4, f: 37, mix: 1 },
+  { id: 'tinola', n: 'Chicken tinola', a: 'tinolang manok soup', cat: 'ulam', s: '1 bowl', g: 350, kcal: 250, p: 25, c: 10, f: 12, mix: 1 },
+  { id: 'sinigangbaboy', n: 'Sinigang na baboy', a: 'pork sour soup', cat: 'ulam', s: '1 bowl', g: 350, kcal: 300, p: 20, c: 10, f: 20, mix: 1 },
+  { id: 'sinigang-hipon', n: 'Sinigang na hipon', a: 'shrimp sour soup', cat: 'ulam', s: '1 bowl', g: 350, kcal: 180, p: 20, c: 10, f: 6, mix: 1 },
+  { id: 'nilaga', n: 'Beef nilaga', a: 'nilagang baka soup', cat: 'ulam', s: '1 bowl', g: 350, kcal: 300, p: 25, c: 15, f: 15, mix: 1 },
+  { id: 'monggo', n: 'Ginisang monggo', a: 'mung bean stew mongo', cat: 'ulam', s: '1 cup', g: 250, kcal: 220, p: 13, c: 30, f: 5, mix: 1 },
+  { id: 'tokwatbaboy', n: "Tokwa't baboy", a: 'tofu pork', cat: 'ulam', s: '1 serving', g: 150, kcal: 300, p: 20, c: 8, f: 21, mix: 1 },
+  { id: 'menudo', n: 'Pork menudo', a: 'menudo stew', cat: 'ulam', s: '1 serving', g: 150, kcal: 280, p: 16, c: 12, f: 18, mix: 1 },
+  { id: 'karekare', n: 'Kare-kare', a: 'oxtail peanut stew', cat: 'ulam', s: '1 serving', g: 200, kcal: 450, p: 22, c: 12, f: 35, mix: 1 },
+  { id: 'sisig', n: 'Pork sisig', a: 'sisig', cat: 'ulam', s: '1 serving', g: 150, kcal: 450, p: 20, c: 5, f: 39, mix: 1 },
+  { id: 'lechonkawali', n: 'Lechon kawali', a: 'fried pork belly liempo', cat: 'ulam', s: '100 g', g: 100, kcal: 500, p: 20, c: 0, f: 46, mix: 1 },
+  { id: 'inasal', n: 'Chicken inasal', a: 'grilled chicken leg quarter', cat: 'ulam', s: '1 leg quarter', g: 150, kcal: 330, p: 35, c: 3, f: 20, mix: 1 },
+  { id: 'lumpia', n: 'Lumpiang shanghai', a: 'spring roll lumpia', cat: 'ulam', s: '4 pieces', g: 100, kcal: 280, p: 10, c: 20, f: 18, mix: 1 },
+  { id: 'pinakbet', n: 'Pinakbet', a: 'pakbet vegetables bagoong', cat: 'veg', s: '1 cup', g: 200, kcal: 150, p: 6, c: 14, f: 8, mix: 1 },
+  { id: 'chopsuey', n: 'Chop suey', a: 'mixed vegetables', cat: 'veg', s: '1 cup', g: 200, kcal: 120, p: 6, c: 12, f: 6, mix: 1 },
+  { id: 'ampalaya', n: 'Ginisang ampalaya with egg', a: 'bitter gourd', cat: 'veg', s: '1 cup', g: 180, kcal: 140, p: 8, c: 8, f: 9, mix: 1 },
+  { id: 'kangkong', n: 'Adobong kangkong', a: 'water spinach', cat: 'veg', s: '1 cup', g: 150, kcal: 90, p: 3, c: 6, f: 6, mix: 1 },
+  { id: 'pechay', n: 'Pechay, boiled or steamed', a: 'bok choy petsay', cat: 'veg', s: '1 cup', g: 170, kcal: 20, p: 2.7, c: 3, f: 0.3 },
+
+  // Protein foods
+  { id: 'egg', n: 'Egg, boiled', a: 'itlog nilaga', cat: 'protein', s: '1 large', g: 50, kcal: 78, p: 6.3, c: 0.6, f: 5.3 },
+  { id: 'eggfried', n: 'Egg, fried', a: 'itlog prito sunny side', cat: 'protein', s: '1 large', g: 50, kcal: 90, p: 6.3, c: 0.4, f: 7 },
+  { id: 'chickenbreast', n: 'Chicken breast, grilled (no skin)', a: 'manok dibdib', cat: 'protein', s: '100 g', g: 100, kcal: 165, p: 31, c: 0, f: 3.6 },
+  { id: 'chickenthigh', n: 'Chicken thigh, roasted (with skin)', a: 'manok hita', cat: 'protein', s: '100 g', g: 100, kcal: 230, p: 23, c: 0, f: 15 },
+  { id: 'tapa', n: 'Beef tapa', a: 'tapa tapsilog', cat: 'protein', s: '100 g', g: 100, kcal: 230, p: 25, c: 8, f: 11, mix: 1 },
+  { id: 'tocino', n: 'Pork tocino', a: 'tosino', cat: 'protein', s: '3 slices', g: 90, kcal: 270, p: 13, c: 20, f: 15, mix: 1 },
+  { id: 'longganisa', n: 'Longganisa', a: 'sausage longanisa', cat: 'protein', s: '2 pieces', g: 80, kcal: 280, p: 11, c: 10, f: 22, mix: 1 },
+  { id: 'bangus', n: 'Bangus, grilled', a: 'milkfish', cat: 'protein', s: '100 g', g: 100, kcal: 170, p: 24, c: 0, f: 8 },
+  { id: 'tilapia', n: 'Tilapia, grilled', a: 'isda fish', cat: 'protein', s: '100 g', g: 100, kcal: 128, p: 26, c: 0, f: 2.7 },
+  { id: 'galunggong', n: 'Galunggong, fried', a: 'GG round scad isda', cat: 'protein', s: '1 piece', g: 80, kcal: 180, p: 18, c: 0, f: 12 },
+  { id: 'sardines', n: 'Sardines in tomato sauce', a: 'sardinas canned', cat: 'protein', s: '1 can (155 g)', g: 155, kcal: 260, p: 24, c: 4, f: 16 },
+  { id: 'tuna', n: 'Tuna in water, drained', a: 'canned tuna', cat: 'protein', s: '1 can drained', g: 120, kcal: 130, p: 29, c: 0, f: 1 },
+  { id: 'cornedbeef', n: 'Corned beef', a: 'canned corned beef', cat: 'protein', s: '½ can', g: 95, kcal: 240, p: 16, c: 1, f: 19 },
+  { id: 'hotdog', n: 'Hotdog', a: 'hot dog', cat: 'protein', s: '1 piece', g: 45, kcal: 150, p: 5, c: 2, f: 13 },
+  { id: 'tofu', n: 'Tokwa (firm tofu)', a: 'tofu tokwa', cat: 'protein', s: '100 g', g: 100, kcal: 145, p: 15, c: 3, f: 8.7 },
+  { id: 'shrimp', n: 'Shrimp, boiled', a: 'hipon', cat: 'protein', s: '100 g', g: 100, kcal: 99, p: 24, c: 0.2, f: 0.3 },
+  { id: 'whey', n: 'Whey protein', a: 'protein shake powder', cat: 'protein', s: '1 scoop (30 g)', g: 30, kcal: 120, p: 24, c: 3, f: 1.5 },
+  { id: 'peanuts', n: 'Peanuts, roasted', a: 'mani', cat: 'snack', s: '¼ cup', g: 36, kcal: 207, p: 8.5, c: 6, f: 18 },
+  { id: 'pb', n: 'Peanut butter', a: 'peanut butter', cat: 'snack', s: '1 tbsp', g: 16, kcal: 95, p: 3.5, c: 3, f: 8 },
+
+  // Dairy
+  { id: 'milk', n: 'Fresh milk, whole', a: 'gatas', cat: 'dairy', s: '1 cup (240 ml)', g: 240, kcal: 150, p: 8, c: 12, f: 8 },
+  { id: 'milklow', n: 'Low-fat milk', a: 'gatas low fat', cat: 'dairy', s: '1 cup (240 ml)', g: 240, kcal: 105, p: 8, c: 12, f: 2.5 },
+  { id: 'yogurt', n: 'Greek yogurt, plain non-fat', a: 'yoghurt', cat: 'dairy', s: '1 cup (170 g)', g: 170, kcal: 100, p: 17, c: 6, f: 0.7 },
+  { id: 'cheese', n: 'Cheese slice (processed)', a: 'keso', cat: 'dairy', s: '1 slice', g: 20, kcal: 60, p: 3.5, c: 1.5, f: 4.5 },
+  { id: 'taho', n: 'Taho', a: 'tofu arnibal sago', cat: 'dairy', s: '1 cup', g: 250, kcal: 180, p: 8, c: 30, f: 3, mix: 1 },
+
+  // Fruit
+  { id: 'banana', n: 'Banana (lakatan)', a: 'saging', cat: 'fruit', s: '1 medium', g: 100, kcal: 90, p: 1.1, c: 23, f: 0.3 },
+  { id: 'mango', n: 'Mango, ripe', a: 'mangga', cat: 'fruit', s: '1 cup sliced', g: 165, kcal: 99, p: 1.4, c: 25, f: 0.6 },
+  { id: 'papaya', n: 'Papaya', a: 'papaya', cat: 'fruit', s: '1 cup', g: 145, kcal: 62, p: 0.7, c: 16, f: 0.4 },
+  { id: 'apple', n: 'Apple', a: 'mansanas', cat: 'fruit', s: '1 medium', g: 180, kcal: 95, p: 0.5, c: 25, f: 0.3 },
+  { id: 'pakwan', n: 'Watermelon (pakwan)', a: 'pakwan', cat: 'fruit', s: '1 cup', g: 150, kcal: 46, p: 0.9, c: 11.5, f: 0.2 },
+
+  // Snacks & drinks
+  { id: 'bananacue', n: 'Banana cue', a: 'banana q saba', cat: 'snack', s: '1 stick (2 pieces)', g: 150, kcal: 270, p: 2, c: 52, f: 7, mix: 1 },
+  { id: 'turon', n: 'Turon', a: 'banana lumpia', cat: 'snack', s: '1 piece', g: 90, kcal: 200, p: 1.5, c: 35, f: 7, mix: 1 },
+  { id: 'fishball', n: 'Fishball with sauce', a: 'fish ball street food', cat: 'snack', s: '10 pieces', g: 100, kcal: 200, p: 8, c: 28, f: 6, mix: 1 },
+  { id: 'chicharon', n: 'Chicharon', a: 'pork rinds', cat: 'snack', s: '1 small pack', g: 28, kcal: 152, p: 17, c: 0, f: 9 },
+  { id: 'softdrink', n: 'Softdrink (regular)', a: 'soda coke cola', cat: 'snack', s: '1 can (330 ml)', g: 330, kcal: 140, p: 0, c: 39, f: 0 },
+  { id: 'coffee3in1', n: '3-in-1 coffee', a: 'kape sachet', cat: 'snack', s: '1 sachet', g: 20, kcal: 90, p: 1, c: 16, f: 3 },
+  { id: 'blackcoffee', n: 'Black coffee', a: 'kape barako', cat: 'snack', s: '1 cup', g: 240, kcal: 2, p: 0.3, c: 0, f: 0 },
+];
+/* Budget-friendly, higher-protein meal ideas built only from the list above: [foodId, servings]. */
+const MEAL_IDEAS = [
+  { n: 'Lighter tapsilog', d: 'Tapa, 1 cup rice and a boiled egg instead of fried.', items: [['tapa', 1], ['rice', 1], ['egg', 1]] },
+  { n: 'Tinola plate', d: 'Chicken tinola with rice: high protein, light on oil.', items: [['tinola', 1], ['rice', 1]] },
+  { n: 'Tuna & egg breakfast', d: 'Canned tuna, 2 eggs and pandesal.', items: [['tuna', 1], ['egg', 2], ['pandesal', 2]] },
+  { n: 'Monggo & tilapia', d: 'Ginisang monggo, grilled tilapia and rice.', items: [['monggo', 1], ['tilapia', 1], ['rice', 1]] },
+  { n: 'Tokwa & gulay', d: 'Firm tofu, boiled pechay and rice: budget-friendly protein.', items: [['tofu', 1.5], ['pechay', 1], ['rice', 1]] },
+  { n: 'Oats power bowl', d: 'Oatmeal with low-fat milk, banana and peanut butter.', items: [['oats', 1], ['milklow', 1], ['banana', 1], ['pb', 1]] },
+];
+
+/* ============================================================================
+   PRD v1.1 FEATURES — smart replacement · progression · missed-workout planner ·
+   nutrition · Pro coach check-in. Rule-based (no AI), explainable, user confirms.
+   ============================================================================ */
+
+/* ---------------------------------------------------------------- shared helpers */
+const lvlRank = l => /^Beginner$/.test(l) ? 1 : /Beginner–Intermediate/.test(l) ? 1.5 : /^Intermediate$/.test(l) ? 2 : /Intermediate–Advanced/.test(l) ? 2.5 : /Advanced/.test(l) ? 3 : 1.5;
+const activeItems = items => items.filter(x => !x.skipped);
+const initialsOf = n => String(n || '?').trim().split(/\s+/).map(w => w[0]).join('').slice(0, 2).toUpperCase();
+function refreshAfterPlan() { if (currentPage === 'home') renderHome(); if (currentPage === 'week') renderWeek(); }
+
+/* ============================================================================
+   1. SMART EQUIPMENT REPLACEMENT (PRD §4.2)
+   Hard filters, then a weighted fit: pattern 30 · muscles 25(+5) · equipment 20 ·
+   skill 15 · same movement type 10. Every option carries plain-language reasons.
+   ============================================================================ */
+const PATTERN_RULES = [
+  ['rear', 'rear-delt', /reverse (pec deck )?fly|rear[- ]delt|face pull|pull-apart/i],
+  ['lateral', 'shoulder raise', /lateral raise|front raise|upright row/i],
+  ['core', 'core', /mountain climber|plank|hollow|dead bug|bird dog/i],
+  ['single', 'single-leg', /split squat|lunge|step-up|curtsy|pistol|single-leg (squat|leg press)/i],
+  ['bridge', 'hip thrust / bridge', /hip thrust|glute bridge|hip raise|frog pump/i],
+  ['hinge', 'hip hinge', /deadlift|romanian|\brdl\b|good morning|swing|back extension|hyperextension/i],
+  ['squat', 'squat', /squat|leg press|hack|wall sit/i],
+  ['kneeflex', 'leg curl', /leg curl|hamstring curl|nordic/i],
+  ['kneeext', 'leg extension', /leg extension/i],
+  ['calf', 'calf raise', /calf/i],
+  ['abd', 'hip abduction', /abduction|clamshell|band walk|fire hydrant|donkey kick|lateral walk/i],
+  ['add', 'hip adduction', /adduction|copenhagen/i],
+  ['vpush', 'overhead press', /overhead press|shoulder press|arnold press|pike push|military|landmine press/i],
+  ['fly', 'chest fly', /\bfly\b|flye|pec deck|crossover/i],
+  ['hpush', 'chest press', /bench press|push-?up|chest press|floor press|\bdips?\b/i],
+  ['pullover', 'lat pullover', /pullover|straight-arm/i],
+  ['vpull', 'vertical pull', /pulldown|pull-?up|chin-?up/i],
+  ['hpull', 'row', /\brows?\b/i],
+  ['curl', 'biceps curl', /curl/i],
+  ['tri', 'triceps', /triceps|pushdown|skull crusher|kickback/i],
+  ['shrug', 'shrug', /shrug/i],
+];
+const RELATED = { squat: ['single'], single: ['squat'], hinge: ['bridge'], bridge: ['hinge'], vpull: ['pullover', 'hpull'], pullover: ['vpull'], hpull: ['vpull'], hpush: ['fly'], fly: ['hpush'], lateral: ['vpush'], vpush: ['lateral'], rear: ['hpull'] };
+function patternOf(x) {
+  if (x.movementType === 'Mobility') return ['mobility', 'mobility'];
+  if (x.movementType === 'Core / Stability') return ['core', 'core'];
+  for (const [k, label, re] of PATTERN_RULES) if (re.test(x.name)) return [k, label];
+  return ['other', 'movement'];
+}
+function equipOf(x) {
+  const g = `${x.gear || ''} ${x.name || ''}`.toLowerCase();
+  if (/barbell|ez-bar|t-bar|smith/.test(g)) return 'barbell';
+  if (/cable/.test(g)) return 'cable';
+  if (/machine|leg press|hack squat|pec deck|leg extension|leg curl/.test(g)) return 'machine';
+  if (/dumbbell|kettlebell/.test(g)) return 'dumbbell';
+  if (/band/.test(g)) return 'band';
+  return 'bodyweight';
+}
+const EQUIP_LABEL = { barbell: 'a barbell', dumbbell: 'dumbbells', cable: 'a cable', machine: 'a machine', band: 'a band', bodyweight: 'bodyweight' };
+const MUSCLE_NORM = [['chest', /chest|pec/], ['back', /back|lat|trap|rhomboid/], ['shoulders', /delt|shoulder/], ['biceps', /bicep|brachi|forearm/], ['triceps', /tricep/], ['quads', /quad/], ['hamstrings', /hamstring/], ['glutes', /glute/], ['calves', /calf|calves/], ['core', /core|abs\b|oblique|trunk/], ['hips', /hip|adductor|abductor/]];
+const musclesOf = x => { const s = `${x.muscle || ''} ${x.primary || ''}`.toLowerCase(); return MUSCLE_NORM.filter(([, re]) => re.test(s)).map(([k]) => k); };
+const primaryOf = x => { const s = String(x.primary || String(x.muscle || '').split('·')[0]).toLowerCase(); const m = MUSCLE_NORM.find(([, re]) => re.test(s)); return m ? m[0] : ''; };
+function rankAlternatives(orig, { equip = 'any', exclude = new Set() } = {}) {
+  const [op] = patternOf(orig), om = musclesOf(orig), oprim = primaryOf(orig), oeq = equipOf(orig), olv = lvlRank(levelOf(orig));
+  const out = [];
+  for (const c of exercises) {
+    if (c.id === orig.id || c.name === orig.name || exclude.has(c.name)) continue;
+    const [cp, cpl] = patternOf(c), ceq = equipOf(c);
+    if (equip !== 'any' && ceq !== equip) continue;
+    if ((op === 'mobility') !== (cp === 'mobility') || (op === 'core') !== (cp === 'core')) continue;
+    const same = cp === op && op !== 'other', related = (RELATED[op] || []).includes(cp), cprim = primaryOf(c);
+    if (!same && !related && !(oprim && cprim === oprim)) continue;
+    const shared = musclesOf(c).filter(m => om.includes(m)), reasons = [];
+    let score = 0;
+    if (same) { score += 30; reasons.push(`Same ${cpl} pattern`); } else if (related) { score += 15; reasons.push(`Similar movement (${cpl})`); }
+    score += (om.length ? 25 * shared.length / om.length : 0) + (cprim && cprim === oprim ? 5 : 0);
+    if (shared.length) reasons.push(`Works ${shared.slice(0, 3).join(', ')}`);
+    score += equip !== 'any' ? 20 : ceq !== oeq ? 20 : 8;
+    reasons.push(ceq !== oeq ? `Uses ${EQUIP_LABEL[ceq]} instead of ${EQUIP_LABEL[oeq]}` : `Also uses ${EQUIP_LABEL[ceq]}`);
+    const cl = lvlRank(levelOf(c));
+    score += cl <= olv ? 15 : cl <= olv + 0.5 ? 8 : 0;
+    if (cl < olv) reasons.push('Easier to learn'); else if (cl > olv + 0.5) reasons.push('More advanced: go lighter');
+    if (c.movementType === orig.movementType) score += 10;
+    out.push({ x: c, score, reasons });
+  }
+  return out.sort((a, b) => b.score - a.score).slice(0, 6);
+}
+let replaceEquip = 'any';
+function openReplaceSheet(item) {
+  const orig = findExercise(item.exerciseId) || findExercise(item.name) || { ...item, gear: item.gear || '' };
+  const inSession = new Set(peekWeek(keyWeek()).filter(z => groupKey(z) === groupKey(item)).map(z => z.name));
+  const alts = rankAlternatives(orig, { equip: replaceEquip, exclude: inSession });
+  const chips = [['any', 'Anything free'], ['dumbbell', 'Dumbbells'], ['cable', 'Cable'], ['machine', 'Machine'], ['barbell', 'Barbell'], ['bodyweight', 'Bodyweight'], ['band', 'Band']];
+  openSheet(`Replace ${item.name}`, `
+    <p class="muted" style="font-size:13.5px;margin-bottom:12px">Station taken? Choose what's free. Options are ranked by movement pattern, muscles worked and difficulty.</p>
+    <div class="chips" style="margin:0 -18px 14px;padding:2px 18px 4px">${chips.map(([k, l]) => `<button class="chip ${replaceEquip === k ? 'active' : ''}" type="button" data-eq="${k}">${l}</button>`).join('')}</div>
+    ${alts.length ? `<div class="alt-list">${alts.map((r, i) => `<div class="alt"><div class="alt-main"><div class="alt-top"><h4>${esc(r.x.name)}</h4>${i === 0 ? '<span class="pill gold">Best match</span>' : ''}</div><ul>${r.reasons.slice(0, 3).map(t => `<li>${esc(t)}</li>`).join('')}</ul><p class="alt-cue">${esc(r.x.cue)}</p></div><button class="btn btn-primary btn-xs" type="button" data-use="${esc(r.x.id)}">Use</button></div>`).join('')}</div>`
+      : `<div class="card empty" style="padding:24px 16px"><h3>No good match with that equipment</h3><p>Try “Anything free”, browse the library, or skip this exercise today.</p></div>`}
+    <button class="btn btn-ghost btn-block" type="button" data-browse style="margin-top:10px">Browse the full library instead</button>`, body => {
+    body.querySelectorAll('[data-eq]').forEach(b => b.onclick = () => { replaceEquip = b.dataset.eq; openReplaceSheet(item); });
+    body.querySelector('[data-browse]').onclick = () => { replacingId = item.id; libCategory = 'All'; closeSheet(); page('library'); };
+    body.querySelectorAll('[data-use]').forEach(b => b.onclick = async () => {
+      const c = findExercise(b.dataset.use); if (!c) return;
+      const ok = await confirmDialog({ title: `Swap to ${c.name}?`, text: `Start lighter than you used on ${item.name}: weights don't carry over between exercises. Your ${item.sets.length} sets stay, with their entries cleared. ${item.name} is kept in your history.`, ok: 'Swap' });
+      if (ok) swapLog(item, c);
+    });
+  });
+}
+function swapLog(item, c) {
+  Object.assign(item, { replacedFrom: item.replacedFrom || item.name, exerciseId: c.id, name: c.name, group: c.group, muscle: c.muscle, movementType: c.movementType, video: c.video || '', sets: Array.from({ length: Math.max(1, item.sets.length) }, () => ({ reps: '', weight: '' })), done: false, effort: '', progDecision: '' });
+  save(); closeSheet(); openLogs.add(item.id); renderWeek(); toast(`Swapped to ${c.name}`, 'ok');
+}
+
+/* ============================================================================
+   2. PROGRESSION ASSISTANT (PRD §4.3) — double progression, coach-adjustable.
+   ============================================================================ */
+function parseRange(t) {
+  const s = String(t || '');
+  if (/sec|min|\bs\b|hold/i.test(s)) return null;
+  const m = s.match(/(\d+)\s*[–-]\s*(\d+)/); if (m) return { min: +m[1], max: +m[2] };
+  const one = s.match(/(\d+)/); return one ? { min: +one[1], max: +one[1] } : null;
+}
+function priorLogs(item) {
+  const key = item.exerciseId || item.name, out = [];
+  for (const [wk, d] of Object.entries(state.weeks)) for (const z of d.items || []) {
+    if (z.id === item.id || (z.exerciseId || z.name) !== key || z.skipped) continue;
+    if (!((z.date || wk) < (item.date || keyWeek()))) continue;
+    if (!(z.sets || []).some(setLogged)) continue;
+    out.push(z);
+  }
+  return out.sort((a, b) => (b.date || '').localeCompare(a.date || ''));
+}
+function incFor(item, w) {
+  const eq = equipOf(findExercise(item.exerciseId) || item), lb = unit() === 'lb';
+  if (eq === 'barbell') return lb ? 5 : 2.5;
+  if (eq === 'dumbbell') return lb ? 5 : 2;
+  if (eq === 'machine' || eq === 'cable') return lb ? (w >= 100 ? 10 : 5) : (w >= 50 ? 5 : 2.5);
+  return 0;
+}
+const fmtW = w => `${+(+w).toFixed(2)} ${unit()}`;
+function progressionFor(item) {
+  const prev = priorLogs(item)[0]; if (!prev) return null;
+  const sets = prev.sets.filter(setLogged), reps = sets.map(s => +s.reps || 0), top = Math.max(0, ...sets.map(s => +s.weight || 0));
+  const out = { last: { date: prev.date, reps, top } }, range = parseRange(prev.targetReps || item.targetReps);
+  if (!range) return { ...out, kind: 'info', title: 'Match or beat last time', why: 'This one is time-based: aim to hold a little longer with good form.' };
+  const { min, max } = range;
+  if (sets.length < prev.sets.length) return { ...out, kind: 'repeat', title: top ? `Repeat ${fmtW(top)}` : 'Repeat last session', why: `Last time you logged ${sets.length} of ${prev.sets.length} sets, so no increase yet. Finish every set first.`, weight: top || null };
+  const allTop = reps.every(r => r >= max), anyLow = reps.some(r => r < min);
+  if (anyLow) return { ...out, kind: 'hold', title: top ? `Stay at ${fmtW(top)}` : 'Stay at this level', why: `Some sets fell below ${min} reps.`, tip: 'Focus on clean form and rest 2–3 minutes between sets.', weight: top || null };
+  if (prev.effort === 'hard') return { ...out, kind: 'hold', title: top ? `Own ${fmtW(top)} first` : 'Repeat to own it', why: 'Last session felt like a max effort. Repeat it until it feels solid.', weight: top || null };
+  if (allTop) {
+    const inc = top ? incFor(item, top) : 0;
+    if (!inc) return { ...out, kind: 'up', title: 'Make it harder', why: `Every set reached ${max}+ reps.`, tip: 'Add a set, slow down the lowering phase, or move to a harder variation.' };
+    return { ...out, kind: 'up', title: `Try ${fmtW(top + inc)}`, why: `All ${sets.length} sets reached ${max} reps${prev.effort === 'easy' ? ' with reps to spare' : ''}.`, tip: `Expect fewer reps at first, then build back up from ${min} to ${max}.`, weight: +(top + inc).toFixed(2) };
+  }
+  return { ...out, kind: 'reps', title: top ? `Keep ${fmtW(top)}, add a rep` : 'Add a rep', why: `You're inside the ${min}–${max} range (last time ${reps.join(' · ')}). Beat it by at least one rep.`, weight: top || null };
+}
+function progHTML(x, pr) {
+  if (!pr) return '';
+  const last = `<div class="last-time">${ic('clock', 'ic-sm')}<span>Last time · ${esc(fmtDay(parseKey(pr.last.date), { weekday: 'short', month: 'short', day: 'numeric' }))}: <b>${pr.last.reps.join(' · ')}</b> reps${pr.last.top ? ` @ ${esc(fmtW(pr.last.top))}` : ''}</span></div>`;
+  if (x.progDecision === 'dismissed' || x.done || x.skipped) return last;
+  const icon = { up: 'trend', reps: 'plus', hold: 'target', repeat: 'swap', info: 'info' }[pr.kind];
+  return last + `<div class="prog ${pr.kind}"><span class="prog-ic">${ic(icon)}</span><div class="prog-t"><strong>${esc(pr.title)}</strong><span>${esc(pr.why)}${pr.tip ? ' ' + esc(pr.tip) : ''}</span><div class="prog-btns">${pr.weight && x.progDecision !== 'accepted' ? `<button class="btn btn-primary btn-xs" type="button" data-act="prog-use">Use ${esc(fmtW(pr.weight))}</button>` : ''}${x.progDecision === 'accepted' ? '<span class="pill green">Applied</span>' : ''}<button class="btn btn-ghost btn-xs" type="button" data-act="prog-dismiss">Dismiss</button></div></div></div>`;
+}
+function effortHTML(x) {
+  return `<div class="effort"><span>How hard was it?</span><div class="seg-mini" role="group" aria-label="Effort">${[['easy', 'Easy', '3+ reps left'], ['good', 'Solid', '1–2 reps left'], ['hard', 'Max', 'No reps left']].map(([v, l, t]) => `<button type="button" data-act="effort" data-v="${v}" class="${x.effort === v ? 'on' : ''}" title="${t}" aria-pressed="${x.effort === v}">${l}</button>`).join('')}</div></div>`;
+}
+
+/* ============================================================================
+   3. MISSED-WORKOUT PLANNER (PRD §4.4) — reschedule, shorter, or skip. Never stacks.
+   ============================================================================ */
+function missedGroups() {
+  const wk = dateKey(getMonday(new Date())), tk = todayKey();
+  return groupsFor(peekWeek(wk)).filter(g => g.date < tk && g.items.every(x => !x.done && !x.skipped && !x.sets.some(setLogged)) && !g.items.some(x => x.missedHandled));
+}
+function renderMissed(elId) {
+  const el = $(elId); if (!el) return;
+  const m = missedGroups();
+  if (!m.length || (elId === 'weekMissed' && !isCurrentWeek())) { el.innerHTML = ''; return; }
+  const g = m[0], title = (g.label || g.items[0].name).split(' · ').slice(-1)[0], day = fmtDay(parseKey(g.date), { weekday: 'long' });
+  el.innerHTML = `<div class="missed"><div class="missed-top"><span class="missed-ic">${ic('calendar')}</span><div><strong>Missed ${esc(day)}: ${esc(title)}</strong><span>No problem. A missed day is just a schedule change.${m.length > 1 ? ` ${m.length - 1} more to sort out after this.` : ''}</span></div></div><div class="missed-btns"><button class="btn btn-primary btn-sm" type="button" data-missed="move">Reschedule</button><button class="btn btn-secondary btn-sm" type="button" data-missed="short">Shorter version</button><button class="btn btn-ghost btn-sm" type="button" data-missed="skip">Skip it</button></div></div>`;
+  el.querySelectorAll('[data-missed]').forEach(b => b.onclick = () => handleMissed(g, b.dataset.missed, title));
+}
+function freeDaysFrom(fromKey) {
+  const mon = getMonday(parseKey(fromKey)), items = peekWeek(dateKey(mon));
+  return weekDates(mon).map(dateKey).filter(k => k >= fromKey && !items.some(x => x.date === k && !x.skipped));
+}
+async function handleMissed(g, how, title) {
+  const wk = dateKey(getMonday(new Date())), ids = new Set(g.items.map(x => x.id));
+  const its = peekWeek(wk).filter(x => ids.has(x.id));
+  const markSkipped = list => list.forEach(x => { x.skipped = true; x.missedHandled = true; });
+  if (how === 'skip') {
+    if (!(await confirmDialog({ title: 'Skip this session?', text: "It stays in your log as skipped. The rest of your week doesn't change, and nothing gets doubled up.", ok: 'Skip it' }))) return;
+    markSkipped(its); save(); refreshAfterPlan(); toast('Skipped. Your next session stays as planned.'); return;
+  }
+  const free = freeDaysFrom(todayKey());
+  if (!free.length) {
+    if (await confirmDialog({ title: 'No free days left this week', text: "Two sessions on one day isn't recommended. Skip this one and pick up with your next planned session.", ok: 'Skip it', cancel: 'Not now' })) { markSkipped(its); save(); refreshAfterPlan(); toast('Skipped'); }
+    return;
+  }
+  const short = how === 'short', keep = short ? its.slice(0, 3) : its, drop = its.length - keep.length;
+  const fromDay = fmtDay(parseKey(g.date), { weekday: 'long' });
+  openSheet(short ? 'Shorter version' : 'Reschedule', `
+    <p class="muted" style="font-size:13.5px;margin-bottom:14px">${short ? `Keeps the first ${keep.length} exercise${keep.length === 1 ? '' : 's'}, with one set fewer each (minimum 2).${drop ? ` The other ${drop} will be marked skipped.` : ''} ` : ''}Pick a free day. Days that already have a session aren't shown, so nothing gets stacked.</p>
+    <div class="list">${free.map(k => { const d = parseKey(k), nb = [dateKey(addDays(d, -1)), dateKey(addDays(d, 1))], adj = peekWeek(wk).some(x => nb.includes(x.date) && !x.skipped && !ids.has(x.id)); return `<button class="list-row" type="button" data-to="${k}"><span class="session-date" style="width:42px;height:44px;flex-basis:42px"><small>${esc(fmtDay(d, { weekday: 'short' }))}</small><b style="font-size:16px">${d.getDate()}</b></span><span class="grow">${esc(fmtDay(d, { weekday: 'long' }))}${k === todayKey() ? ' <span class="pill">Today</span>' : ''}</span><span class="val">${adj ? 'Back-to-back' : 'Rest around it'}</span>${ic('chevR')}</button>`; }).join('')}</div>`, body => body.addEventListener('click', async e => {
+    const b = e.target.closest('[data-to]'); if (!b) return;
+    const to = b.dataset.to, toDay = fmtDay(parseKey(to), { weekday: 'long' });
+    if (!(await confirmDialog({ title: 'Save this change?', text: `${title} moves from ${fromDay} to ${toDay}${short ? ` as a shorter session (${keep.length} exercise${keep.length === 1 ? '' : 's'})` : ''}. Your progress history isn't affected.`, ok: 'Save change' }))) return;
+    its.forEach(x => {
+      x.missedHandled = true;
+      if (keep.includes(x)) { x.date = to; if (short) { const n = Math.max(2, x.sets.length - 1); x.sets = x.sets.slice(0, n); x.targetSets = n; x.sessionLabel = (x.sessionLabel || title).replace(/ \(short\)$/, '') + ' (short)'; } }
+      else x.skipped = true;
+    });
+    save(); closeSheet(); refreshAfterPlan(); toast(`Moved to ${toDay}`, 'ok');
+  }));
+}
+
+/* ============================================================================
+   4. NUTRITION (PRD §4.5) — targets with the method shown, Filipino food list,
+   meal logging. Photo analysis needs the cloud backend (placeholder only).
+   ============================================================================ */
+const MEALS = { breakfast: 'Breakfast', lunch: 'Lunch', dinner: 'Dinner', snacks: 'Snacks' };
+const ACTIVITY = { low: ['Mostly sitting', 1.2], light: ['Lightly active (1–3 workouts/week)', 1.375], moderate: ['Active (3–5 workouts/week)', 1.55], high: ['Very active (6+ or physical job)', 1.725] };
+let foodDay = todayKey(), foodCat = 'all';
+const ensureFood = () => { if (!state.food || typeof state.food !== 'object') state.food = { setup: null, days: {} }; if (!state.food.days) state.food.days = {}; return state.food; };
+const dayLog = (k = foodDay) => { const d = ensureFood().days; if (!d[k]) d[k] = { breakfast: [], lunch: [], dinner: [], snacks: [] }; return d[k]; };
+const peekDay = k => ensureFood().days[k] || null;
+function dayTotals(k = foodDay) {
+  const d = peekDay(k), t = { kcal: 0, p: 0, c: 0, f: 0, n: 0 };
+  if (d) Object.values(d).flat().forEach(e => { t.kcal += e.kcal * e.q; t.p += e.p * e.q; t.c += e.c * e.q; t.f += e.f * e.q; t.n++; });
+  return t;
+}
+function foodTargets() {
+  const s = ensureFood().setup; if (!s) return null;
+  const goal = state.profile.goal || 'General fitness', act = (ACTIVITY[s.activity] || ACTIVITY.light)[1];
+  const bmr = 10 * s.weight + 6.25 * s.height - 5 * s.age + (s.sex === 'male' ? 5 : -161), tdee = bmr * act;
+  const adj = { 'Fat loss': [0.8, 0.85], 'Body recomposition': [0.9, 0.95], 'Muscle building': [1.05, 1.1], Strength: [1, 1.05], 'General fitness': [0.95, 1.05] }[goal] || [0.95, 1.05];
+  const pk = { 'Fat loss': [1.6, 2.2], 'Body recomposition': [1.6, 2.2], 'Muscle building': [1.6, 2.2], Strength: [1.4, 2], 'General fitness': [1.2, 1.6] }[goal] || [1.2, 1.6];
+  const floor = s.sex === 'male' ? 1500 : 1200, r50 = n => Math.round(n / 50) * 50, r5 = n => Math.round(n / 5) * 5;
+  let kcal = [r50(tdee * adj[0]), r50(tdee * adj[1])], floored = false;
+  if (kcal[0] < floor) { kcal = [floor, Math.max(floor, kcal[1])]; floored = true; }
+  return { kcal, protein: [r5(s.weight * pk[0]), r5(s.weight * pk[1])], bmr: Math.round(bmr), tdee: Math.round(tdee), act, adj, pk, goal, floored, floor };
+}
+function renderFood() {
+  const root = $('foodBody'); if (!root) return;
+  const T = foodTargets(), tot = dayTotals(), d = parseKey(foodDay), isToday = foodDay === todayKey();
+  const pct = (v, hi) => Math.max(0, Math.min(100, hi ? v / hi * 100 : 0));
+  const targetCard = T ? `
+    <div class="card card-pad food-targets">
+      <div class="food-day"><button class="icon-btn sm" type="button" data-fday="-1" aria-label="Previous day">${ic('chevL')}</button><div><div class="eyebrow">${isToday ? 'Today' : esc(fmtDay(d, { weekday: 'long' }))}</div><b>${esc(fmtDay(d, { month: 'long', day: 'numeric' }))}</b></div><button class="icon-btn sm" type="button" data-fday="1" aria-label="Next day" ${isToday ? 'disabled' : ''}>${ic('chevR')}</button></div>
+      <div class="kcal-big"><span class="tnum">${fmtNum(tot.kcal)}</span><small>of ${fmtNum(T.kcal[0])}–${fmtNum(T.kcal[1])} kcal</small></div>
+      <div class="macro-bar kcal"><span style="width:${pct(tot.kcal, T.kcal[1])}%"></span><i style="left:${pct(T.kcal[0], T.kcal[1])}%"></i></div>
+      <div class="macros">
+        <div><span>Protein</span><b class="tnum">${Math.round(tot.p)}<small> / ${T.protein[0]}–${T.protein[1]} g</small></b><div class="macro-bar p"><span style="width:${pct(tot.p, T.protein[0])}%"></span></div></div>
+        <div><span>Carbs</span><b class="tnum">${Math.round(tot.c)}<small> g</small></b></div>
+        <div><span>Fat</span><b class="tnum">${Math.round(tot.f)}<small> g</small></b></div>
+      </div>
+      <details class="disclosure" style="margin-top:12px"><summary>How these targets are worked out ${ic('chevD')}</summary><div class="prose" style="font-size:13px;margin:6px 0 4px">
+        <p><b>Resting energy</b> ≈ ${fmtNum(T.bmr)} kcal (Mifflin-St Jeor formula: weight, height, age, sex).</p>
+        <p><b>Daily energy</b> ≈ ${fmtNum(T.tdee)} kcal (× ${T.act} for your activity level).</p>
+        <p><b>Goal (${esc(T.goal)})</b>: × ${T.adj[0]}–${T.adj[1]} → ${fmtNum(T.kcal[0])}–${fmtNum(T.kcal[1])} kcal.${T.floored ? ` Raised to a minimum of ${fmtNum(T.floor)} kcal for safety.` : ''}</p>
+        <p><b>Protein</b>: ${T.pk[0]}–${T.pk[1]} g per kg of body weight.</p>
+        <p>These are estimates, not exact needs. Your body, sleep and training all change them. Adjust with your coach.</p>
+      </div></details>
+      <button class="btn btn-ghost btn-xs" type="button" data-fsetup style="margin-top:4px">${ic('edit', 'ic-sm')}Edit my details</button>
+    </div>` : `
+    <div class="card card-pad food-setup-cta"><div class="guide-ic" style="margin-bottom:12px">${ic('target')}</div><h3 style="font-size:18px;margin-bottom:6px">Set your daily targets</h3><p class="muted" style="font-size:13.5px;margin-bottom:14px">Answer 5 quick questions to get a calorie range and protein target for your goal (${esc(state.profile.goal || 'General fitness')}).</p><button class="btn btn-primary btn-sm" type="button" data-fsetup>Set up nutrition</button></div>`;
+  const dl = peekDay(foodDay);
+  const meals = Object.entries(MEALS).map(([k, label]) => {
+    const list = dl ? dl[k] : [], kc = list.reduce((n, e) => n + e.kcal * e.q, 0);
+    return `<div class="meal"><div class="meal-head"><h3>${label}</h3><span class="muted tnum">${list.length ? fmtNum(kc) + ' kcal' : ''}</span><button class="btn btn-secondary btn-xs" type="button" data-fadd="${k}">${ic('plus', 'ic-sm')}Add</button></div>${list.map(e => `<div class="food-row"><div class="t"><b>${esc(e.n)}</b><span>${e.q === 1 ? '' : esc(String(e.q)) + ' × '}${esc(e.s)}</span></div><div class="v tnum"><b>${fmtNum(e.kcal * e.q)}</b><span>${Math.round(e.p * e.q)} g protein</span></div><button class="icon-btn plain sm" type="button" data-fdel="${k}|${esc(e.id)}" aria-label="Remove ${esc(e.n)}">${ic('x', 'ic-sm')}</button></div>`).join('') || '<p class="meal-empty">Nothing logged yet.</p>'}</div>`;
+  }).join('');
+  const ideas = MEAL_IDEAS.map((m, i) => { const t = m.items.reduce((a, [id, q]) => { const f = FOODS.find(z => z.id === id); return f ? { kcal: a.kcal + f.kcal * q, p: a.p + f.p * q } : a; }, { kcal: 0, p: 0 }); return `<div class="idea"><div><b>${esc(m.n)}</b><span>${esc(m.d)}</span><em class="tnum">≈ ${fmtNum(t.kcal)} kcal · ${Math.round(t.p)} g protein</em></div><button class="btn btn-secondary btn-xs" type="button" data-idea="${i}">Add</button></div>`; }).join('');
+  root.innerHTML = `${targetCard}
+    <div class="photo-soon"><span class="q-ic">${ic('sparkle')}</span><div><strong>Snap your meal · coming soon</strong><span>Photo analysis needs the CARLELI cloud service. For now, search foods by name: it's quick.</span></div></div>
+    <div class="section-title"><h2>Meals</h2></div>
+    <div class="stack">${meals}</div>
+    <div class="section-title"><h2>Budget-friendly protein ideas</h2></div>
+    <div class="stack">${ideas}</div>
+    <div class="notice" style="margin-top:18px">${ic('shield')}<div>General wellness guidance only, not medical or diet treatment. Food values are typical servings (pending review by a registered nutritionist-dietitian), and home recipes vary. If you're pregnant, have diabetes, kidney disease or an eating disorder, follow your doctor or dietitian.</div></div>`;
+}
+$('foodBody').addEventListener('click', e => {
+  const t = e.target.closest('[data-fday],[data-fsetup],[data-fadd],[data-fdel],[data-idea]'); if (!t) return;
+  if (t.dataset.fday) { const n = addDays(parseKey(foodDay), +t.dataset.fday); if (dateKey(n) <= todayKey()) { foodDay = dateKey(n); renderFood(); } return; }
+  if (t.hasAttribute('data-fsetup')) return openFoodSetup();
+  if (t.dataset.fadd) return openFoodSearch(t.dataset.fadd);
+  if (t.dataset.fdel) { const [meal, id] = t.dataset.fdel.split('|'), d = dayLog(); d[meal] = d[meal].filter(x => x.id !== id); save(); renderFood(); return; }
+  if (t.dataset.idea) {
+    const m = MEAL_IDEAS[+t.dataset.idea];
+    openSheet(`Add “${m.n}”`, `<p class="muted" style="font-size:13.5px;margin-bottom:12px">Adds ${m.items.length} foods. You can adjust or remove any of them after.</p><div class="list">${Object.entries(MEALS).map(([k, l]) => `<button class="list-row" type="button" data-to="${k}">${ic('plus')}<span class="grow">${l}</span>${ic('chevR')}</button>`).join('')}</div>`,
+      body => body.addEventListener('click', ev => { const b = ev.target.closest('[data-to]'); if (!b) return; m.items.forEach(([id, q]) => { const f = FOODS.find(z => z.id === id); if (f) addFood(b.dataset.to, f, q); }); save(); closeSheet(); renderFood(); toast(`${m.n} added to ${MEALS[b.dataset.to]}`, 'ok'); }));
+  }
+});
+function addFood(meal, f, q) { dayLog()[meal].push({ id: uid(), fid: f.id, n: f.n, s: f.s, q, kcal: f.kcal, p: f.p, c: f.c, f: f.f, src: 'catalogue-v1' }); }
+function openFoodSearch(meal) {
+  openSheet(`Add to ${MEALS[meal]}`, `
+    <label class="searchbar" style="display:block;margin-bottom:10px"><span class="sr-only">Search foods</span>${ic('search')}<input class="input" id="foodQ" type="search" placeholder="Search: adobo, itlog, kanin…" autocomplete="off"></label>
+    <div class="chips" style="margin:0 -18px 10px;padding:2px 18px 4px" id="foodCats">${FOOD_CATS.map(([k, l]) => `<button class="chip ${foodCat === k ? 'active' : ''}" type="button" data-cat="${k}">${l}</button>`).join('')}</div>
+    <div id="foodResults" class="food-results"></div>`, body => {
+    const draw = () => {
+      const q = body.querySelector('#foodQ').value.trim().toLowerCase();
+      const list = FOODS.filter(f => (foodCat === 'all' || f.cat === foodCat) && (!q || `${f.n} ${f.a}`.toLowerCase().includes(q)));
+      body.querySelector('#foodResults').innerHTML = list.length ? list.map(f => `<button class="food-pick" type="button" data-f="${f.id}"><div class="t"><b>${esc(f.n)}</b><span>${esc(f.s)}${f.mix ? ' · varies by recipe' : ''}</span></div><div class="v tnum"><b>${f.kcal}</b><span>${f.p} g protein</span></div></button>`).join('') : `<p class="muted" style="padding:16px 4px;font-size:13.5px">No match. Try another name (English or Filipino), or pick the closest food.</p>`;
+    };
+    body.querySelector('#foodQ').addEventListener('input', draw);
+    body.querySelector('#foodCats').addEventListener('click', e => { const b = e.target.closest('[data-cat]'); if (!b) return; foodCat = b.dataset.cat; body.querySelectorAll('#foodCats .chip').forEach(c => c.classList.toggle('active', c === b)); draw(); });
+    body.querySelector('#foodResults').addEventListener('click', e => { const b = e.target.closest('[data-f]'); if (b) openPortion(meal, FOODS.find(f => f.id === b.dataset.f)); });
+    draw(); setTimeout(() => body.querySelector('#foodQ').focus(), 300);
+  });
+}
+function openPortion(meal, f) {
+  openSheet(f.n, `
+    <p class="muted" style="font-size:13.5px;margin-bottom:12px">1 serving = ${esc(f.s)} (about ${f.g} g).${f.mix ? ' Mixed dish: oil, sauce and portion size vary, so treat this as an estimate.' : ''}</p>
+    <div class="field"><span class="label">How many servings?</span><div class="qty-chips">${[0.5, 1, 1.5, 2, 3].map(v => `<button type="button" class="chip ${v === 1 ? 'active' : ''}" data-q="${v}">${v === 0.5 ? '½' : v === 1.5 ? '1½' : v}</button>`).join('')}<input class="input" id="qtyIn" type="number" inputmode="decimal" min="0.25" max="10" step="0.25" value="1" aria-label="Servings"></div></div>
+    <div class="field" style="margin-top:12px"><label for="mealSel">Meal</label><select class="select" id="mealSel">${Object.entries(MEALS).map(([k, l]) => `<option value="${k}" ${k === meal ? 'selected' : ''}>${l}</option>`).join('')}</select></div>
+    <div class="portion-total" id="portionTotal"></div>
+    <div class="sheet-actions" style="margin-top:14px"><button class="btn btn-secondary" type="button" data-back>Back</button><button class="btn btn-primary" type="button" data-add>Add food</button></div>`, body => {
+    const qIn = body.querySelector('#qtyIn');
+    const draw = () => { const q = Math.max(0.25, Math.min(10, +qIn.value || 1)); body.querySelector('#portionTotal').innerHTML = `<div><b class="tnum">${fmtNum(f.kcal * q)}</b><span>kcal</span></div><div><b class="tnum">${Math.round(f.p * q)} g</b><span>protein</span></div><div><b class="tnum">${Math.round(f.c * q)} g</b><span>carbs</span></div><div><b class="tnum">${Math.round(f.f * q)} g</b><span>fat</span></div>`; };
+    body.querySelectorAll('[data-q]').forEach(b => b.onclick = () => { qIn.value = b.dataset.q; body.querySelectorAll('[data-q]').forEach(c => c.classList.toggle('active', c === b)); draw(); });
+    qIn.addEventListener('input', () => { body.querySelectorAll('[data-q]').forEach(c => c.classList.toggle('active', +c.dataset.q === +qIn.value)); draw(); });
+    body.querySelector('[data-back]').onclick = () => openFoodSearch(meal);
+    body.querySelector('[data-add]').onclick = () => { const q = Math.max(0.25, Math.min(10, +qIn.value || 1)), m = body.querySelector('#mealSel').value; addFood(m, f, q); save(); closeSheet(); renderFood(); toast(`${f.n} added to ${MEALS[m]}`, 'ok'); };
+    draw();
+  });
+}
+function openFoodSetup() {
+  const s = ensureFood().setup || {}, lb = unit() === 'lb';
+  openSheet('Your nutrition details', `
+    <form class="form" id="fsForm" novalidate>
+      <p class="muted" style="font-size:13px">Used only to estimate your daily targets. Saved on this device and in your backups.</p>
+      <div class="field"><span class="label">Sex (for the calorie formula)</span><div class="segmented" id="fsSex"><button type="button" data-v="female" class="${s.sex === 'female' ? 'active' : ''}">Female</button><button type="button" data-v="male" class="${s.sex === 'male' ? 'active' : ''}">Male</button></div></div>
+      <div class="form-row"><div class="field"><label for="fsAge">Age</label><input class="input" id="fsAge" type="number" inputmode="numeric" min="18" max="90" value="${esc(s.age || '')}"></div><div class="field"><label for="fsH">Height (cm)</label><input class="input" id="fsH" type="number" inputmode="decimal" min="120" max="230" value="${esc(s.height || '')}"></div></div>
+      <div class="field"><label for="fsW">Body weight (${lb ? 'lb' : 'kg'})</label><input class="input" id="fsW" type="number" inputmode="decimal" min="30" max="400" step="0.1" value="${s.weight ? esc(lb ? Math.round(s.weight * 2.20462 * 10) / 10 : s.weight) : ''}"></div>
+      <div class="field"><label for="fsAct">Activity level</label><select class="select" id="fsAct">${Object.entries(ACTIVITY).map(([k, [l]]) => `<option value="${k}" ${s.activity === k || (!s.activity && k === 'light') ? 'selected' : ''}>${l}</option>`).join('')}</select></div>
+      <p class="muted" style="font-size:12.5px">Goal: <b>${esc(state.profile.goal || 'General fitness')}</b> (change it in your account).</p>
+      <div class="field-error" id="fsErr"></div>
+      <button class="btn btn-primary btn-block" type="submit">Save & see my targets</button>
+    </form>`, body => {
+    let sex = s.sex || '';
+    body.querySelector('#fsSex').onclick = e => { const b = e.target.closest('[data-v]'); if (!b) return; sex = b.dataset.v; body.querySelectorAll('#fsSex button').forEach(x => x.classList.toggle('active', x === b)); };
+    body.querySelector('#fsForm').onsubmit = e => {
+      e.preventDefault();
+      const age = +body.querySelector('#fsAge').value, height = +body.querySelector('#fsH').value, w = +body.querySelector('#fsW').value, weight = lb ? w / 2.20462 : w;
+      const err = !sex ? 'Choose the option used for the calorie formula.' : !(age >= 18 && age <= 90) ? 'Enter an age between 18 and 90.' : !(height >= 120 && height <= 230) ? 'Enter your height in centimetres (120–230).' : !(weight >= 30 && weight <= 250) ? 'Enter a realistic body weight.' : '';
+      if (err) { body.querySelector('#fsErr').textContent = err; return; }
+      ensureFood().setup = { sex, age, height, weight: Math.round(weight * 10) / 10, activity: body.querySelector('#fsAct').value, at: Date.now() };
+      save(); closeSheet(); renderFood(); if (currentPage === 'home') renderHome(); toast('Targets updated', 'ok');
+    };
+  });
+}
+function renderFoodSnapshot() {
+  const el = $('homeFood'); if (!el) return;
+  const T = foodTargets(), t = dayTotals(todayKey());
+  el.innerHTML = T ? `<button class="food-snap" type="button" onclick="foodDay=todayKey();page('food')"><span class="q-ic">${ic('target')}</span><div><strong>Today's food · ${fmtNum(t.kcal)} kcal</strong><span>Target ${fmtNum(T.kcal[0])}–${fmtNum(T.kcal[1])} · protein ${Math.round(t.p)} of ${T.protein[0]}–${T.protein[1]} g</span></div>${ic('chevR')}</button>`
+    : `<button class="food-snap" type="button" onclick="page('food')"><span class="q-ic">${ic('target')}</span><div><strong>Set your nutrition targets</strong><span>Calories and protein for your goal, with Filipino foods</span></div>${ic('chevR')}</button>`;
+}
+
+/* ============================================================================
+   5. PRO COACHING (PRD §5.1.2) — weekly check-in with an automatic summary.
+   Nutrition is shared only when the client ticks the box (consent per send).
+   ============================================================================ */
+function weekProgressLines() {
+  const mon = getMonday(new Date()), wk = dateKey(mon), prevWk = dateKey(addDays(mon, -7));
+  const best = (items, name) => Math.max(0, ...items.filter(x => x.name === name).flatMap(x => x.sets.filter(setLogged).map(s => +s.weight || 0)));
+  const cur = peekWeek(wk), prev = peekWeek(prevWk), names = [...new Set(cur.map(x => x.name))];
+  return names.map(n => ({ n, now: best(cur, n), before: best(prev, n) })).filter(r => r.now && r.before && r.now !== r.before).slice(0, 6).map(r => `${r.n}: ${r.before} → ${r.now} ${unit()}`);
+}
+function checkinSummary(includeFood) {
+  const mon = getMonday(new Date()), wk = dateKey(mon), items = peekWeek(wk), act = activeItems(items), groups = groupsFor(act);
+  const doneSessions = groups.filter(g => g.items.every(x => x.done)).length, skipped = groupsFor(items.filter(x => x.skipped)).length;
+  const lines = [`Week of ${fmtDay(mon, { month: 'short', day: 'numeric' })}`, `Sessions completed: ${doneSessions} of ${groups.length}${skipped ? ` (${skipped} skipped)` : ''}`, `Exercises done: ${act.filter(x => x.done).length} of ${act.length}`, `Sets logged: ${loggedSets(act)} · volume ${fmtNum(volumeOf(act))} ${unit()}×reps`];
+  const prog = weekProgressLines(); if (prog.length) lines.push('Weight changes vs last week:', ...prog.map(l => '  ' + l));
+  const swaps = act.filter(x => x.replacedFrom); if (swaps.length) lines.push(`Swaps: ${swaps.map(x => `${x.replacedFrom} → ${x.name}`).join('; ')}`);
+  if (includeFood) {
+    const days = weekDates(mon).map(dateKey).filter(k => k <= todayKey() && (dayTotals(k).n > 0));
+    if (days.length) { const avg = f => Math.round(days.reduce((n, k) => n + dayTotals(k)[f], 0) / days.length); const T = foodTargets(); lines.push(`Nutrition: ${days.length} day${days.length === 1 ? '' : 's'} logged · avg ${fmtNum(avg('kcal'))} kcal, ${avg('p')} g protein${T ? ` (target ${T.kcal[0]}–${T.kcal[1]} kcal, ${T.protein[0]}–${T.protein[1]} g)` : ''}`); }
+    else lines.push('Nutrition: no meals logged this week');
+  }
+  return lines.join('\n');
+}
+function renderCoachCard() {
+  const el = $('coachCard'); if (!el) return;
+  const a = access(), coach = state.profile.coach || CONFIG.coachName;
+  if (isPro(a)) {
+    const ck = state.checkins || [], last = ck[ck.length - 1], sent = last && getMonday(new Date(last.at)).getTime() === getMonday(new Date()).getTime();
+    el.innerHTML = `<div class="coach-card"><div class="coach-top"><span class="coach-av">${esc(initialsOf(coach))}</span><div><strong>${esc(coach)}</strong><span>Your Pro coach · replies within ${CONFIG.coachReplyDays} business days</span></div><span class="plan-badge">Pro</span></div><p>${sent ? `Check-in sent ${esc(fmtDay(new Date(last.at), { weekday: 'long' }))}. Watch your email or Messenger for feedback.` : 'Your weekly check-in is due. It takes about 2 minutes.'}</p><div class="coach-btns"><button class="btn ${sent ? 'btn-secondary' : 'btn-primary'} btn-sm" type="button" onclick="openCheckin()">${sent ? 'Send an update' : 'Start weekly check-in'}</button><button class="btn btn-ghost btn-sm" type="button" onclick="contactCoach('Message from Pro client')">${ic('mail', 'ic-sm')}Message coach</button></div></div>`;
+  } else {
+    el.innerHTML = `<div class="coach-card locked"><div class="coach-top"><span class="coach-av">${ic('crown')}</span><div><strong>Train with your coach</strong><span>Pro · ${priceLabel('pro')}</span></div></div><p>Weekly check-ins reviewed by ${esc(coach)}, written feedback with next steps, and direct messages.</p><div class="coach-btns"><button class="btn btn-gold btn-sm" type="button" onclick="openPaySheet(false, 'pro')">${ic('crown', 'ic-sm')}See Pro</button></div></div>`;
+  }
+}
+function openCheckin() {
+  if (!isPro()) { openPaySheet(false, 'pro'); return; }
+  openSheet('Weekly check-in', `
+    <form class="form" id="ckForm" novalidate>
+      <div class="field"><span class="label">Energy this week</span><div class="segmented" id="ckEnergy">${[1, 2, 3, 4, 5].map(n => `<button type="button" data-v="${n}">${['Very low', 'Low', 'OK', 'Good', 'Great'][n - 1]}</button>`).join('')}</div></div>
+      <div class="form-row"><div class="field"><label for="ckSleep">Average sleep (hours)</label><input class="input" id="ckSleep" type="number" inputmode="decimal" min="0" max="14" step="0.5" placeholder="e.g. 7"></div><div class="field"><label for="ckBw">Body weight (${esc(unit())}, optional)</label><input class="input" id="ckBw" type="number" inputmode="decimal" min="0" step="0.1"></div></div>
+      <div class="field"><label for="ckWins">Wins this week</label><textarea class="textarea" id="ckWins" rows="2" maxlength="600" placeholder="New best on squats, hit my protein 5 days…"></textarea></div>
+      <div class="field"><label for="ckHard">What was hard?</label><textarea class="textarea" id="ckHard" rows="2" maxlength="600" placeholder="Missed Thursday, knee felt tight on lunges…"></textarea></div>
+      <div class="field"><label for="ckQ">Question for your coach</label><textarea class="textarea" id="ckQ" rows="2" maxlength="600"></textarea></div>
+      <label class="checkbox"><input type="checkbox" id="ckFood"><span>Share my nutrition summary (daily averages only, no photos)</span></label>
+      <details class="disclosure"><summary>Preview what your coach receives ${ic('chevD')}</summary><pre class="ck-preview" id="ckPreview"></pre></details>
+      <button class="btn btn-primary btn-block" type="submit">${ic('mail')}Send check-in</button>
+      <p class="muted" style="font-size:12px;text-align:center">For pain, injury or medical questions, see a doctor or physiotherapist. Coaching isn't medical care.</p>
+    </form>`, body => {
+    let energy = 0;
+    const preview = () => { body.querySelector('#ckPreview').textContent = checkinSummary(body.querySelector('#ckFood').checked); };
+    body.querySelector('#ckEnergy').onclick = e => { const b = e.target.closest('[data-v]'); if (!b) return; energy = +b.dataset.v; body.querySelectorAll('#ckEnergy button').forEach(x => x.classList.toggle('active', x === b)); };
+    body.querySelector('#ckFood').onchange = preview; preview();
+    body.querySelector('#ckForm').onsubmit = e => {
+      e.preventDefault();
+      const v = id => body.querySelector(id).value.trim(), food = body.querySelector('#ckFood').checked;
+      const msg = [`Hi ${state.profile.coach || CONFIG.coachName}, here's my weekly check-in.`, '', `Client: ${state.profile.name || ''} (${activeEmail})`, `Goal: ${state.profile.goal || '—'}`, '', 'HOW I FELT', `Energy: ${energy ? ['Very low', 'Low', 'OK', 'Good', 'Great'][energy - 1] : '—'}`, `Sleep: ${v('#ckSleep') ? v('#ckSleep') + ' h/night' : '—'}`, `Body weight: ${v('#ckBw') ? v('#ckBw') + ' ' + unit() : '—'}`, '', 'TRAINING (from the app)', checkinSummary(food), '', `Wins: ${v('#ckWins') || '—'}`, `What was hard: ${v('#ckHard') || '—'}`, `Question: ${v('#ckQ') || '—'}`].join('\n');
+      (state.checkins = state.checkins || []).push({ at: Date.now(), energy, sleep: +v('#ckSleep') || null, bw: +v('#ckBw') || null, food });
+      save(); renderCoachCard();
+      sendEmail(`CARLELI Pro check-in · ${state.profile.name || activeEmail} · week of ${fmtDay(getMonday(new Date()), { month: 'short', day: 'numeric' })}`, msg, { title: 'Weekly check-in' });
+    };
+  });
+}
+
 /* ============================================================================
    BOOT
    ============================================================================ */
-function renderAll() { updateAvatar(); renderHome(); renderLibrary(); renderPrograms(); renderWeek(); renderProgress(); }
+function renderAll() { updateAvatar(); renderHome(); renderLibrary(); renderPrograms(); renderWeek(); renderFood(); renderProgress(); }
 hydrateIcons();
 $('gateLibCount').textContent = `${exercises.filter(x => x.video).length}+ video demos`;
 $('quickLibCount').textContent = `${exercises.length} exercises`;
 $('gateTrialDays').textContent = `${CONFIG.trialDays} days free`;
-$('gatePrice').textContent = priceLabel();
+$('gatePrice').textContent = fromPrice();
 $('suSubmit').textContent = `Start ${CONFIG.trialDays}-day free trial`;
 applyTheme(document.documentElement.dataset.theme);
 enforce();
