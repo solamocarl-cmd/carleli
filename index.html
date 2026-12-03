@@ -784,6 +784,12 @@ button.list-row:hover{background:var(--surface-2)}
 .pr-questions span{font-size:12px;color:var(--muted)}
 .meal-head .icon-btn.sm{width:32px;height:32px}
 
+/* Portion: grams mode */
+.gram-row{display:flex;align-items:center;gap:10px;margin-top:10px}
+.gram-row .input{max-width:160px;font-size:20px;font-weight:700;text-align:center}
+.gram-row span{font-size:16px;font-weight:700;color:var(--muted)}
+.portion-equiv{font-size:13px;font-weight:600;color:var(--ink-2);margin-top:8px}
+
 </style>
 </head>
 <body>
@@ -2868,7 +2874,7 @@ function renderFood() {
   const dl = peekDay(foodDay);
   const meals = Object.entries(MEALS).map(([k, label]) => {
     const list = dl ? dl[k] : [], kc = list.reduce((n, e) => n + e.kcal * e.q, 0);
-    return `<div class="meal"><div class="meal-head"><h3>${label}</h3><span class="muted tnum">${list.length ? fmtNum(kc) + ' kcal' : ''}</span>${photoReady() ? `<button class="icon-btn sm" type="button" data-fsnap="${k}" aria-label="Snap ${label.toLowerCase()} photo">${ic('camera')}</button>` : ''}<button class="btn btn-secondary btn-xs" type="button" data-fadd="${k}">${ic('plus', 'ic-sm')}Add</button></div>${list.map(e => `<div class="food-row"><div class="t"><b>${esc(e.n)}</b><span>${e.q === 1 ? '' : esc(String(e.q)) + ' × '}${esc(e.s)}</span></div><div class="v tnum"><b>${fmtNum(e.kcal * e.q)}</b><span>${Math.round(e.p * e.q)} g protein</span></div><button class="icon-btn plain sm" type="button" data-fdel="${k}|${esc(e.id)}" aria-label="Remove ${esc(e.n)}">${ic('x', 'ic-sm')}</button></div>`).join('') || '<p class="meal-empty">Nothing logged yet.</p>'}</div>`;
+    return `<div class="meal"><div class="meal-head"><h3>${label}</h3><span class="muted tnum">${list.length ? fmtNum(kc) + ' kcal' : ''}</span>${photoReady() ? `<button class="icon-btn sm" type="button" data-fsnap="${k}" aria-label="Snap ${label.toLowerCase()} photo">${ic('camera')}</button>` : ''}<button class="btn btn-secondary btn-xs" type="button" data-fadd="${k}">${ic('plus', 'ic-sm')}Add</button></div>${list.map(e => `<div class="food-row"><div class="t"><b>${esc(e.n)}</b><span>${e.gr ? `${e.gr} g` : `${e.q === 1 ? '' : esc(fmtQ(e.q)) + ' × '}${esc(e.s)}`}</span></div><div class="v tnum"><b>${fmtNum(e.kcal * e.q)}</b><span>${Math.round(e.p * e.q)} g protein</span></div><button class="icon-btn plain sm" type="button" data-fdel="${k}|${esc(e.id)}" aria-label="Remove ${esc(e.n)}">${ic('x', 'ic-sm')}</button></div>`).join('') || '<p class="meal-empty">Nothing logged yet.</p>'}</div>`;
   }).join('');
   const ideas = MEAL_IDEAS.map((m, i) => { const t = m.items.reduce((a, [id, q]) => { const f = FOODS.find(z => z.id === id); return f ? { kcal: a.kcal + f.kcal * q, p: a.p + f.p * q } : a; }, { kcal: 0, p: 0 }); return `<div class="idea"><div><b>${esc(m.n)}</b><span>${esc(m.d)}</span><em class="tnum">≈ ${fmtNum(t.kcal)} kcal · ${Math.round(t.p)} g protein</em></div><button class="btn btn-secondary btn-xs" type="button" data-idea="${i}">Add</button></div>`; }).join('');
   root.innerHTML = `${targetCard}
@@ -2892,7 +2898,7 @@ $('foodBody').addEventListener('click', e => {
       body => body.addEventListener('click', ev => { const b = ev.target.closest('[data-to]'); if (!b) return; m.items.forEach(([id, q]) => { const f = FOODS.find(z => z.id === id); if (f) addFood(b.dataset.to, f, q); }); save(); closeSheet(); renderFood(); toast(`${m.n} added to ${MEALS[b.dataset.to]}`, 'ok'); }));
   }
 });
-function addFood(meal, f, q, src = 'catalogue-v1') { dayLog()[meal].push({ id: uid(), fid: f.id, n: f.n, s: f.s, q, kcal: f.kcal, p: f.p, c: f.c, f: f.f, src }); }
+function addFood(meal, f, q, src = 'catalogue-v1', gr = null) { const e = { id: uid(), fid: f.id, n: f.n, s: f.s, q, kcal: f.kcal, p: f.p, c: f.c, f: f.f, src }; if (gr) e.gr = gr; dayLog()[meal].push(e); }
 function openFoodSearch(meal, onPick) {
   openSheet(onPick ? 'Choose a food' : `Add to ${MEALS[meal]}`, `
     <label class="searchbar" style="display:block;margin-bottom:10px"><span class="sr-only">Search foods</span>${ic('search')}<input class="input" id="foodQ" type="search" placeholder="Search: adobo, itlog, kanin…" autocomplete="off"></label>
@@ -2901,7 +2907,7 @@ function openFoodSearch(meal, onPick) {
     const draw = () => {
       const q = body.querySelector('#foodQ').value.trim().toLowerCase();
       const list = FOODS.filter(f => (foodCat === 'all' || f.cat === foodCat) && (!q || `${f.n} ${f.a}`.toLowerCase().includes(q)));
-      body.querySelector('#foodResults').innerHTML = list.length ? list.map(f => `<button class="food-pick" type="button" data-f="${f.id}"><div class="t"><b>${esc(f.n)}</b><span>${esc(f.s)}${f.mix ? ' · varies by recipe' : ''}</span></div><div class="v tnum"><b>${f.kcal}</b><span>${f.p} g protein</span></div></button>`).join('') : `<p class="muted" style="padding:16px 4px;font-size:13.5px">No match. Try another name (English or Filipino), or pick the closest food.</p>`;
+      body.querySelector('#foodResults').innerHTML = list.length ? list.map(f => `<button class="food-pick" type="button" data-f="${f.id}"><div class="t"><b>${esc(f.n)}</b><span>${esc(f.s)} · ${f.g} g${f.mix ? ' · varies by recipe' : ''}</span></div><div class="v tnum"><b>${f.kcal}</b><span>${f.p} g protein</span></div></button>`).join('') : `<p class="muted" style="padding:16px 4px;font-size:13.5px">No match. Try another name (English or Filipino), or pick the closest food.</p>`;
     };
     body.querySelector('#foodQ').addEventListener('input', draw);
     body.querySelector('#foodCats').addEventListener('click', e => { const b = e.target.closest('[data-cat]'); if (!b) return; foodCat = b.dataset.cat; body.querySelectorAll('#foodCats .chip').forEach(c => c.classList.toggle('active', c === b)); draw(); });
@@ -2909,19 +2915,40 @@ function openFoodSearch(meal, onPick) {
     draw(); setTimeout(() => body.querySelector('#foodQ').focus(), 300);
   });
 }
+let portionMode = null; // 'serving' | 'grams' — remembered per account
+const fmtQ = q => q === 0.5 ? '½' : q === 1.5 ? '1½' : q === 2.5 ? '2½' : String(q);
 function openPortion(meal, f) {
+  const food = ensureFood();
+  portionMode = portionMode || food.portionMode || 'serving';
+  const isG = portionMode === 'grams', step = f.g >= 200 ? 25 : 10;
+  const gramChips = [...new Set([0.5, 1, 1.5, 2].map(m => Math.round(f.g * m / step) * step))];
   openSheet(f.n, `
-    <p class="muted" style="font-size:13.5px;margin-bottom:12px">1 serving = ${esc(f.s)} (about ${f.g} g).${f.mix ? ' Mixed dish: oil, sauce and portion size vary, so treat this as an estimate.' : ''}</p>
-    <div class="field"><span class="label">How many servings?</span><div class="qty-chips">${[0.5, 1, 1.5, 2, 3].map(v => `<button type="button" class="chip ${v === 1 ? 'active' : ''}" data-q="${v}">${v === 0.5 ? '½' : v === 1.5 ? '1½' : v}</button>`).join('')}<input class="input" id="qtyIn" type="number" inputmode="decimal" min="0.25" max="10" step="0.25" value="1" aria-label="Servings"></div></div>
+    <div class="segmented" id="pMode" role="tablist" aria-label="Measure by" style="margin-bottom:14px"><button type="button" data-mode="serving" class="${isG ? '' : 'active'}" role="tab" aria-selected="${!isG}">Cups &amp; pieces</button><button type="button" data-mode="grams" class="${isG ? 'active' : ''}" role="tab" aria-selected="${isG}">Grams</button></div>
+    <p class="muted" style="font-size:13px;margin-bottom:12px">1 serving = <b>${esc(f.s)}</b> ≈ ${f.g} g${/ml|drink|milk|coffee|softdrink/i.test(f.s + f.n) ? ' (1 g ≈ 1 ml for drinks)' : ''}.${f.mix ? ' Mixed dish: oil, sauce and portion size vary, so treat this as an estimate.' : ''}</p>
+    ${isG ? `
+    <div class="field"><label for="gIn">How many grams?</label><div class="qty-chips">${gramChips.map(v => `<button type="button" class="chip ${v === f.g ? 'active' : ''}" data-g="${v}">${v} g</button>`).join('')}</div>
+      <div class="gram-row"><input class="input" id="gIn" type="number" inputmode="numeric" min="1" max="3000" step="1" value="${f.g}" aria-label="Grams"><span>g</span></div>
+      <p class="muted" style="font-size:12px">Weigh the food as eaten (cooked) for the most accurate number.</p></div>`
+    : `
+    <div class="field"><span class="label">How many servings of ${esc(f.s)}?</span><div class="qty-chips">${[0.5, 1, 1.5, 2, 3].map(v => `<button type="button" class="chip ${v === 1 ? 'active' : ''}" data-q="${v}">${fmtQ(v)}</button>`).join('')}<input class="input" id="qtyIn" type="number" inputmode="decimal" min="0.25" max="10" step="0.25" value="1" aria-label="Servings"></div></div>`}
+    <div class="portion-equiv" id="pEquiv"></div>
     <div class="field" style="margin-top:12px"><label for="mealSel">Meal</label><select class="select" id="mealSel">${Object.entries(MEALS).map(([k, l]) => `<option value="${k}" ${k === meal ? 'selected' : ''}>${l}</option>`).join('')}</select></div>
     <div class="portion-total" id="portionTotal"></div>
     <div class="sheet-actions" style="margin-top:14px"><button class="btn btn-secondary" type="button" data-back>Back</button><button class="btn btn-primary" type="button" data-add>Add food</button></div>`, body => {
-    const qIn = body.querySelector('#qtyIn');
-    const draw = () => { const q = Math.max(0.25, Math.min(10, +qIn.value || 1)); body.querySelector('#portionTotal').innerHTML = `<div><b class="tnum">${fmtNum(f.kcal * q)}</b><span>kcal</span></div><div><b class="tnum">${Math.round(f.p * q)} g</b><span>protein</span></div><div><b class="tnum">${Math.round(f.c * q)} g</b><span>carbs</span></div><div><b class="tnum">${Math.round(f.f * q)} g</b><span>fat</span></div>`; };
+    const qIn = body.querySelector('#qtyIn'), gIn = body.querySelector('#gIn');
+    // q = number of servings; grams mode converts grams → servings using the food's serving weight
+    const current = () => isG ? { q: Math.max(1, Math.min(3000, Math.round(+gIn.value || f.g))) / f.g, gr: Math.max(1, Math.min(3000, Math.round(+gIn.value || f.g))) } : { q: Math.max(0.25, Math.min(10, +qIn.value || 1)), gr: null };
+    const draw = () => {
+      const { q, gr } = current();
+      body.querySelector('#pEquiv').textContent = isG ? `= ${+q.toFixed(2)} × ${f.s}` : `≈ ${Math.round(f.g * q)} g`;
+      body.querySelector('#portionTotal').innerHTML = `<div><b class="tnum">${fmtNum(f.kcal * q)}</b><span>kcal</span></div><div><b class="tnum">${Math.round(f.p * q)} g</b><span>protein</span></div><div><b class="tnum">${Math.round(f.c * q)} g</b><span>carbs</span></div><div><b class="tnum">${Math.round(f.f * q)} g</b><span>fat</span></div>`;
+    };
+    body.querySelector('#pMode').onclick = e => { const b = e.target.closest('[data-mode]'); if (!b || b.dataset.mode === portionMode) return; portionMode = food.portionMode = b.dataset.mode; save(); openPortion(meal, f); };
     body.querySelectorAll('[data-q]').forEach(b => b.onclick = () => { qIn.value = b.dataset.q; body.querySelectorAll('[data-q]').forEach(c => c.classList.toggle('active', c === b)); draw(); });
-    qIn.addEventListener('input', () => { body.querySelectorAll('[data-q]').forEach(c => c.classList.toggle('active', +c.dataset.q === +qIn.value)); draw(); });
+    body.querySelectorAll('[data-g]').forEach(b => b.onclick = () => { gIn.value = b.dataset.g; body.querySelectorAll('[data-g]').forEach(c => c.classList.toggle('active', c === b)); draw(); });
+    (qIn || gIn).addEventListener('input', () => { body.querySelectorAll(isG ? '[data-g]' : '[data-q]').forEach(c => c.classList.toggle('active', +(c.dataset.g || c.dataset.q) === +(gIn || qIn).value)); draw(); });
     body.querySelector('[data-back]').onclick = () => openFoodSearch(meal);
-    body.querySelector('[data-add]').onclick = () => { const q = Math.max(0.25, Math.min(10, +qIn.value || 1)), m = body.querySelector('#mealSel').value; addFood(m, f, q); save(); closeSheet(); renderFood(); toast(`${f.n} added to ${MEALS[m]}`, 'ok'); };
+    body.querySelector('[data-add]').onclick = () => { const { q, gr } = current(), m = body.querySelector('#mealSel').value; addFood(m, f, +q.toFixed(4), 'catalogue-v1', gr); save(); closeSheet(); renderFood(); toast(`${f.n}${gr ? ` (${gr} g)` : ''} added to ${MEALS[m]}`, 'ok'); };
     draw();
   });
 }
