@@ -3030,7 +3030,7 @@ let photoReview = null;
 function photoCardHTML() {
   if (photoReady()) return `<div class="photo-card"><span class="q-ic">${ic('camera')}</span><div><strong>Snap your meal</strong><span>Take a photo and we'll suggest the foods and portions. You check everything before it's saved.</span></div><button class="btn btn-primary btn-sm" type="button" data-fsnap="">${ic('camera', 'ic-sm')}Snap</button></div>`;
   if (CONFIG.photoApiUrl && IS_ARTIFACT) return `<div class="photo-soon"><span class="q-ic">${ic('camera')}</span><div><strong>Snap your meal</strong><span>Meal photos work in the installed CARLELI app. Open it from your home screen, or search foods by name here.</span></div></div>`;
-  return `<div class="photo-soon"><span class="q-ic">${ic('sparkle')}</span><div><strong>Snap your meal · coming soon</strong><span>Photo analysis is being set up. For now, search foods by name: it's quick.</span></div></div>`;
+  return `<div class="photo-soon"><span class="q-ic">${ic('camera')}</span><div><strong>Snap your meal · coming soon</strong><span>Soon you'll be able to log a meal from a photo. For now, search foods by name: it's quick.</span></div></div>`;
 }
 function snapMeal(meal) {
   if (!photoReady()) return;
