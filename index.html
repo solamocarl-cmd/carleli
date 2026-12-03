@@ -801,6 +801,17 @@ button.list-row:hover{background:var(--surface-2)}
 /* Dialog buttons: let long labels wrap instead of overflowing */
 .dialog-actions .btn{min-width:0;white-space:normal;line-height:1.2;padding:0 12px;text-align:center}
 
+/* Suggested starting weights */
+.suggest{display:flex;gap:12px;padding:12px;border-radius:14px;margin-bottom:12px;background:var(--blue-soft);border:1px solid color-mix(in srgb,var(--blue) 25%,transparent)}
+.suggest .prog-ic{color:var(--blue)}
+.suggest.none{background:var(--surface-2);border-color:var(--line)}
+.suggest.none .prog-ic{color:var(--muted)}
+.level-list{display:grid;gap:8px}
+.level-opt{display:grid;gap:2px;text-align:left;padding:12px 14px;border-radius:14px;background:var(--surface);border:1.5px solid var(--line-2);transition:border-color .2s,background .2s}
+.level-opt b{font-size:15px}
+.level-opt span{font-size:12.5px;color:var(--muted)}
+.level-opt.on{border-color:var(--red);background:var(--red-soft)}
+
 </style>
 </head>
 <body>
@@ -2037,6 +2048,7 @@ function scheduleDays(label, days, sequential) {
   });
   if (!added) { toast('Nothing could be added from that template', 'warn'); return; }
   save(); dayFilter = null; page('week'); toast(`${added} exercises added across ${days.length} day${days.length === 1 ? '' : 's'}`);
+  maybeAskTrainingLevel();
 }
 async function addSplit(id) {
   const p = splitPrograms.find(x => x.id === id); if (!p) return;
@@ -2051,6 +2063,7 @@ function pickDayForWorkout(i) {
     const sessionId = uid();
     w.items.forEach(([n, t]) => { const x = findExercise(n); if (!x) return; const tg = parseTarget(t); weekData().items.push(newLogItem(x, { sets: tg.sets, reps: tg.reps, date: key, sessionLabel: w.title, sessionId })); });
     save(); closeSheet(); goWeekDay(key); toast('Workout added to ' + fmtDay(parseKey(key), { weekday: 'long' }));
+    maybeAskTrainingLevel();
   });
 }
 function openDayPicker(title, onPick, note) {
@@ -2136,11 +2149,11 @@ function logHTML(x) {
   const bw = x.group === 'Bodyweight' || x.group === 'Mobility';
   const days = weekDates(selectedWeek);
   if (x.skipped) return `<article class="log skipped" data-id="${esc(x.id)}"><div class="log-head"><span class="check" aria-hidden="true">${ic('x')}</span><div class="t"><h4>${esc(x.name)}</h4><p>Skipped</p></div><button class="btn btn-ghost btn-xs" type="button" data-act="unskip">Undo</button></div></article>`;
-  const pr = progressionFor(x), wph = pr && pr.weight && x.progDecision !== 'dismissed' ? pr.weight : (pr && pr.last.top) || '';
+  const pr = progressionFor(x), sug = pr ? null : suggestStart(x), wph = pr && pr.weight && x.progDecision !== 'dismissed' ? pr.weight : (pr && pr.last.top) || (sug && sug.weight) || '';
   return `<article class="log ${x.done ? 'done' : ''} ${openLogs.has(x.id) ? 'open' : ''}" data-id="${esc(x.id)}">
     <div class="log-head" data-act="toggle"><button class="check ${x.done ? 'on' : ''}" type="button" data-act="done" aria-label="Mark ${esc(x.name)} complete" aria-pressed="${x.done}">${ic('check')}</button><div class="t"><h4>${esc(x.name)}</h4><p class="sum">${esc(x.targetSets)} × ${esc(x.targetReps || '—')} · ${n}/${x.sets.length} sets logged</p>${x.replacedFrom ? `<p class="swapped">${ic('swap', 'ic-sm')}Swapped from ${esc(x.replacedFrom)}</p>` : ''}</div>${pr && pr.kind === 'up' && !x.done && x.progDecision !== 'dismissed' ? `<span class="up-chip">${ic('trend', 'ic-sm')}Level up</span>` : ''}<span class="chev">${ic('chevD')}</span></div>
     <div class="log-body">
-      ${progHTML(x, pr)}
+      ${progHTML(x, pr)}${suggestHTML(x, pr)}
       <div class="sets">
         <div class="set-row head"><span></span><span>Reps</span><span>${esc(unit())}</span><span></span></div>
         ${x.sets.map((s, j) => `<div class="set-row ${setLogged(s) ? 'filled' : ''}"><span class="set-no">${j + 1}</span><input class="set-input" type="number" inputmode="numeric" min="0" placeholder="${esc(String(x.targetReps || '').split(/[–-]/)[0] || 'Reps')}" value="${esc(s.reps)}" data-f="reps" data-i="${j}" aria-label="Set ${j + 1} reps"><input class="set-input" type="number" inputmode="decimal" min="0" step="0.5" placeholder="${wph ? esc(wph) : bw ? 'BW' : '—'}" value="${esc(s.weight)}" data-f="weight" data-i="${j}" aria-label="Set ${j + 1} weight"><button class="set-del" type="button" data-act="delset" data-i="${j}" aria-label="Remove set ${j + 1}" ${x.sets.length < 2 ? 'disabled style="visibility:hidden"' : ''}>${ic('x', 'ic-sm')}</button></div>`).join('')}
@@ -2200,6 +2213,8 @@ $('sessionList').addEventListener('click', async e => {
   if (act === 'effort') { x.effort = x.effort === actEl.dataset.v ? '' : actEl.dataset.v; save(); card.querySelectorAll('[data-act="effort"]').forEach(b => { const on = b.dataset.v === x.effort; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); }); return; }
   if (act === 'prog-use') { const pr = progressionFor(x); if (pr && pr.weight) { x.sets.forEach(s => { if (!String(s.weight).trim()) s.weight = String(pr.weight); }); x.progDecision = 'accepted'; save(); renderWeek(); toast(`Set to ${fmtW(pr.weight)}. Adjust any set if needed.`); } return; }
   if (act === 'prog-dismiss') { x.progDecision = 'dismissed'; save(); renderWeek(); return; }
+  if (act === 'sug-use') { const sg = suggestStart(x); if (sg) { x.sets.forEach(s => { if (!String(s.weight).trim()) s.weight = String(sg.weight); }); x.startSuggested = sg.weight; save(); renderWeek(); toast(`Set to ${fmtW(sg.weight)}. Adjust any set if it feels too heavy or light.`); } return; }
+  if (act === 'sug-edit') { openTrainingProfile(false); return; }
   if (act === 'unskip') { x.skipped = false; save(); renderWeek(); return; }
   if (act === 'remove') {
     if (!(await confirmDialog({ title: `Remove ${x.name}?`, text: 'This exercise and any sets you logged for it will be removed from this week.', ok: 'Remove', danger: true }))) return;
@@ -2272,7 +2287,7 @@ function customExerciseSheet() {
 /* ---------------------------------------------------------------- report + export */
 function reportText() {
   const items = peekWeek(keyWeek()), u = unit();
-  const lines = ['CARLELI WEEKLY TRAINING REPORT', `Client: ${state.profile.name || 'Client'}`, `Email: ${activeEmail}`, `Coach: ${state.profile.coach || CONFIG.coachName}`, `Goal: ${state.profile.goal || '—'}`, `Week of: ${keyWeek()}`, `Unit: ${u}`, '', 'WORKOUT LOG'];
+  const lines = ['CARLELI WEEKLY TRAINING REPORT', `Client: ${state.profile.name || 'Client'}`, `Email: ${activeEmail}`, `Coach: ${state.profile.coach || CONFIG.coachName}`, `Goal: ${state.profile.goal || '—'}`, `Level: ${trainProfile() ? LEVELS[trainProfile().level].label : '—'}`, `Week of: ${keyWeek()}`, `Unit: ${u}`, '', 'WORKOUT LOG'];
   if (!items.length) lines.push('No exercises were logged for this week.');
   groupsFor(items).forEach(g => {
     lines.push('', `— ${fmtDay(parseKey(g.date), { weekday: 'long', month: 'short', day: 'numeric' })}${g.label ? ' · ' + g.label : ''}`);
@@ -2397,6 +2412,7 @@ function openAccount() {
     <div class="group-label">Profile</div>
     <div class="list">
       <label class="list-row">${ic('user')}<span class="grow">Name</span><input class="input" data-p="name" value="${esc(state.profile.name)}" style="width:52%;height:38px;font-size:14px" maxlength="60"></label>
+      <button class="list-row" type="button" data-a="train">${ic('dumbbell')}<span class="grow">Training level</span><span class="val">${trainProfile() ? esc(LEVELS[trainProfile().level].label) : 'Not set'}</span>${ic('chevR')}</button>
       <label class="list-row">${ic('flag')}<span class="grow">Goal</span><select class="select" data-p="goal" style="width:52%;height:38px;font-size:14px">${['Fat loss', 'Body recomposition', 'Muscle building', 'Strength', 'General fitness'].map(g => `<option ${g === state.profile.goal ? 'selected' : ''}>${g}</option>`).join('')}</select></label>
       <label class="list-row">${ic('shield')}<span class="grow">Coach</span><input class="input" data-p="coach" value="${esc(state.profile.coach || CONFIG.coachName)}" style="width:52%;height:38px;font-size:14px" maxlength="60"></label>
       <div class="list-row">${ic('dumbbell')}<span class="grow">Weight unit</span><div class="segmented" data-seg="unit"><button type="button" class="${unit() === 'kg' ? 'active' : ''}" data-v="kg">kg</button><button type="button" class="${unit() === 'lb' ? 'active' : ''}" data-v="lb">lb</button></div></div>
@@ -2438,6 +2454,7 @@ function openAccount() {
       if (a2 === 'csv') exportCSV();
       if (a2 === 'guide') openGuide();
       if (a2 === 'reminders') openReminders();
+      if (a2 === 'train') openTrainingProfile(false);
       if (a2 === 'install') installApp();
       if (a2 === 'contact') contactCoach('Question from ' + (state.profile.name || 'a client'));
       if (a2 === 'logout') logout();
@@ -3310,6 +3327,113 @@ function exportWeekCalendar() {
   toast(`${groups.length} session${groups.length === 1 ? '' : 's'} ready. Open the file to add ${groups.length === 1 ? 'it' : 'them'} to your calendar`, 'ok');
 }
 if ('serviceWorker' in navigator) navigator.serviceWorker.addEventListener('message', e => { if (e.data === 'carleli-open-week' && activeEmail) { selectedWeek = getMonday(new Date()); dayFilter = todayKey(); page('week'); } });
+
+/* ============================================================================
+   8. SUGGESTED STARTING WEIGHTS — from experience level, sex, age and body weight.
+   Each rule = estimated 1-rep max as a multiple of body weight for an intermediate
+   male lifter (common strength-standard ratios), then adjusted for level, sex and
+   age, converted to a working weight that leaves ~2 reps in reserve at the top of
+   the target range, and rounded to real gym steps. Deliberately conservative.
+   Once an exercise has history, the progression assistant takes over.
+   ============================================================================ */
+// [name pattern, 1RM × BW (male, intermediate), how the load is expressed, body region]
+const LOAD_RULES = [
+  [/^barbell back squat/i, 1.25, 'barbell', 'lower'], [/hack squat/i, 1.2, 'plates', 'lower'], [/leg press/i, 2.5, 'plates', 'lower'],
+  [/^romanian deadlift/i, 1.0, 'barbell', 'lower'], [/sumo deadlift/i, 1.5, 'barbell', 'lower'], [/^dumbbell deadlift/i, 0.45, 'db', 'lower'],
+  [/dumbbell romanian deadlift/i, 0.35, 'db', 'lower'], [/single-leg romanian/i, 0.2, 'db', 'lower'],
+  [/barbell hip thrust/i, 1.4, 'barbell', 'lower'], [/dumbbell hip thrust|kas glute bridge/i, 0.5, 'db', 'lower'],
+  [/^barbell bench press/i, 1.0, 'barbell', 'upper'], [/incline barbell bench/i, 0.85, 'barbell', 'upper'],
+  [/^incline dumbbell bench/i, 0.32, 'db', 'upper'], [/dumbbell bench press/i, 0.38, 'db', 'upper'], [/machine chest press/i, 0.9, 'stack', 'upper'],
+  [/seated shoulder press/i, 0.6, 'stack', 'upper'], [/seated dumbbell shoulder press/i, 0.24, 'db', 'upper'], [/kneeling dumbbell overhead/i, 0.2, 'db', 'upper'], [/arnold press/i, 0.2, 'db', 'upper'],
+  [/barbell bent-over row/i, 0.85, 'barbell', 'upper'], [/t-bar row/i, 0.8, 'plates', 'upper'], [/single-arm dumbbell row/i, 0.38, 'db', 'upper'], [/supported one-arm dumbbell row/i, 0.35, 'db', 'upper'],
+  [/^dumbbell row/i, 0.3, 'db', 'upper'], [/chest-supported row/i, 0.7, 'stack', 'upper'],
+  [/lat pulldown/i, 0.8, 'stack', 'upper'], [/^cable pulldown/i, 0.75, 'stack', 'upper'], [/seated cable row \(lat/i, 0.7, 'stack', 'upper'], [/seated cable row/i, 0.8, 'stack', 'upper'],
+  [/^goblet squat|lateral goblet squat|^sumo squat$/i, 0.4, 'db', 'lower'], [/^dumbbell squat/i, 0.3, 'db', 'lower'], [/heels-elevated squat/i, 0.25, 'db', 'lower'],
+  [/^bulgarian split squat|elevated split squat/i, 0.2, 'db', 'lower'], [/dumbbell split squat/i, 0.22, 'db', 'lower'], [/dumbbell step-up/i, 0.18, 'db', 'lower'],
+  [/ez-bar curl/i, 0.45, 'ezbar', 'upper'], [/preacher curl/i, 0.38, 'ezbar', 'upper'], [/incline hammer curl/i, 0.18, 'db', 'upper'], [/hammer curl/i, 0.22, 'db', 'upper'], [/dumbbell biceps curl|alternating dumbbell curl/i, 0.2, 'db', 'upper'],
+  [/skull crusher/i, 0.14, 'db', 'upper'], [/dumbbell triceps extension/i, 0.25, 'db', 'upper'], [/rope triceps pushdown/i, 0.4, 'stack', 'upper'], [/overhead cable triceps/i, 0.35, 'stack', 'upper'],
+  [/bench-supported lateral/i, 0.1, 'db', 'upper'], [/dumbbell lateral raise|front raise/i, 0.12, 'db', 'upper'], [/cable lateral raise/i, 0.08, 'stack', 'upper'],
+  [/dumbbell reverse fly/i, 0.1, 'db', 'upper'], [/cable rear-delt fly/i, 0.1, 'stack', 'upper'], [/face pull/i, 0.4, 'stack', 'upper'], [/reverse pec deck/i, 0.45, 'stack', 'upper'],
+  [/^pec deck/i, 0.7, 'stack', 'upper'], [/cable chest fly/i, 0.18, 'stack', 'upper'], [/incline dumbbell fly/i, 0.16, 'db', 'upper'], [/dumbbell pullover/i, 0.3, 'db', 'upper'],
+  [/straight-arm cable/i, 0.4, 'stack', 'upper'], [/cable glute kickback/i, 0.15, 'stack', 'lower'],
+  [/single-leg leg extension/i, 0.45, 'stack', 'lower'], [/leg extension/i, 0.9, 'stack', 'lower'], [/seated leg curl/i, 0.65, 'stack', 'lower'], [/hamstring curl/i, 0.6, 'stack', 'lower'],
+  [/seated calf raise/i, 0.9, 'plates', 'lower'], [/hip abduction machine|hip adduction machine/i, 0.9, 'stack', 'lower'], [/pallof press/i, 0.25, 'stack', 'upper'],
+];
+const LEVELS = {
+  beginner: { label: 'Beginner', mult: 0.6, desc: 'New to lifting, or less than 6 months of regular training' },
+  intermediate: { label: 'Intermediate', mult: 1.0, desc: '6 months to 2 years of consistent training' },
+  advanced: { label: 'Advanced', mult: 1.35, desc: '2+ years, comfortable with heavy compound lifts' },
+};
+const trainProfile = () => { const t = state.profile.train; return t && t.level && t.sex && t.age && t.weight ? t : null; };
+function loadRuleFor(x) { const name = x.name || ''; return LOAD_RULES.find(([re]) => re.test(name)) || null; }
+function roundLoad(kg, kind) {
+  const lb = unit() === 'lb', v = lb ? kg * 2.20462 : kg;
+  const step = (s, min) => Math.max(min, Math.round(v / s) * s);
+  if (kind === 'barbell') return lb ? step(5, 45) : step(2.5, 20);
+  if (kind === 'ezbar') return lb ? step(5, 20) : step(2.5, 10);
+  if (kind === 'db') return lb ? (v <= 15 ? step(2.5, 2.5) : step(5, 5)) : (v <= 10 ? step(1, 1) : step(2.5, 2.5));
+  if (kind === 'plates') return lb ? step(10, 10) : step(5, 5);
+  return lb ? step(10, 10) : step(5, 5); // machine/cable stack
+}
+function suggestStart(item) {
+  const t = trainProfile(); if (!t) return null;
+  const rule = loadRuleFor(item); if (!rule) return null;
+  const range = parseRange(item.targetReps); if (!range) return null;
+  const [, ratio, kind, region] = rule;
+  const sexF = t.sex === 'female' ? (region === 'upper' ? 0.6 : 0.72) : 1;
+  const ageF = t.age < 40 ? 1 : t.age < 50 ? 0.92 : t.age < 60 ? 0.84 : 0.75;
+  const lvl = LEVELS[t.level] || LEVELS.beginner;
+  const oneRm = ratio * t.weight * sexF * ageF * lvl.mult;
+  const work = oneRm / (1 + (range.max + 2) / 30) * (t.level === 'beginner' ? 0.9 : 1);
+  const w = roundLoad(work, kind);
+  const minFloor = kind === 'barbell' && w === (unit() === 'lb' ? 45 : 20) && work < (unit() === 'lb' ? 45 / 2.20462 : 20);
+  const per = kind === 'db' && !/goblet|sumo squat|pullover|hip thrust|kas glute|triceps extension/i.test(item.name) ? ' per dumbbell' : '';
+  return { weight: w, per, kind, emptyBar: minFloor, note: kind === 'stack' || kind === 'plates' ? 'Machines differ between gyms, so treat this as a starting guide.' : '' };
+}
+function suggestHTML(x, pr) {
+  if (pr || x.done || x.skipped || x.sets.some(s => String(s.weight).trim())) return '';
+  const rule = loadRuleFor(x); if (!rule || !parseRange(x.targetReps)) return '';
+  const t = trainProfile();
+  if (!t) return `<div class="suggest none"><span class="prog-ic">${ic('target')}</span><div class="prog-t"><strong>Not sure what weight to use?</strong><span>Tell us your level and we'll suggest a safe starting weight.</span><div class="prog-btns"><button class="btn btn-secondary btn-xs" type="button" data-act="sug-edit">Get my suggested weights</button></div></div></div>`;
+  const s = suggestStart(x); if (!s) return '';
+  return `<div class="suggest"><span class="prog-ic">${ic('target')}</span><div class="prog-t"><strong>Suggested start: ${esc(fmtW(s.weight))}${esc(s.per)}</strong><span>${s.emptyBar ? 'Start with the empty bar, or lighter dumbbells if that feels heavy. ' : ''}For ${esc(LEVELS[t.level].label.toLowerCase())} · ${t.sex === 'female' ? 'female' : 'male'} · ${t.age} · ${esc(fmtW(unit() === 'lb' ? Math.round(t.weight * 2.20462) : t.weight))}. Warm up with a light set first. If the last 2 reps feel easy, go up a little next set. ${esc(s.note)}</span><div class="prog-btns"><button class="btn btn-primary btn-xs" type="button" data-act="sug-use">Use ${esc(fmtW(s.weight))}</button><button class="btn btn-ghost btn-xs" type="button" data-act="sug-edit">Change my level</button></div></div></div>`;
+}
+function maybeAskTrainingLevel() {
+  if (trainProfile() || state.profile.trainPrompted) return;
+  setTimeout(() => openTrainingProfile(true), 700);
+}
+function openTrainingProfile(fromPlan) {
+  const t = state.profile.train || {}, fs = (ensureFood().setup || {}), lb = unit() === 'lb';
+  const sex = t.sex || fs.sex || '', age = t.age || fs.age || '', wkg = t.weight || fs.weight || '';
+  openSheet('Your starting weights', `
+    <form class="form" id="tpForm" novalidate>
+      <p class="muted" style="font-size:13.5px">${fromPlan ? 'Your plan is ready! ' : ''}Answer 4 quick questions and we'll suggest a safe starting weight for every exercise.</p>
+      <div class="field"><span class="label">Your lifting experience</span><div class="level-list" id="tpLevel">${Object.entries(LEVELS).map(([k, v]) => `<button type="button" class="level-opt ${t.level === k ? 'on' : ''}" data-v="${k}"><b>${v.label}</b><span>${v.desc}</span></button>`).join('')}</div></div>
+      <div class="field"><span class="label">Sex (used for the estimate)</span><div class="segmented" id="tpSex"><button type="button" data-v="female" class="${sex === 'female' ? 'active' : ''}">Female</button><button type="button" data-v="male" class="${sex === 'male' ? 'active' : ''}">Male</button></div></div>
+      <div class="form-row"><div class="field"><label for="tpAge">Age</label><input class="input" id="tpAge" type="number" inputmode="numeric" min="18" max="90" value="${esc(age)}"></div><div class="field"><label for="tpW">Body weight (${lb ? 'lb' : 'kg'})</label><input class="input" id="tpW" type="number" inputmode="decimal" min="30" max="400" step="0.1" value="${wkg ? esc(lb ? Math.round(wkg * 2.20462 * 10) / 10 : wkg) : ''}"></div></div>
+      <div class="field-error" id="tpErr"></div>
+      <button class="btn btn-primary btn-block" type="submit">Show my suggested weights</button>
+      ${fromPlan ? '<button class="btn btn-ghost btn-block" type="button" id="tpSkip">Not now</button>' : ''}
+      <p class="muted" style="font-size:12px;text-align:center">Estimates only. If unsure, start lighter, use safeties or a spotter on barbell lifts, and follow your coach's changes.</p>
+    </form>`, body => {
+    let level = t.level || '', sx = sex;
+    body.querySelector('#tpLevel').onclick = e => { const b = e.target.closest('[data-v]'); if (!b) return; level = b.dataset.v; body.querySelectorAll('#tpLevel .level-opt').forEach(x => x.classList.toggle('on', x === b)); };
+    body.querySelector('#tpSex').onclick = e => { const b = e.target.closest('[data-v]'); if (!b) return; sx = b.dataset.v; body.querySelectorAll('#tpSex button').forEach(x => x.classList.toggle('active', x === b)); };
+    body.querySelector('#tpSkip')?.addEventListener('click', () => { state.profile.trainPrompted = true; save(); closeSheet(); toast('You can set this anytime in your account'); });
+    body.querySelector('#tpForm').onsubmit = e => {
+      e.preventDefault();
+      const a = +body.querySelector('#tpAge').value, w = +body.querySelector('#tpW').value, kg = lb ? w / 2.20462 : w;
+      const err = !level ? 'Choose your lifting experience.' : !sx ? 'Choose the option used for the estimate.' : !(a >= 18 && a <= 90) ? 'Enter an age between 18 and 90.' : !(kg >= 30 && kg <= 250) ? 'Enter a realistic body weight.' : '';
+      if (err) { body.querySelector('#tpErr').textContent = err; return; }
+      state.profile.train = { level, sex: sx, age: a, weight: Math.round(kg * 10) / 10, at: Date.now() };
+      state.profile.trainPrompted = true;
+      save(); closeSheet();
+      const n = peekWeek(keyWeek()).filter(x => !x.done && !x.skipped && suggestStart(x)).length;
+      if (currentPage === 'week') { const first = peekWeek(keyWeek()).find(x => !x.done && !x.skipped && suggestStart(x) && !progressionFor(x)); if (first) openLogs.add(first.id); renderWeek(); }
+      toast(n ? `Suggested weights ready for ${n} exercise${n === 1 ? '' : 's'}` : 'Saved. Suggestions appear on weighted exercises', 'ok');
+    };
+  });
+}
 
 /* ============================================================================
    BOOT
