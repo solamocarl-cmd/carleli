@@ -790,6 +790,17 @@ button.list-row:hover{background:var(--surface-2)}
 .gram-row span{font-size:16px;font-weight:700;color:var(--muted)}
 .portion-equiv{font-size:13px;font-weight:600;color:var(--ink-2);margin-top:8px}
 
+/* Reminders + cancel */
+.rem-hero{display:flex;gap:14px;align-items:center}
+.rem-hero strong{display:block;font-size:16px}
+.rem-hero span{font-size:13px;color:var(--muted)}
+.cancel-link{margin-top:6px;color:var(--muted);font-weight:600}
+.cancel-link:hover{color:var(--red)}
+.list-row .segmented{width:130px}
+
+/* Dialog buttons: let long labels wrap instead of overflowing */
+.dialog-actions .btn{min-width:0;white-space:normal;line-height:1.2;padding:0 12px;text-align:center}
+
 </style>
 </head>
 <body>
@@ -911,6 +922,7 @@ button.list-row:hover{background:var(--surface-2)}
     <div class="action-row">
       <button class="btn btn-primary btn-sm" id="addExBtn" type="button"><span data-ic="plus"></span>Add exercise</button>
       <button class="btn btn-secondary btn-sm" id="reportBtn" type="button"><span data-ic="mail"></span>Send to coach</button>
+      <button class="icon-btn" id="remBtn" type="button" aria-label="Workout reminders" title="Reminders" onclick="openReminders()"><span data-ic="bell"></span></button>
       <button class="icon-btn" id="csvBtn" type="button" aria-label="Export this week as CSV" title="Export CSV"><span data-ic="download"></span></button>
     </div>
     <div id="sessionList"></div>
@@ -1504,6 +1516,7 @@ const ICONS = {
   file: '<path d="M6 3.5h8l4 4v13H6z"/><path d="M14 3.5v4h4M9 12.5h6M9 16h6"/>',
   edit: '<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="m13.5 6.5 4 4"/>',
   camera: '<path d="M4 8.5A2.5 2.5 0 0 1 6.5 6h1.8l1.4-2h4.6l1.4 2h1.8A2.5 2.5 0 0 1 20 8.5v9a2.5 2.5 0 0 1-2.5 2.5h-11A2.5 2.5 0 0 1 4 17.5z"/><circle cx="12" cy="12.5" r="3.5"/>',
+  bell: '<path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 2h-15z"/><path d="M10 20.5a2.2 2.2 0 0 0 4 0"/>',
   moveDay: '<rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8.5 3v4M15.5 3v4M10 15h5m-2-2 2 2-2 2"/>',
 };
 const ic = (n, cls = '') => `<svg class="ic ${cls}" viewBox="0 0 24 24" aria-hidden="true">${ICONS[n] || ''}</svg>`;
@@ -1561,6 +1574,7 @@ function save() {
   state.profile.email = activeEmail;
   Object.keys(state.weeks).forEach(k => { if (!state.weeks[k]?.items?.length) delete state.weeks[k]; });
   if (!ls.set(storageKey(activeEmail), JSON.stringify(state))) toast('Storage is full — download a backup from your account', 'warn');
+  syncRemindersSoon();
 }
 const unit = () => state.profile.unit || 'kg';
 const keyWeek = () => dateKey(selectedWeek);
@@ -1587,7 +1601,7 @@ const fmtCompact = n => n >= 10000 ? (n / 1000).toFixed(n >= 100000 ? 0 : 1).rep
    ============================================================================ */
 function hash(s) { let h = 2166136261; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return (h >>> 0).toString(36); }
 const SALT = 'carleli.v2.membership';
-const signSub = (email, s) => hash([SALT, email, s.status, s.trialStart, s.trialEnd, s.activatedAt || 0, s.paidUntil || 0, s.code || '', s.source || ''].concat(s.plan === 'pro' ? ['pro'] : []).join('|'));
+const signSub = (email, s) => hash([SALT, email, s.status, s.trialStart, s.trialEnd, s.activatedAt || 0, s.paidUntil || 0, s.code || '', s.source || ''].concat(s.plan === 'pro' ? ['pro'] : []).concat(s.canceledAt ? ['c' + s.canceledAt] : []).join('|'));
 function readSub(email) {
   try { const s = JSON.parse(ls.get(K.sub + hash(email)) || 'null'); if (!s) return null; if (s.sig !== signSub(email, s)) s.tampered = true; return s; }
   catch (e) { return null; }
@@ -1620,7 +1634,7 @@ function access() {
   if (s.status === 'active') {
     if (!s.paidUntil || now >= s.paidUntil) return { state: 'expired', reason: 'lapsed', sub: s };
     const left = s.paidUntil - now;
-    return { state: 'active', plan: s.plan === 'pro' ? 'pro' : 'basic', sub: s, daysLeft: Math.ceil(left / DAY), renewSoon: left <= 3 * DAY };
+    return { state: 'active', plan: s.plan === 'pro' ? 'pro' : 'basic', sub: s, daysLeft: Math.ceil(left / DAY), canceled: !!s.canceledAt, renewSoon: !s.canceledAt && left <= 3 * DAY };
   }
   if (s.status === 'trialing' && now < s.trialEnd) {
     const left = s.trialEnd - now;
@@ -2345,12 +2359,33 @@ function memberCardHTML(a) {
     return `<div class="member-card"><div class="row"><div class="tier">${ic('sparkle')}Free trial</div><span class="status ${a.daysLeft <= 1 ? 'bad' : ''}">${a.daysLeft} day${a.daysLeft === 1 ? '' : 's'} left</span></div><h3>CARLELI membership</h3><div class="price">Then <b>Basic ${priceLabel('basic')}</b> or <b>Pro ${priceLabel('pro')}</b> · trial ends ${esc(fmtDate(a.sub.trialEnd))}</div><div class="meter"><span style="width:${(100 - a.pct).toFixed(1)}%"></span></div><div class="fine">Join anytime to keep access after your trial. Nothing is charged automatically.</div></div>
       <div class="sheet-actions" style="margin-top:12px"><button class="btn btn-gold" type="button" onclick="openPaySheet(false)">${ic('crown')}Choose a plan</button><button class="btn btn-secondary" type="button" onclick="openPaySheet(true)">Enter code</button></div>`;
   }
+  if (a.state === 'active' && a.canceled) {
+    return `<div class="member-card"><div class="row"><div class="tier">${ic('crown')}${a.plan === 'pro' ? 'Pro member' : 'Basic member'}</div><span class="status bad">Cancelled</span></div><h3>CARLELI ${esc(planOf(a.plan).name)}</h3><div class="price">Full access until <b>${esc(fmtDate(a.sub.paidUntil))}</b> · won't renew</div><div class="fine" style="margin-top:10px">You cancelled on ${esc(fmtDate(a.sub.canceledAt))}. Your workout history stays saved if you come back.</div></div>
+      <div class="sheet-actions one" style="margin-top:12px"><button class="btn btn-gold" type="button" onclick="resumeMembership()">${ic('crown')}Resume membership</button></div>`;
+  }
   if (a.state === 'active') {
     const pro = a.plan === 'pro';
     return `<div class="member-card"><div class="row"><div class="tier">${ic('crown')}${pro ? 'Pro member' : 'Basic member'}</div><span class="status ${a.renewSoon ? 'bad' : ''}">${a.renewSoon ? `${a.daysLeft} day${a.daysLeft === 1 ? '' : 's'} left` : 'Active'}</span></div><h3>CARLELI ${esc(planOf(a.plan).name)}</h3><div class="price"><b>${priceLabel(a.plan)}</b> · paid through ${esc(fmtDate(a.sub.paidUntil))}</div><div class="fine" style="margin-top:10px">Member since ${esc(fmtDate(a.sub.activatedAt))}. Pay before your date to keep access. Early payments add a month on top.</div></div>
-      <div class="sheet-actions" style="margin-top:12px"><button class="btn ${a.renewSoon ? 'btn-gold' : 'btn-secondary'}" type="button" onclick="openPaySheet(false, '${a.plan}')">${ic('card')}Renew</button>${pro ? `<button class="btn btn-secondary" type="button" onclick="openPaySheet(true, 'pro')">Enter code</button>` : `<button class="btn btn-gold" type="button" onclick="openPaySheet(false, 'pro')">${ic('crown')}Upgrade to Pro</button>`}</div>`;
+      <div class="sheet-actions" style="margin-top:12px"><button class="btn ${a.renewSoon ? 'btn-gold' : 'btn-secondary'}" type="button" onclick="openPaySheet(false, '${a.plan}')">${ic('card')}Renew</button>${pro ? `<button class="btn btn-secondary" type="button" onclick="openPaySheet(true, 'pro')">Enter code</button>` : `<button class="btn btn-gold" type="button" onclick="openPaySheet(false, 'pro')">${ic('crown')}Upgrade to Pro</button>`}</div>
+      <button class="btn btn-ghost btn-block btn-sm cancel-link" type="button" onclick="cancelMembership()">Cancel membership</button>`;
   }
   return '';
+}
+async function cancelMembership() {
+  const a = access(); if (a.state !== 'active' || a.canceled) return;
+  const until = fmtDate(a.sub.paidUntil), plan = planOf(a.plan).name;
+  const ok = await confirmDialog({ title: 'Cancel your membership?', text: `You keep full ${plan} access until ${until}. After that the app locks and you won't be asked to pay again. Nothing is ever charged automatically. Your workout history stays saved, and you can come back anytime.`, ok: 'Cancel membership', cancel: 'Keep membership', danger: true });
+  if (!ok) return;
+  const s = readSub(activeEmail); writeSub(activeEmail, { ...s, canceledAt: Date.now() });
+  enforce(); renderHome();
+  toast(`Membership cancelled. Access until ${until}`, 'ok');
+  sendEmail(`CARLELI cancellation · ${state.profile.name || activeEmail}`, [`Hi ${state.profile.coach || CONFIG.coachName},`, '', `I've cancelled my CARLELI ${plan} membership in the app.`, '', `Name: ${state.profile.name || '—'}`, `App email: ${activeEmail}`, `Plan: ${plan} (${priceLabel(a.plan)})`, `Access until: ${until}`, '', 'Please don\'t expect a renewal payment from me. Thank you!'].join('\n'), { title: 'Let your coach know' });
+}
+function resumeMembership() {
+  const s = readSub(activeEmail); if (!s) return;
+  const rec = { ...s }; delete rec.canceledAt; writeSub(activeEmail, rec);
+  enforce(); openAccount(); renderHome();
+  toast(`Membership resumed. Renew before ${fmtDate(s.paidUntil)} to keep going`, 'ok');
 }
 function openAccount() {
   const a = access(), th = document.documentElement.dataset.theme;
@@ -2376,6 +2411,11 @@ function openAccount() {
     </div>
     <p class="muted" style="font-size:12px;margin:8px 4px 0">Your logs are saved on this device. Download a backup to move to a new phone.</p>
 
+    <div class="group-label">Reminders</div>
+    <div class="list">
+      <button class="list-row" type="button" data-a="reminders">${ic('bell')}<span class="grow">Workout reminders</span><span class="val">${remindersOn() ? 'On · ' + esc(fmtTime((state.reminders || {}).time)) : 'Off'}</span>${ic('chevR')}</button>
+    </div>
+
     <div class="group-label">Help</div>
     <div class="list">
       ${canInstall() ? `<button class="list-row" type="button" data-a="install">${ic('download')}<span class="grow">Install the app</span>${ic('chevR')}</button>` : ''}
@@ -2397,6 +2437,7 @@ function openAccount() {
       if (a2 === 'restore') $('restoreFile').click();
       if (a2 === 'csv') exportCSV();
       if (a2 === 'guide') openGuide();
+      if (a2 === 'reminders') openReminders();
       if (a2 === 'install') installApp();
       if (a2 === 'contact') contactCoach('Question from ' + (state.profile.name || 'a client'));
       if (a2 === 'logout') logout();
@@ -3144,6 +3185,133 @@ function renderPhotoReview() {
 }
 
 /* ============================================================================
+   7. WORKOUT REMINDERS — notification permission + daily reminder on workout days,
+   and "Add to calendar" (.ics with alarms) that works on every phone.
+   Without a push server: Android (installed app) gets reminders through periodic
+   background sync, timed by the phone; any phone gets them while the app is open
+   in the background; the calendar export is exact and works offline.
+   ============================================================================ */
+const REM_CACHE = 'carleli-reminders';
+const notifSupported = () => !IS_ARTIFACT && 'Notification' in window && 'serviceWorker' in navigator && /^https?:$/.test(location.protocol);
+const remindersOn = () => !!(state.reminders && state.reminders.on) && notifSupported() && Notification.permission === 'granted';
+const fmtTime = t => { const [h, m] = String(t || '07:00').split(':').map(Number); const d = new Date(); d.setHours(h, m, 0, 0); return d.toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' }); };
+const isStandaloneApp = () => window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+function upcomingSessions(days = 14) {
+  const out = {}, today = todayKey(), last = dateKey(addDays(new Date(), days));
+  for (const [wk, d] of Object.entries(state.weeks)) for (const x of d.items || []) {
+    const k = x.date || wk; if (x.skipped || x.done || k < today || k > last) continue;
+    (out[k] = out[k] || { labels: [], n: 0 }); const l = (x.sessionLabel || x.name).replace(/ \(short\)$/, '').split(' · ').slice(-1)[0];
+    if (!out[k].labels.includes(l)) out[k].labels.push(l); out[k].n++;
+  }
+  return Object.fromEntries(Object.entries(out).map(([k, v]) => [k, { title: v.labels.slice(0, 2).join(' + ') + (v.labels.length > 2 ? ' +' : ''), n: v.n }]));
+}
+let remSyncT, remTimer;
+function syncRemindersSoon() { if (!notifSupported() || !activeEmail) return; clearTimeout(remSyncT); remSyncT = setTimeout(syncReminders, 400); }
+async function syncReminders() {
+  if (!notifSupported() || !activeEmail) return;
+  const r = state.reminders || {};
+  try {
+    const c = await caches.open(REM_CACHE);
+    await c.put('./reminders.json', new Response(JSON.stringify({ on: remindersOn(), time: r.time || '07:00', days: upcomingSessions(), name: (state.profile.name || '').trim().split(/\s+/)[0] || '' }), { headers: { 'content-type': 'application/json' } }));
+  } catch (e) {}
+  scheduleLocalReminder();
+}
+// While the app is open (or in the background), fire today's reminder on time.
+function scheduleLocalReminder() {
+  clearTimeout(remTimer);
+  if (!remindersOn()) return;
+  const k = todayKey(), day = upcomingSessions(0)[k]; if (!day) return;
+  const [h, m] = ((state.reminders || {}).time || '07:00').split(':').map(Number), at = new Date(); at.setHours(h, m, 0, 0);
+  const ms = at - Date.now(); if (ms < 0 || ms > 20 * HOUR) return;
+  remTimer = setTimeout(() => navigator.serviceWorker.ready.then(reg => reg.active && reg.active.postMessage('carleli-check-reminder')).catch(() => {}), ms + 1000);
+}
+async function registerBackgroundReminders() {
+  try {
+    const reg = await navigator.serviceWorker.ready;
+    if (!('periodicSync' in reg)) return false;
+    const st = await navigator.permissions.query({ name: 'periodic-background-sync' });
+    if (st.state !== 'granted') return false;
+    await reg.periodicSync.register('carleli-daily', { minInterval: 4 * HOUR });
+    return true;
+  } catch (e) { return false; }
+}
+async function enableReminders(time) {
+  if (!notifSupported()) return false;
+  let p = Notification.permission;
+  if (p === 'default') p = await Notification.requestPermission();
+  if (p !== 'granted') { toast(p === 'denied' ? "Notifications are blocked. Allow them for CARLELI in your phone's settings." : 'Notifications were not allowed', 'warn'); return false; }
+  state.reminders = { ...(state.reminders || {}), on: true, time: time || (state.reminders || {}).time || '07:00' };
+  state.reminders.bg = await registerBackgroundReminders();
+  save(); await syncReminders();
+  try { const reg = await navigator.serviceWorker.ready; await reg.showNotification('Workout reminders are on', { body: `We'll remind you around ${fmtTime(state.reminders.time)} on days you have a workout planned.`, icon: 'icon-192.png', badge: 'icon-192.png', tag: 'carleli-test' }); } catch (e) {}
+  return true;
+}
+function disableReminders() {
+  state.reminders = { ...(state.reminders || {}), on: false }; save(); syncReminders();
+  navigator.serviceWorker?.ready.then(reg => reg.periodicSync && reg.periodicSync.unregister('carleli-daily')).catch(() => {});
+}
+function remindersNote() {
+  const ios = typeof isIOS === 'function' && isIOS(), android = /android/i.test(navigator.userAgent), r = state.reminders || {};
+  if (!notifSupported()) return ios ? 'On iPhone, add CARLELI to your Home Screen first (Share → Add to Home Screen), then turn reminders on here. For alerts that never miss, use Add to calendar below.' : 'This browser can\u2019t show reminders. Use Add to calendar below. It works on every phone.';
+  if (ios) return 'iPhone shows reminders while CARLELI is open in the background. For alerts that never miss, also use Add to calendar below.';
+  if (android && !isStandaloneApp()) return 'Install the app (Account → Install the app) so reminders can arrive even when CARLELI is closed.';
+  if (remindersOn() && !r.bg) return 'Reminders arrive while CARLELI is open in the background. For alerts that never miss, also use Add to calendar below.';
+  return 'Your phone delivers reminders around your chosen time. To save battery it may be a little late. For exact alarms, use Add to calendar below.';
+}
+function openReminders() {
+  const r = state.reminders || {}, on = remindersOn(), denied = notifSupported() && Notification.permission === 'denied', times = [];
+  for (let h = 5; h <= 21; h++) for (const m of [0, 30]) times.push(`${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}`);
+  const plan = upcomingSessions(6), next = Object.keys(plan).sort()[0];
+  openSheet('Workout reminders', `
+    <div class="rem-hero"><span class="guide-ic" style="margin:0">${ic('bell')}</span><div><strong>${on ? 'Reminders are on' : 'Never miss a session'}</strong><span>${on ? `Around ${esc(fmtTime(r.time))} on days with a workout planned.` : 'Get a nudge on the days you have a workout planned.'}</span></div></div>
+    ${notifSupported() ? `
+    <div class="list" style="margin-top:14px">
+      <div class="list-row">${ic('bell')}<span class="grow">Notifications</span><div class="segmented" id="remToggle"><button type="button" data-v="off" class="${on ? '' : 'active'}">Off</button><button type="button" data-v="on" class="${on ? 'active' : ''}">On</button></div></div>
+      <label class="list-row">${ic('clock')}<span class="grow">Remind me at</span><select class="select" id="remTime" style="width:130px;height:38px;font-size:14px">${times.map(t => `<option value="${t}" ${t === (r.time || '07:00') ? 'selected' : ''}>${esc(fmtTime(t))}</option>`).join('')}</select></label>
+    </div>
+    ${denied ? `<div class="notice red" style="margin-top:12px">${ic('info')}<div>Notifications are blocked for this app. Open your phone's <b>Settings → Apps → CARLELI (or your browser) → Notifications</b> and allow them, then come back.</div></div>` : ''}
+    ${on ? `<button class="btn btn-ghost btn-sm" type="button" data-rem="test" style="margin-top:8px">${ic('bell', 'ic-sm')}Send a test reminder</button>` : ''}` : ''}
+    <p class="muted" style="font-size:12.5px;margin-top:12px">${esc(remindersNote())}</p>
+    <div class="group-label">Add to calendar</div>
+    <div class="card card-pad" style="display:grid;gap:10px">
+      <span style="font-size:13.5px;color:var(--ink-2)">Puts this week's planned sessions into your phone's calendar with an alarm at ${esc(fmtTime(r.time || '07:00'))}. Works on iPhone and Android, even offline.</span>
+      ${next ? `<span class="muted" style="font-size:12.5px">Next: ${esc(fmtDay(parseKey(next), { weekday: 'long' }))} · ${esc(plan[next].title)}</span>` : ''}
+      <button class="btn btn-secondary btn-sm" type="button" data-rem="ics" ${IS_ARTIFACT ? 'disabled' : ''}>${ic('calendar', 'ic-sm')}Add this week to my calendar</button>
+      ${IS_ARTIFACT ? '<span class="muted" style="font-size:12px">Available in the installed CARLELI app.</span>' : ''}
+    </div>`, body => {
+    body.querySelector('#remToggle')?.addEventListener('click', async e => {
+      const b = e.target.closest('[data-v]'); if (!b) return;
+      if (b.dataset.v === 'on') { if (await enableReminders(body.querySelector('#remTime').value)) { toast('Reminders on', 'ok'); } openReminders(); }
+      else { disableReminders(); toast('Reminders off'); openReminders(); }
+    });
+    body.querySelector('#remTime')?.addEventListener('change', e => { state.reminders = { ...(state.reminders || {}), time: e.target.value }; save(); syncReminders(); toast(`Reminder time: ${fmtTime(e.target.value)}`); });
+    body.addEventListener('click', async e => {
+      const a = e.target.closest('[data-rem]')?.dataset.rem;
+      if (a === 'test') { try { const reg = await navigator.serviceWorker.ready; await reg.showNotification(`Today: ${plan[todayKey()]?.title || 'your workout'}`, { body: 'This is a test reminder from CARLELI.', icon: 'icon-192.png', badge: 'icon-192.png', tag: 'carleli-test', data: { url: './#week' } }); toast('Test reminder sent', 'ok'); } catch (err) { toast("Couldn't show a notification on this phone", 'warn'); } }
+      if (a === 'ics') exportWeekCalendar();
+    });
+  });
+}
+function icsEscape(t) { return String(t).replace(/\\/g, '\\\\').replace(/\n/g, '\\n').replace(/[,;]/g, m => '\\' + m); }
+function icsFold(line) { const out = []; let l = line; while (l.length > 73) { out.push(l.slice(0, 73)); l = ' ' + l.slice(73); } out.push(l); return out.join('\r\n'); }
+function exportWeekCalendar() {
+  const groups = groupsFor(peekWeek(keyWeek()).filter(x => !x.skipped && !x.done)).filter(g => g.date >= todayKey());
+  if (!groups.length) { toast('No upcoming sessions this week to add', 'warn'); return; }
+  const [h, m] = ((state.reminders || {}).time || '07:00').split(':'), stamp = new Date().toISOString().replace(/[-:]/g, '').replace(/\.\d+/, '');
+  const lines = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//CARLELI//Client Hub//EN', 'CALSCALE:GREGORIAN', 'METHOD:PUBLISH'];
+  groups.forEach(g => {
+    const title = (g.label || g.items[0].name).replace(/ \(short\)$/, '').split(' · ').slice(-1)[0];
+    lines.push('BEGIN:VEVENT', `UID:carleli-${hash(activeEmail + g.key)}@carleli.app`, `DTSTAMP:${stamp}`, `DTSTART:${g.date.replace(/-/g, '')}T${h}${m}00`, 'DURATION:PT1H',
+      `SUMMARY:${icsEscape('CARLELI · ' + title)}`, `DESCRIPTION:${icsEscape(g.items.map(x => `${x.name}: ${x.targetSets} × ${x.targetReps}`).join('\n') + '\n\nLog your sets in the CARLELI app.')}`,
+      'BEGIN:VALARM', 'ACTION:DISPLAY', `DESCRIPTION:${icsEscape('Workout: ' + title)}`, 'TRIGGER:PT0M', 'END:VALARM', 'END:VEVENT');
+  });
+  lines.push('END:VCALENDAR');
+  downloadFile(lines.map(icsFold).join('\r\n') + '\r\n', `carleli-week-${keyWeek()}.ics`, 'text/calendar');
+  toast(`${groups.length} session${groups.length === 1 ? '' : 's'} ready. Open the file to add ${groups.length === 1 ? 'it' : 'them'} to your calendar`, 'ok');
+}
+if ('serviceWorker' in navigator) navigator.serviceWorker.addEventListener('message', e => { if (e.data === 'carleli-open-week' && activeEmail) { selectedWeek = getMonday(new Date()); dayFilter = todayKey(); page('week'); } });
+
+/* ============================================================================
    BOOT
    ============================================================================ */
 function renderAll() { updateAvatar(); renderHome(); renderLibrary(); renderPrograms(); renderWeek(); renderFood(); renderProgress(); }
@@ -3157,6 +3325,8 @@ applyTheme(document.documentElement.dataset.theme);
 enforce();
 if (activeEmail) { renderAll(); page((location.hash || '#home').slice(1)); }
 setInterval(enforce, 60e3);
+if (activeEmail) syncRemindersSoon();
+document.addEventListener('visibilitychange', () => { if (!document.hidden && activeEmail) scheduleLocalReminder(); });
 document.addEventListener('visibilitychange', () => { if (!document.hidden) { enforce(); if (activeEmail && currentPage === 'home') renderHome(); } });
 if (IS_ARTIFACT) { $('pwExport').lastChild.textContent = 'Copy my data'; }
 else if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(() => {}));
