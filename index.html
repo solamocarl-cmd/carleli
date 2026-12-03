@@ -751,6 +751,39 @@ button.list-row:hover{background:var(--surface-2)}
 .food-snap span{font-size:12.5px;color:var(--muted)}
 .food-snap>.ic{color:var(--muted)}
 
+/* Snap your meal */
+.photo-card{display:flex;gap:12px;align-items:center;margin-top:12px;padding:14px;border-radius:var(--r-md);background:linear-gradient(120deg,var(--red-soft),transparent 75%),var(--surface);border:1px solid var(--red-line)}
+.photo-card>div{flex:1;min-width:0}
+.photo-card strong{display:block;font-size:14.5px}
+.photo-card span{font-size:12.5px;color:var(--muted)}
+.photo-wait{display:grid;justify-items:center;gap:14px;padding:6px 0 10px;text-align:center}
+.photo-thumb{width:100%;max-width:320px;aspect-ratio:4/3;object-fit:cover;border-radius:16px;background:var(--surface-2);border:1px solid var(--line)}
+.photo-thumb.sm{width:72px;height:72px;aspect-ratio:auto;flex:0 0 72px;border-radius:14px}
+.skeleton{animation:pulse 1.2s ease-in-out infinite}
+@keyframes pulse{50%{opacity:.5}}
+.spinner{width:28px;height:28px;border-radius:50%;border:3px solid var(--surface-3);border-top-color:var(--red);animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.photo-head{display:flex;gap:12px;align-items:center;margin-bottom:12px}
+.photo-head strong{display:block;font-size:15px}
+.photo-head span{font-size:12.5px;color:var(--muted)}
+.pr-list{display:grid;gap:8px}
+.pr-item{display:flex;gap:10px;align-items:flex-start;padding:12px;border-radius:14px;background:var(--surface);border:1px solid var(--line);transition:border-color .2s,opacity .2s}
+.pr-item:not(.on):not(.unknown){opacity:.7}
+.pr-item.on{border-color:color-mix(in srgb,var(--green) 35%,transparent)}
+.pr-item.unknown{border-style:dashed}
+.pr-item .checkbox{margin-top:1px}
+.pr-main{flex:1;min-width:0;display:grid;gap:6px}
+.pr-top{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.pr-top b{font-size:14px}
+.pr-seen{font-size:12px;color:var(--muted)}
+.pr-qty{display:flex;align-items:center;gap:10px;font-size:13px}
+.pr-qty .icon-btn{font-size:18px;font-weight:700}
+.pr-foot{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:12px;color:var(--ink-2)}
+.pr-questions{margin-top:12px;padding:12px 14px;border-radius:14px;background:var(--amber-soft);border:1px solid color-mix(in srgb,var(--amber) 25%,transparent);font-size:13px}
+.pr-questions ul{margin:6px 0;padding-left:18px;color:var(--ink-2)}
+.pr-questions span{font-size:12px;color:var(--muted)}
+.meal-head .icon-btn.sm{width:32px;height:32px}
+
 </style>
 </head>
 <body>
@@ -931,6 +964,7 @@ button.list-row:hover{background:var(--surface-2)}
 </div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <input id="restoreFile" type="file" accept="application/json,.json" hidden>
+<input id="mealPhoto" type="file" accept="image/*" capture="environment" hidden>
 
 <!-- ============================== GATE: WELCOME / SIGN UP / SIGN IN ============================== -->
 <div class="gate" id="gate" aria-label="Welcome">
@@ -1388,6 +1422,10 @@ const CONFIG = {
   // Leave empty to use the GCash QR only.
   paymentPageUrl: '',
 
+  // Snap-your-meal photo service (the Cloudflare worker in worker/). Paste its address here,
+  // e.g. 'https://carleli-meal-photo.yourname.workers.dev'. Leave empty to hide the feature.
+  photoApiUrl: '',
+
   // Secret used to create and check monthly access codes. It MUST be identical in
   // coach/access-codes.html. Change it only if you also change it there.
   accessSecret: '2oY6iOQA1tCJCIQ-xn5yPRca',
@@ -1459,6 +1497,7 @@ const ICONS = {
   flag: '<path d="M5.5 21V4M5.5 4.5h11l-2 4 2 4h-11"/>',
   file: '<path d="M6 3.5h8l4 4v13H6z"/><path d="M14 3.5v4h4M9 12.5h6M9 16h6"/>',
   edit: '<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="m13.5 6.5 4 4"/>',
+  camera: '<path d="M4 8.5A2.5 2.5 0 0 1 6.5 6h1.8l1.4-2h4.6l1.4 2h1.8A2.5 2.5 0 0 1 20 8.5v9a2.5 2.5 0 0 1-2.5 2.5h-11A2.5 2.5 0 0 1 4 17.5z"/><circle cx="12" cy="12.5" r="3.5"/>',
   moveDay: '<rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8.5 3v4M15.5 3v4M10 15h5m-2-2 2 2-2 2"/>',
 };
 const ic = (n, cls = '') => `<svg class="ic ${cls}" viewBox="0 0 24 24" aria-hidden="true">${ICONS[n] || ''}</svg>`;
@@ -2829,11 +2868,11 @@ function renderFood() {
   const dl = peekDay(foodDay);
   const meals = Object.entries(MEALS).map(([k, label]) => {
     const list = dl ? dl[k] : [], kc = list.reduce((n, e) => n + e.kcal * e.q, 0);
-    return `<div class="meal"><div class="meal-head"><h3>${label}</h3><span class="muted tnum">${list.length ? fmtNum(kc) + ' kcal' : ''}</span><button class="btn btn-secondary btn-xs" type="button" data-fadd="${k}">${ic('plus', 'ic-sm')}Add</button></div>${list.map(e => `<div class="food-row"><div class="t"><b>${esc(e.n)}</b><span>${e.q === 1 ? '' : esc(String(e.q)) + ' × '}${esc(e.s)}</span></div><div class="v tnum"><b>${fmtNum(e.kcal * e.q)}</b><span>${Math.round(e.p * e.q)} g protein</span></div><button class="icon-btn plain sm" type="button" data-fdel="${k}|${esc(e.id)}" aria-label="Remove ${esc(e.n)}">${ic('x', 'ic-sm')}</button></div>`).join('') || '<p class="meal-empty">Nothing logged yet.</p>'}</div>`;
+    return `<div class="meal"><div class="meal-head"><h3>${label}</h3><span class="muted tnum">${list.length ? fmtNum(kc) + ' kcal' : ''}</span>${photoReady() ? `<button class="icon-btn sm" type="button" data-fsnap="${k}" aria-label="Snap ${label.toLowerCase()} photo">${ic('camera')}</button>` : ''}<button class="btn btn-secondary btn-xs" type="button" data-fadd="${k}">${ic('plus', 'ic-sm')}Add</button></div>${list.map(e => `<div class="food-row"><div class="t"><b>${esc(e.n)}</b><span>${e.q === 1 ? '' : esc(String(e.q)) + ' × '}${esc(e.s)}</span></div><div class="v tnum"><b>${fmtNum(e.kcal * e.q)}</b><span>${Math.round(e.p * e.q)} g protein</span></div><button class="icon-btn plain sm" type="button" data-fdel="${k}|${esc(e.id)}" aria-label="Remove ${esc(e.n)}">${ic('x', 'ic-sm')}</button></div>`).join('') || '<p class="meal-empty">Nothing logged yet.</p>'}</div>`;
   }).join('');
   const ideas = MEAL_IDEAS.map((m, i) => { const t = m.items.reduce((a, [id, q]) => { const f = FOODS.find(z => z.id === id); return f ? { kcal: a.kcal + f.kcal * q, p: a.p + f.p * q } : a; }, { kcal: 0, p: 0 }); return `<div class="idea"><div><b>${esc(m.n)}</b><span>${esc(m.d)}</span><em class="tnum">≈ ${fmtNum(t.kcal)} kcal · ${Math.round(t.p)} g protein</em></div><button class="btn btn-secondary btn-xs" type="button" data-idea="${i}">Add</button></div>`; }).join('');
   root.innerHTML = `${targetCard}
-    <div class="photo-soon"><span class="q-ic">${ic('sparkle')}</span><div><strong>Snap your meal · coming soon</strong><span>Photo analysis needs the CARLELI cloud service. For now, search foods by name: it's quick.</span></div></div>
+    ${photoCardHTML()}
     <div class="section-title"><h2>Meals</h2></div>
     <div class="stack">${meals}</div>
     <div class="section-title"><h2>Budget-friendly protein ideas</h2></div>
@@ -2841,7 +2880,8 @@ function renderFood() {
     <div class="notice" style="margin-top:18px">${ic('shield')}<div>General wellness guidance only, not medical or diet treatment. Food values are typical servings (pending review by a registered nutritionist-dietitian), and home recipes vary. If you're pregnant, have diabetes, kidney disease or an eating disorder, follow your doctor or dietitian.</div></div>`;
 }
 $('foodBody').addEventListener('click', e => {
-  const t = e.target.closest('[data-fday],[data-fsetup],[data-fadd],[data-fdel],[data-idea]'); if (!t) return;
+  const t = e.target.closest('[data-fday],[data-fsetup],[data-fadd],[data-fdel],[data-idea],[data-fsnap]'); if (!t) return;
+  if (t.dataset.fsnap !== undefined) return snapMeal(t.dataset.fsnap || guessMeal());
   if (t.dataset.fday) { const n = addDays(parseKey(foodDay), +t.dataset.fday); if (dateKey(n) <= todayKey()) { foodDay = dateKey(n); renderFood(); } return; }
   if (t.hasAttribute('data-fsetup')) return openFoodSetup();
   if (t.dataset.fadd) return openFoodSearch(t.dataset.fadd);
@@ -2852,9 +2892,9 @@ $('foodBody').addEventListener('click', e => {
       body => body.addEventListener('click', ev => { const b = ev.target.closest('[data-to]'); if (!b) return; m.items.forEach(([id, q]) => { const f = FOODS.find(z => z.id === id); if (f) addFood(b.dataset.to, f, q); }); save(); closeSheet(); renderFood(); toast(`${m.n} added to ${MEALS[b.dataset.to]}`, 'ok'); }));
   }
 });
-function addFood(meal, f, q) { dayLog()[meal].push({ id: uid(), fid: f.id, n: f.n, s: f.s, q, kcal: f.kcal, p: f.p, c: f.c, f: f.f, src: 'catalogue-v1' }); }
-function openFoodSearch(meal) {
-  openSheet(`Add to ${MEALS[meal]}`, `
+function addFood(meal, f, q, src = 'catalogue-v1') { dayLog()[meal].push({ id: uid(), fid: f.id, n: f.n, s: f.s, q, kcal: f.kcal, p: f.p, c: f.c, f: f.f, src }); }
+function openFoodSearch(meal, onPick) {
+  openSheet(onPick ? 'Choose a food' : `Add to ${MEALS[meal]}`, `
     <label class="searchbar" style="display:block;margin-bottom:10px"><span class="sr-only">Search foods</span>${ic('search')}<input class="input" id="foodQ" type="search" placeholder="Search: adobo, itlog, kanin…" autocomplete="off"></label>
     <div class="chips" style="margin:0 -18px 10px;padding:2px 18px 4px" id="foodCats">${FOOD_CATS.map(([k, l]) => `<button class="chip ${foodCat === k ? 'active' : ''}" type="button" data-cat="${k}">${l}</button>`).join('')}</div>
     <div id="foodResults" class="food-results"></div>`, body => {
@@ -2865,7 +2905,7 @@ function openFoodSearch(meal) {
     };
     body.querySelector('#foodQ').addEventListener('input', draw);
     body.querySelector('#foodCats').addEventListener('click', e => { const b = e.target.closest('[data-cat]'); if (!b) return; foodCat = b.dataset.cat; body.querySelectorAll('#foodCats .chip').forEach(c => c.classList.toggle('active', c === b)); draw(); });
-    body.querySelector('#foodResults').addEventListener('click', e => { const b = e.target.closest('[data-f]'); if (b) openPortion(meal, FOODS.find(f => f.id === b.dataset.f)); });
+    body.querySelector('#foodResults').addEventListener('click', e => { const b = e.target.closest('[data-f]'); if (!b) return; const food = FOODS.find(f => f.id === b.dataset.f); if (onPick) onPick(food); else openPortion(meal, food); });
     draw(); setTimeout(() => body.querySelector('#foodQ').focus(), 300);
   });
 }
@@ -2976,6 +3016,103 @@ function openCheckin() {
       save(); renderCoachCard();
       sendEmail(`CARLELI Pro check-in · ${state.profile.name || activeEmail} · week of ${fmtDay(getMonday(new Date()), { month: 'short', day: 'numeric' })}`, msg, { title: 'Weekly check-in' });
     };
+  });
+}
+
+/* ============================================================================
+   6. SNAP YOUR MEAL (PRD §4.5.1) — photo → AI suggestions → client confirms.
+   The photo goes to the CARLELI photo service (worker/) and is not stored.
+   Nutrition always comes from the food list above, never from the AI.
+   ============================================================================ */
+const photoReady = () => !!CONFIG.photoApiUrl && !IS_ARTIFACT;
+const guessMeal = () => { const h = new Date().getHours() + new Date().getMinutes() / 60; return h < 10.5 ? 'breakfast' : h < 14.5 ? 'lunch' : h < 17 ? 'snacks' : 'dinner'; };
+let photoReview = null;
+function photoCardHTML() {
+  if (photoReady()) return `<div class="photo-card"><span class="q-ic">${ic('camera')}</span><div><strong>Snap your meal</strong><span>Take a photo and we'll suggest the foods and portions. You check everything before it's saved.</span></div><button class="btn btn-primary btn-sm" type="button" data-fsnap="">${ic('camera', 'ic-sm')}Snap</button></div>`;
+  if (CONFIG.photoApiUrl && IS_ARTIFACT) return `<div class="photo-soon"><span class="q-ic">${ic('camera')}</span><div><strong>Snap your meal</strong><span>Meal photos work in the installed CARLELI app. Open it from your home screen, or search foods by name here.</span></div></div>`;
+  return `<div class="photo-soon"><span class="q-ic">${ic('sparkle')}</span><div><strong>Snap your meal · coming soon</strong><span>Photo analysis is being set up. For now, search foods by name: it's quick.</span></div></div>`;
+}
+function snapMeal(meal) {
+  if (!photoReady()) return;
+  const input = $('mealPhoto');
+  input.value = '';
+  input.onchange = () => { const file = input.files && input.files[0]; if (file) analysePhoto(file, meal); };
+  input.click();
+}
+async function resizePhoto(file, max = 1280) {
+  let src;
+  try { src = await createImageBitmap(file, { imageOrientation: 'from-image' }); }
+  catch (e) { src = await new Promise((res, rej) => { const img = new Image(); img.onload = () => res(img); img.onerror = rej; img.src = URL.createObjectURL(file); }); }
+  const w = src.width || src.naturalWidth, h = src.height || src.naturalHeight, s = Math.min(1, max / Math.max(w, h));
+  const canvas = document.createElement('canvas'); canvas.width = Math.round(w * s); canvas.height = Math.round(h * s);
+  canvas.getContext('2d').drawImage(src, 0, 0, canvas.width, canvas.height);
+  return canvas.toDataURL('image/jpeg', 0.8);
+}
+async function analysePhoto(file, meal) {
+  if (!/^image\//.test(file.type || 'image/')) { toast('Choose a photo', 'warn'); return; }
+  let dataUrl;
+  openSheet('Looking at your meal', `<div class="photo-wait"><div class="photo-thumb skeleton"></div><p class="muted">Preparing photo…</p></div>`);
+  try { dataUrl = await resizePhoto(file); } catch (e) { photoError("That photo couldn't be opened. Try another one."); return; }
+  openSheet('Looking at your meal', `<div class="photo-wait"><img class="photo-thumb" src="${dataUrl}" alt="Your meal photo"><div class="spinner" aria-hidden="true"></div><p class="muted" role="status">Identifying foods and portions… this takes a few seconds.</p></div>`);
+  const ctrl = new AbortController(), timer = setTimeout(() => ctrl.abort(), 60000);
+  try {
+    const sub = readSub(activeEmail) || {};
+    const res = await fetch(CONFIG.photoApiUrl.replace(/\/+$/, '') + '/analyze', { method: 'POST', headers: { 'content-type': 'application/json' }, signal: ctrl.signal, body: JSON.stringify({ email: activeEmail, code: sub.status === 'active' ? sub.code || '' : '', image: dataUrl.split(',')[1], mediaType: 'image/jpeg', meal }) });
+    const out = await res.json().catch(() => ({}));
+    if (!res.ok || !out.ok) { photoError(out.message || 'Photo analysis is unavailable right now. Search foods by name instead.', out.error === 'members_only'); return; }
+    const r = out.result;
+    photoReview = { meal, preview: dataUrl, quality: r.image_quality, questions: r.questions || [], items: r.items.map(it => { const food = FOODS.find(x => x.id === it.food_id) || null; return { food, label: it.label, q: it.servings, conf: it.confidence, on: !!food && it.confidence !== 'low' }; }) };
+    renderPhotoReview();
+  } catch (e) {
+    photoError(e.name === 'AbortError' ? 'That took too long. Check your connection and try again.' : 'Photo analysis is unavailable right now. Search foods by name instead.');
+  } finally { clearTimeout(timer); }
+}
+function photoError(msg, join) {
+  openSheet('Snap your meal', `<div class="card empty" style="padding:24px 16px"><div class="e-ic">${ic('camera')}</div><h3>No suggestions this time</h3><p>${esc(msg)}</p><div class="btns">${join ? `<button class="btn btn-gold btn-sm" type="button" data-pe="join">${ic('crown', 'ic-sm')}See plans</button>` : `<button class="btn btn-primary btn-sm" type="button" data-pe="retry">Try another photo</button>`}<button class="btn btn-secondary btn-sm" type="button" data-pe="search">Search foods</button></div></div>`,
+    body => body.addEventListener('click', e => { const a = e.target.closest('[data-pe]')?.dataset.pe; if (a === 'retry') snapMeal(guessMeal()); if (a === 'search') openFoodSearch(guessMeal()); if (a === 'join') openPaySheet(false); }));
+}
+const CONF_LABEL = { high: 'Clear match', medium: 'Check portion', low: 'Not sure' };
+function renderPhotoReview() {
+  const R = photoReview; if (!R) return;
+  const on = R.items.filter(i => i.on && i.food), t = on.reduce((a, i) => ({ kcal: a.kcal + i.food.kcal * i.q, p: a.p + i.food.p * i.q }), { kcal: 0, p: 0 });
+  const qualityNote = { blurry: 'The photo looks blurry, so suggestions may be off. A sharper, top-down photo works best.', too_dark: 'The photo is quite dark, so suggestions may be off. Try again in better light.', not_food: "We couldn't find food in this photo. Try again, or search foods by name.", unclear: "The meal wasn't clear in this photo. Check each item carefully, or retake it from above." }[R.quality];
+  openSheet('Check your meal', `
+    <div class="photo-head"><img class="photo-thumb sm" src="${R.preview}" alt="Your meal photo"><div><strong>${R.items.length ? `${R.items.length} food${R.items.length === 1 ? '' : 's'} suggested` : 'Nothing recognised'}</strong><span>Untick anything that's wrong, fix portions, then save.</span></div></div>
+    ${qualityNote ? `<div class="notice warn" style="margin-bottom:12px">${ic('info')}<div>${esc(qualityNote)}</div></div>` : ''}
+    <div class="pr-list">${R.items.map((it, i) => it.food ? `
+      <div class="pr-item ${it.on ? 'on' : ''}">
+        <label class="checkbox"><input type="checkbox" data-pon="${i}" ${it.on ? 'checked' : ''} aria-label="Include ${esc(it.food.n)}"></label>
+        <div class="pr-main">
+          <div class="pr-top"><b>${esc(it.food.n)}</b><span class="pill ${it.conf === 'high' ? 'green' : it.conf === 'medium' ? 'gold' : ''}">${CONF_LABEL[it.conf]}</span></div>
+          ${it.label && it.label.toLowerCase() !== it.food.n.toLowerCase() ? `<span class="pr-seen">Seen as: ${esc(it.label)}</span>` : ''}
+          <div class="pr-qty"><button class="icon-btn sm" type="button" data-pq="${i}" data-d="-0.25" aria-label="Less">−</button><span class="tnum"><b>${it.q}</b> × ${esc(it.food.s)}</span><button class="icon-btn sm" type="button" data-pq="${i}" data-d="0.25" aria-label="More">+</button></div>
+          <div class="pr-foot"><span class="tnum">${fmtNum(it.food.kcal * it.q)} kcal · ${Math.round(it.food.p * it.q)} g protein</span><button class="btn btn-ghost btn-xs" type="button" data-pchange="${i}">Change food</button></div>
+        </div>
+      </div>` : `
+      <div class="pr-item unknown">
+        <span class="check" aria-hidden="true">${ic('help')}</span>
+        <div class="pr-main"><div class="pr-top"><b>${esc(it.label)}</b><span class="pill">Not on our list</span></div><span class="pr-seen">Pick the closest food so it can be counted, or leave it out.</span><div class="pr-foot"><span></span><button class="btn btn-secondary btn-xs" type="button" data-pchange="${i}">Pick closest food</button></div></div>
+      </div>`).join('')}</div>
+    <button class="btn btn-ghost btn-block btn-sm" type="button" data-padd style="margin-top:6px">${ic('plus', 'ic-sm')}Add a food we missed</button>
+    ${R.questions.length ? `<div class="pr-questions"><strong>Before you save, think about:</strong><ul>${R.questions.map(q => `<li>${esc(q)}</li>`).join('')}</ul><span>Cooked in lots of oil or sauce? Add a little extra, or note it for your coach.</span></div>` : ''}
+    <div class="field" style="margin-top:14px"><label for="prMeal">Save to</label><select class="select" id="prMeal">${Object.entries(MEALS).map(([k, l]) => `<option value="${k}" ${k === R.meal ? 'selected' : ''}>${l}</option>`).join('')}</select></div>
+    <div class="portion-total"><div><b class="tnum">${fmtNum(t.kcal)}</b><span>kcal</span></div><div><b class="tnum">${Math.round(t.p)} g</b><span>protein</span></div><div><b class="tnum">${on.length}</b><span>foods</span></div><div><b class="tnum">≈</b><span>estimate</span></div></div>
+    <button class="btn btn-primary btn-block" type="button" data-psave style="margin-top:14px" ${on.length ? '' : 'disabled'}>${ic('check')}Save ${on.length} food${on.length === 1 ? '' : 's'}</button>
+    <p class="muted" style="font-size:11.5px;text-align:center;margin-top:10px">AI suggestions can be wrong: check foods and portions. Your photo isn't saved.</p>`, body => {
+    body.querySelector('#prMeal').onchange = e => { R.meal = e.target.value; };
+    body.addEventListener('change', e => { const i = e.target.dataset.pon; if (i !== undefined) { R.items[+i].on = e.target.checked; renderPhotoReview(); } });
+    body.addEventListener('click', e => {
+      const q = e.target.closest('[data-pq]'); if (q) { const it = R.items[+q.dataset.pq]; it.q = Math.max(0.25, Math.min(6, +(it.q + +q.dataset.d).toFixed(2))); it.on = true; renderPhotoReview(); return; }
+      const c = e.target.closest('[data-pchange]'); if (c) { const i = +c.dataset.pchange; openFoodSearch(R.meal, food => { Object.assign(R.items[i], { food, on: true, conf: 'medium' }); renderPhotoReview(); }); return; }
+      if (e.target.closest('[data-padd]')) { openFoodSearch(R.meal, food => { R.items.push({ food, label: '', q: 1, conf: 'high', on: true }); renderPhotoReview(); }); return; }
+      if (e.target.closest('[data-psave]')) {
+        const keep = R.items.filter(i => i.on && i.food); if (!keep.length) return;
+        keep.forEach(i => addFood(R.meal, i.food, i.q, 'photo-ai'));
+        const meal = R.meal; photoReview = null;
+        save(); closeSheet(); foodDay = todayKey(); renderFood(); if (currentPage === 'home') renderHome();
+        toast(`${keep.length} food${keep.length === 1 ? '' : 's'} saved to ${MEALS[meal]}`, 'ok');
+      }
+    });
   });
 }
 
