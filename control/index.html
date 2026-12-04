@@ -167,6 +167,10 @@ button.item:hover{background:var(--surface-2)}
 .st.basic{background:var(--green-soft);color:var(--green)}
 .st.pro{background:var(--gold-soft);color:var(--gold)}
 .st.expired{background:var(--surface-3);color:var(--muted)}
+.past-note{display:flex;align-items:center;gap:12px;margin:-4px 0 14px;padding:12px 14px;border-radius:14px;background:var(--surface);border:1px solid var(--line-2)}
+.past-note p{flex:1;margin:0;font-size:12.5px;line-height:1.45;color:var(--muted)}
+.past-note .btn{flex:0 0 auto}
+@media (max-width:360px){.past-note{flex-direction:column;align-items:stretch}}
 .st.blocked{background:var(--red-soft);color:var(--red)}
 .st.activating,.st.pending{background:var(--amber-soft);color:var(--amber)}
 .st.approved{background:var(--green-soft);color:var(--green)}
@@ -495,7 +499,7 @@ function statusOf(c) {
   if (c.access_cutoff && ts(c.access_cutoff) > ts(c.last_seen)) return { k: 'expired', label: 'Ended' };
   if (c.status === 'active' && pu > now) return { k: c.plan === 'pro' ? 'pro' : 'basic', label: (c.plan === 'pro' ? 'Pro' : 'Basic') + (c.canceled ? ' · cancelled' : ''), until: pu, plan: c.plan === 'pro' ? 'pro' : 'basic' };
   if (c.status === 'trialing' && te > now) return { k: 'trial', label: 'Free trial', until: te };
-  return { k: 'expired', label: 'Expired' };
+  return { k: 'expired', label: pu || te ? 'Expired' : 'No plan' };
 }
 const stChip = s => `<span class="st ${s.k}">${esc(s.k === 'activating' ? 'Activating' : s.label)}</span>`;
 function untilLine(c, s) {
@@ -600,6 +604,7 @@ function renderClients() {
   const el = $('p-clients');
   if (!el.dataset.ready) {
     el.innerHTML = `<div class="page-head"><div><h1>Clients</h1><p id="cCount"></p></div><button class="btn btn-primary btn-sm" id="newCodeBtn">${ic('plus', 'ic-sm')}Give access</button></div>
+      <div class="past-note"><p>Past clients appear here, with their start date and workout days, the next time they open the app. Someone who won’t? Add them yourself.</p><button class="btn btn-secondary btn-sm" id="addPastBtn">${ic('plus', 'ic-sm')}Add past client</button></div>
       <div class="search">${ic('search', 'ic-sm')}<input class="input" id="cSearch" type="search" placeholder="Search name or email" autocomplete="off"></div>
       <div class="chips" id="cChips"></div><div class="list" id="cList"></div>`;
     el.dataset.ready = 1;
@@ -607,6 +612,7 @@ function renderClients() {
     $('cChips').onclick = e => { const b = e.target.closest('[data-f]'); if (!b) return; cFilter = b.dataset.f; drawClients(); };
     $('cList').onclick = e => { const b = e.target.closest('[data-email]'); if (b) openClient(b.dataset.email); };
     $('newCodeBtn').onclick = () => openGrant({});
+    $('addPastBtn').onclick = () => openAddClient();
   }
   drawClients();
 }
@@ -625,7 +631,7 @@ function drawClients() {
   const list = rows.filter(match);
   $('cCount').textContent = `${D.clients.length} signed up`;
   $('cChips').innerHTML = Object.entries(FILTERS).map(([k, l]) => `<button type="button" data-f="${k}" class="${k === cFilter ? 'on' : ''}">${l}</button>`).join('');
-  $('cList').innerHTML = list.length ? list.map(({ c, s }) => `<button class="item" data-email="${esc(c.email)}"><div class="av">${esc(initials(c.name, c.email))}</div><div class="main"><div class="t">${esc(c.name || c.email)}</div><div class="s">${esc(c.email)} · ${ago(c.last_seen)}</div><div class="s">${esc(untilLine(c, s))}</div></div>${stChip(s)}</button>`).join('')
+  $('cList').innerHTML = list.length ? list.map(({ c, s }) => `<button class="item" data-email="${esc(c.email)}"><div class="av">${esc(initials(c.name, c.email))}</div><div class="main"><div class="t">${esc(c.name || c.email)}</div><div class="s">${esc(c.email)} · ${ago(c.last_seen)}${c.source === 'manual' ? ' · added by you' : ''}</div><div class="s">${esc(untilLine(c, s))}</div></div>${stChip(s)}</button>`).join('')
     : `<div class="empty">${ic('users')}<div>${D.clients.length ? 'No clients match.' : 'No sign-ups yet. They appear here as soon as someone creates an account in the app.'}</div></div>`;
 }
 
@@ -658,6 +664,9 @@ async function openClient(email) {
       <div><span>Membership</span><b>${esc(untilLine(c, s))}</b></div>
       <div><span>Last opened the app</span><b>${ago(c.last_seen)}</b></div>
       <div><span>Joined</span><b>${fmtDate(c.created_at)}</b></div>
+      <div><span>Workout days</span><b>${c.workout_days != null ? c.workout_days : '—'}</b></div>
+      <div><span>Last workout</span><b>${c.last_active ? fmtDate(c.last_active + 'T12:00:00+08:00') : '—'}</b></div>
+      ${c.source !== 'app' ? `<div><span>Added</span><b>${c.source === 'manual' ? 'By you' : 'From their phone’s history'}</b></div>` : ''}
       <div><span>Devices</span><b id="cdDev">…</b></div>
       <div><span>Goal</span><b>${esc(c.goal || '—')}</b></div>
       <div><span>Lifting level</span><b>${esc(c.level ? c.level[0].toUpperCase() + c.level.slice(1) : '—')}</b></div>
@@ -698,7 +707,8 @@ async function openClient(email) {
     const [devs, evs] = await Promise.all([api(`/rest/v1/devices?select=installed,platform,last_seen&email=eq.${q(email)}`), api(`/rest/v1/events?select=kind,at,meta&email=eq.${q(email)}&order=at.desc&limit=12`)]);
     const dv = $('cdDev'); if (dv) dv.textContent = devs.length ? `${devs.length} · ${devs.filter(d => d.installed).length ? 'installed' : 'browser'}${devs[0].platform ? ' · ' + devs[0].platform : ''}` : '—';
     const EV = { open: 'Opened the app', signup: 'Signed up', install: 'Installed the app', redeem: 'Entered a code', cancel: 'Cancelled membership', resume: 'Resumed membership', level: 'Set lifting level', download: 'First opened the app' };
-    const ev = $('cdEv'); if (ev) ev.innerHTML = evs.length ? evs.map(x => `<div class="mini"><div class="main">${esc(EV[x.kind] || x.kind)}${x.meta?.code ? ' <span class="mono muted">' + esc(x.meta.code) + '</span>' : ''}</div><span class="muted" style="font-size:12px">${ago(x.at)}</span></div>`).join('') : '<p class="muted" style="font-size:13px">Nothing yet.</p>';
+    const evName = x => x.meta?.past ? (x.kind === 'open' ? 'Used the app' : x.kind === 'signup' ? 'Signed up' : EV[x.kind] || x.kind) : EV[x.kind] || x.kind;
+    const ev = $('cdEv'); if (ev) ev.innerHTML = evs.length ? evs.map(x => `<div class="mini"><div class="main">${esc(evName(x))}${x.meta?.code ? ' <span class="mono muted">' + esc(x.meta.code) + '</span>' : ''}</div><span class="muted" style="font-size:12px">${ago(x.at)}</span></div>`).join('') : '<p class="muted" style="font-size:13px">Nothing yet.</p>';
   } catch (e) {}
 }
 function codeRow(x) {
@@ -721,6 +731,30 @@ async function codeAction(act, id, after) {
 async function save(fn, msg) {
   try { const r = await fn(); if (Array.isArray(r) && !r.length) throw new Error('Not saved. Are you still signed in as the coach?'); toast(msg); await loadAll(true); return true; }
   catch (e) { if (e.status !== 401) toast(e.message, true); return false; }
+}
+
+/* ------------------------------------------------------------------ add a past client */
+function openAddClient() {
+  const today = new Date().toLocaleDateString('en-CA', { timeZone: TZ });
+  openSheet('Add past client', `
+    <p class="muted" style="font-size:13.5px;margin-bottom:14px">For someone who used CARLELI before the Control Center and may not open it again. If they do open the updated app later, their phone fills in the rest.</p>
+    <div class="field"><label for="aName">Name</label><input class="input" id="aName" maxlength="80" autocomplete="off"></div>
+    <div class="field"><label for="aEmail">Email they used in the app</label><input class="input" id="aEmail" type="email" placeholder="client@email.com" autocomplete="off"></div>
+    <div class="field"><label for="aJoined">When they started (roughly)</label><input class="input" id="aJoined" type="date" max="${today}" min="2024-01-01"></div>
+    <div class="field"><label for="aNote">Private note (optional)</label><textarea class="input" id="aNote" rows="2" placeholder="e.g. Paid ₱399 by GCash in October"></textarea></div>
+    <div class="err" id="aErr"></div>
+    <button class="btn btn-primary btn-block" id="aGo">Add client</button>
+    <p class="hint" style="text-align:center">If they paid, tap <b>Give access</b> on their page afterwards.</p>`, b => {
+    b.querySelector('#aGo').onclick = async () => {
+      const em = normEmail(b.querySelector('#aEmail').value), nm = b.querySelector('#aName').value.trim(), jd = b.querySelector('#aJoined').value;
+      const err = b.querySelector('#aErr');
+      if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em)) { err.textContent = 'Enter a valid email.'; return; }
+      if (D.clients.some(c => c.email === em)) { toast('Already in your list'); return openClient(em); }
+      const at = jd ? new Date(jd + 'T12:00:00+08:00').toISOString() : new Date().toISOString();
+      const ok = await save(() => api('/rest/v1/clients', { method: 'POST', body: { email: em, name: nm.slice(0, 80), created_at: at, last_seen: at, note: b.querySelector('#aNote').value.slice(0, 2000), source: 'manual' }, prefer: 'return=representation' }), 'Client added');
+      if (ok) openClient(em);
+    };
+  });
 }
 
 /* ------------------------------------------------------------------ give access */

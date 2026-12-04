@@ -3495,11 +3495,14 @@ function openTrainingProfile(fromPlan) {
      • sends "I've paid" straight to the coach's Payments list
      • switches itself on when the coach approves, and locks if the coach
        blocks the client, revokes their code or ends their access
-   Workout logs never leave the device.
+     • once per phone, sends the history from before the Control Center
+       existed: every account saved on the phone, when it signed up, its
+       membership and which days it was used
+   Workout and meal contents never leave the device (only dates and counts).
    ============================================================================ */
 var CLOUD = { url: 'https://pqdujrzjegfsejvuamzh.supabase.co', key: 'sb_publishable_SkGpFHUV-ZpVZ05bmhCaQQ_3e08N2Yp' };
-const APP_VERSION = '2.10';
-var CK = { device: 'carleli_device_v1', cfg: 'carleli_cloud_cfg_v1', status: 'carleli_cloud_status_v1_', ann: 'carleli_ann_seen_v1', grant: 'carleli_grant_applied_v1_', pending: 'carleli_pay_pending_v1_' };
+const APP_VERSION = '2.11';
+var CK = { device: 'carleli_device_v1', cfg: 'carleli_cloud_cfg_v1', status: 'carleli_cloud_status_v1_', ann: 'carleli_ann_seen_v1', grant: 'carleli_grant_applied_v1_', pending: 'carleli_pay_pending_v1_', history: 'carleli_cloud_history_v1' };
 const BASE_PRICES = { basic: CONFIG.plans.basic.price, pro: CONFIG.plans.pro.price };
 const BASE_TRIAL = CONFIG.trialDays;
 var remote = null;
@@ -3598,22 +3601,75 @@ function cloudPing(force) {
   const sub = activeEmail ? {
     status: a.state === 'active' ? 'active' : a.state === 'trialing' ? 'trialing' : a.state === 'expired' ? 'expired' : 'none',
     plan: s.status === 'active' ? (s.plan === 'pro' ? 'pro' : 'basic') : null,
-    paid_until: s.paidUntil ? String(Math.round(s.paidUntil)) : null,
-    trial_ends: s.trialEnd ? String(Math.round(s.trialEnd)) : null,
-    canceled: !!s.canceledAt,
+    paid_until: msText(s.paidUntil), trial_ends: msText(s.trialEnd), canceled: !!s.canceledAt,
   } : null;
   const p = { device: deviceId(), email: activeEmail || null, installed: isStandalone(), platform: platformName(), version: APP_VERSION, sub };
-  if (activeEmail) Object.assign(p, { name: state.profile.name || '', goal: state.profile.goal || '', level: state.profile.train?.level || '' });
+  if (activeEmail) {
+    const u = usedDays(state);
+    Object.assign(p, { name: state.profile.name || '', goal: state.profile.goal || '', level: state.profile.train?.level || '', workout_days: String(u.workoutDays), last_active: u.lastWorkout });
+  }
   let changed = false;
   pinging = cloudCall('app_ping', { p }).then(r => {
     if (!r) return;
     if (r.config) { ls.set(CK.cfg, JSON.stringify(r.config)); applyConfig(r.config, true); }
     if (r.client && p.email === activeEmail) changed = applyClient(r.client);
     cloudLock();
+    sendHistory();
   }).catch(() => {}).finally(() => { pinging = null; if (changed) setTimeout(() => cloudPing(true), 50); });   // report the new status straight back
   return pinging;
 }
 window.addEventListener('appinstalled', () => cloudEvent('install'));
+
+/* ------------------------------------------------------------ past history (once per phone) */
+function msText(t) { return +t > 0 ? String(Math.round(+t)) : null; }
+// Dates only: which days had a logged workout, and which days had any workout or meal logged
+function usedDays(st) {
+  const today = todayKey(), w = new Set(), all = new Set();
+  Object.values(st.weeks || {}).forEach(wk => ((wk && wk.items) || []).forEach(x => { if (x && x.date && x.date <= today && (x.done || (x.sets || []).some(setLogged))) w.add(x.date); }));
+  const fd = (st.food && st.food.days) || {};
+  Object.keys(fd).forEach(k => { const d = fd[k]; if (k <= today && d && Object.values(d).some(v => Array.isArray(v) && v.length)) all.add(k); });
+  w.forEach(k => all.add(k));
+  const wl = [...w].sort();
+  return { workoutDays: w.size, lastWorkout: wl[wl.length - 1] || null, days: [...all].sort() };
+}
+// Membership of an account that may not be signed in right now (read only, changes nothing)
+function subSnapshot(s) {
+  if (!s) return { status: 'none' };
+  const now = Date.now(), ok = !s.tampered;
+  const status = ok && s.status === 'active' && now < (s.paidUntil || 0) ? 'active' : ok && s.status === 'trialing' && now < s.trialEnd ? 'trialing' : 'expired';
+  return { status, plan: s.status === 'active' ? (s.plan === 'pro' ? 'pro' : 'basic') : null, paid_until: msText(s.paidUntil), trial_ends: msText(s.trialEnd), canceled: !!s.canceledAt };
+}
+// Every account saved on this phone, signed in or not
+function localAccounts() {
+  const keys = [], L = ledger(), out = [];
+  try { for (let i = 0; i < localStorage.length; i++) keys.push(localStorage.key(i)); } catch (e) {}
+  keys.filter(k => k && k.startsWith(K.prefix)).forEach(k => {
+    let email; try { email = decodeURIComponent(k.slice(K.prefix.length)).trim().toLowerCase(); } catch (e) { return; }
+    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return;
+    const st = parseStored(ls.get(k)); if (!st) return;
+    const s = readSub(email), u = usedDays(st);
+    const firstDay = u.days[0] ? parseKey(u.days[0]).getTime() : 0;
+    const starts = [s && s.trialStart, L[hash(email)], firstDay].filter(t => +t > 0).map(Number);
+    out.push({
+      email, name: st.profile.name || '', goal: st.profile.goal || '', level: st.profile.train?.level || '',
+      joined: starts.length ? msText(Math.min(...starts)) : null, last_open: msText(s && s.lastSeen),
+      workout_days: String(u.workoutDays), last_active: u.lastWorkout, days: u.days.slice(-400), sub: subSnapshot(s),
+    });
+  });
+  return out.sort((a, b) => (b.email === activeEmail) - (a.email === activeEmail) || (+b.last_open || 0) - (+a.last_open || 0)).slice(0, 10);
+}
+let historyBusy = false;
+async function sendHistory() {
+  if (!cloudOn() || historyBusy || ls.get(CK.history)) return;
+  historyBusy = true;
+  try {
+    const accounts = localAccounts();
+    const starts = accounts.map(a => +a.joined).concat(Object.values(ledger()).map(Number)).filter(t => t > 0);
+    const r = await cloudCall('app_history', { p: { device: deviceId(), first_used: starts.length ? msText(Math.min(...starts)) : null, accounts } }, 15000);
+    if (r && r.ok) ls.set(CK.history, String(Date.now()));
+  } catch (e) { /* database not updated yet, or offline: try again next time */ }
+  finally { historyBusy = false; }
+}
 
 /* ------------------------------------------------------------ lock screen */
 function cloudLock() {
@@ -3711,7 +3767,7 @@ $('gatePrice').textContent = fromPrice();
 $('suSubmit').textContent = `Start ${CONFIG.trialDays}-day free trial`;
 applyTheme(document.documentElement.dataset.theme);
 renderSignupState();
-if (cloudOn()) document.querySelector('.gate-step[data-step="signup"] .fine-print').lastChild.textContent = ' One free trial per email. Your workout logs stay on this phone. Your coach sees your name, email, membership and when you use the app.';
+if (cloudOn()) document.querySelector('.gate-step[data-step="signup"] .fine-print').lastChild.textContent = ' One free trial per email. Your workout logs stay on this phone. Your coach sees your name, email, membership, and which days you use the app and work out (not what you log).';
 enforce();
 if (activeEmail) { renderAll(); page((location.hash || '#home').slice(1)); }
 setInterval(enforce, 60e3);
