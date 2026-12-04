@@ -1,0 +1,923 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#0a0a0c">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="CARLELI Control">
+<title>CARLELI Control</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;
+  --bg:#0a0a0c;--surface:#141418;--surface-2:#1b1b20;--surface-3:#24242a;
+  --line:rgba(255,255,255,.07);--line-2:rgba(255,255,255,.12);
+  --ink:#f5f5f6;--ink-2:#c9c9cf;--muted:#8b8b94;--faint:#5d5d66;
+  --red:#e8262f;--red-2:#c8141d;--red-soft:rgba(232,38,47,.12);--red-line:rgba(232,38,47,.32);
+  --gold:#d4b06a;--gold-soft:rgba(212,176,106,.12);
+  --green:#36c37a;--green-soft:rgba(54,195,122,.12);
+  --amber:#f0a23a;--amber-soft:rgba(240,162,58,.12);
+  --blue:#7aa7ff;--blue-soft:rgba(122,167,255,.12);
+  --bar:#e8262f;--grid:rgba(255,255,255,.07);
+  --shadow:0 12px 32px rgba(0,0,0,.35);--r:18px;--nav-h:64px}
+@media (prefers-color-scheme:light){:root:not([data-theme="dark"]){color-scheme:light;
+  --bg:#f5f5f7;--surface:#fff;--surface-2:#f6f6f8;--surface-3:#ececf0;
+  --line:rgba(12,12,16,.07);--line-2:rgba(12,12,16,.12);
+  --ink:#0d0d10;--ink-2:#34343b;--muted:#6c6c75;--faint:#a3a3ab;
+  --red:#e01f28;--red-2:#bd111a;--red-soft:rgba(224,31,40,.08);--red-line:rgba(224,31,40,.28);
+  --gold:#a37f37;--gold-soft:rgba(163,127,55,.1);--green:#17924f;--green-soft:rgba(23,146,79,.1);
+  --amber:#b8700f;--amber-soft:rgba(184,112,15,.1);--blue:#2f62c9;--blue-soft:rgba(47,98,201,.08);
+  --bar:#e01f28;--grid:rgba(12,12,16,.07);--shadow:0 8px 24px rgba(15,15,25,.08)}}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-size:15px;line-height:1.5;-webkit-font-smoothing:antialiased;min-height:100vh}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;background:none;border:0;padding:0}
+h1,h2,h3{margin:0;letter-spacing:-.02em;line-height:1.2}
+p{margin:0}
+[hidden]{display:none!important}
+:focus-visible{outline:2px solid var(--red);outline-offset:2px;border-radius:8px}
+.ic{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:0 0 auto}
+.ic-sm{width:16px;height:16px}
+.tnum{font-variant-numeric:tabular-nums}
+.mono{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.02em}
+.muted{color:var(--muted)}
+.logo{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;background:linear-gradient(150deg,#26262c,#08080a);border:1px solid rgba(255,255,255,.1);box-shadow:inset 0 -2px 0 var(--red);color:#fff;font-weight:900;font-style:italic;font-size:19px;letter-spacing:-.04em;flex:0 0 auto}
+.logo-lg{width:60px;height:60px;border-radius:18px;font-size:30px;box-shadow:inset 0 -3px 0 var(--red),var(--shadow)}
+.wordmark{font-weight:900;font-style:italic;letter-spacing:.14em;font-size:15px}
+.wordmark small{display:block;font-style:normal;font-weight:600;letter-spacing:.16em;font-size:9px;color:var(--muted);text-transform:uppercase}
+
+/* buttons + inputs */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:46px;padding:0 18px;border-radius:13px;font-weight:700;font-size:14.5px;white-space:nowrap;transition:transform .12s,background .15s}
+.btn:active{transform:scale(.98)}
+.btn[disabled]{opacity:.5;pointer-events:none}
+.btn-primary{background:var(--red);color:#fff}
+.btn-primary:hover{background:var(--red-2)}
+.btn-secondary{background:var(--surface-2);border:1px solid var(--line-2)}
+.btn-ghost{color:var(--muted)}
+.btn-danger{background:var(--red-soft);color:var(--red);border:1px solid var(--red-line)}
+.btn-sm{height:36px;padding:0 12px;font-size:13px;border-radius:10px}
+.btn-block{width:100%}
+.icon-btn{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;color:var(--ink-2);background:var(--surface-2);border:1px solid var(--line)}
+label,.label{display:block;font-size:12.5px;font-weight:600;color:var(--muted);margin:0 0 6px}
+.input,select.input,textarea.input{width:100%;height:46px;padding:0 13px;border-radius:12px;background:var(--surface-2);border:1px solid var(--line-2);font-size:16px;outline:none}
+textarea.input{height:auto;padding:11px 13px;resize:vertical;min-height:80px}
+.input:focus{border-color:var(--red-line);box-shadow:0 0 0 4px var(--red-soft)}
+.field{margin-bottom:14px}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.err{color:var(--red);font-size:13px;margin:-4px 0 10px;min-height:0}
+.hint{font-size:12.5px;color:var(--muted);margin-top:6px}
+.seg{display:flex;background:var(--surface-2);border:1px solid var(--line);border-radius:12px;padding:3px;gap:2px}
+.seg button{flex:1;height:36px;border-radius:9px;font-size:13px;font-weight:600;color:var(--muted);white-space:nowrap;padding:0 8px}
+.seg button.on{background:var(--surface);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.25);border:1px solid var(--line-2)}
+.switch{position:relative;width:48px;height:28px;flex:0 0 auto}
+.switch input{position:absolute;opacity:0;inset:0;cursor:pointer;margin:0;z-index:1}
+.switch span{position:absolute;inset:0;border-radius:99px;background:var(--surface-3);border:1px solid var(--line-2);transition:background .15s}
+.switch span::after{content:"";position:absolute;width:22px;height:22px;border-radius:50%;top:2px;left:2px;background:#fff;transition:transform .15s;box-shadow:0 1px 3px rgba(0,0,0,.3)}
+.switch input:checked+span{background:var(--green);border-color:transparent}
+.switch input:checked+span::after{transform:translateX(20px)}
+.switch input:focus-visible+span{outline:2px solid var(--red);outline-offset:2px}
+
+/* login */
+#login{min-height:100vh;display:grid;place-items:center;padding:24px 16px}
+.login-card{width:100%;max-width:400px}
+.login-card h1{font-size:26px;margin:18px 0 4px;letter-spacing:-.03em}
+.login-card .lead{color:var(--muted);font-size:14px;margin-bottom:22px}
+
+/* shell */
+.top{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:12px;padding:calc(10px + env(safe-area-inset-top)) 16px 10px;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+.top .grow{flex:1;min-width:0}
+.sync{font-size:11.5px;color:var(--muted);display:flex;align-items:center;gap:6px}
+.sync .dot{width:7px;height:7px;border-radius:50%;background:var(--green)}
+.sync.off .dot{background:var(--amber)}
+main{max-width:760px;margin:0 auto;padding:16px 16px calc(var(--nav-h) + 28px + env(safe-area-inset-bottom))}
+.page{display:none}.page.show{display:block}
+.page-head{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;margin:4px 0 14px}
+.page-head h1{font-size:24px;letter-spacing:-.03em}
+.page-head p{color:var(--muted);font-size:13.5px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:16px;margin-bottom:12px}
+.card h2{font-size:16px;margin-bottom:2px}
+.card .sub{color:var(--muted);font-size:13px;margin-bottom:12px}
+.card-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px}
+nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:30;background:color-mix(in srgb,var(--surface) 92%,transparent);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
+nav.tabs .in{max-width:760px;margin:0 auto;display:grid;grid-template-columns:repeat(5,1fr);height:var(--nav-h)}
+nav.tabs button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:11px;font-weight:600;color:var(--muted);position:relative}
+nav.tabs button.on{color:var(--ink)}
+nav.tabs button.on .ic{color:var(--red)}
+.badge{position:absolute;top:8px;left:calc(50% + 6px);min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:var(--red);color:#fff;font-size:10.5px;font-weight:800;display:grid;place-items:center}
+
+/* dashboard */
+.alert{display:flex;align-items:center;gap:12px;padding:14px 16px;border-radius:16px;background:var(--amber-soft);border:1px solid color-mix(in srgb,var(--amber) 35%,transparent);margin-bottom:12px;width:100%;text-align:left}
+.alert b{display:block;font-size:14.5px}
+.alert span{font-size:13px;color:var(--ink-2)}
+.alert .ic{color:var(--amber)}
+.kpis{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-bottom:12px}
+@media (min-width:640px){.kpis{grid-template-columns:repeat(4,1fr)}}
+.kpi{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:14px}
+.kpi .k{font-size:12px;color:var(--muted);font-weight:600}
+.kpi .v{font-size:26px;font-weight:800;letter-spacing:-.03em;margin:2px 0}
+.kpi .d{font-size:12px;color:var(--muted)}
+.kpi .d b{color:var(--green);font-weight:700}
+.kpi.hero{grid-column:span 2;background:linear-gradient(140deg,var(--surface),var(--surface-2))}
+.kpi.hero .v{font-size:32px}
+.chart{position:relative}
+.chart svg{display:block;width:100%;height:190px;overflow:visible}
+.chart .tip{position:absolute;pointer-events:none;background:var(--surface-3);border:1px solid var(--line-2);border-radius:10px;padding:6px 10px;font-size:12.5px;white-space:nowrap;box-shadow:var(--shadow);transform:translate(-50%,-110%);opacity:0;transition:opacity .1s}
+.chart .tip.show{opacity:1}
+.chart .tip b{font-size:14px}
+.axis{fill:var(--muted);font-size:10.5px}
+.tbl{width:100%;border-collapse:collapse;font-size:13px}
+.tbl th,.tbl td{text-align:left;padding:7px 4px;border-bottom:1px solid var(--line)}
+.tbl th{color:var(--muted);font-weight:600;font-size:12px}
+.tbl td.n,.tbl th.n{text-align:right}
+.tbl-wrap{max-height:260px;overflow:auto}
+.hbars{display:grid;gap:10px}
+.hbar{display:grid;grid-template-columns:96px 1fr 44px;align-items:center;gap:10px;font-size:13.5px}
+.hbar .track{height:10px;border-radius:5px;background:var(--surface-3);overflow:hidden}
+.hbar .fill{height:100%;border-radius:0 4px 4px 0;background:var(--bar)}
+.hbar .n{text-align:right;font-weight:700}
+.conv{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.conv span{font-size:12.5px;background:var(--surface-2);border:1px solid var(--line);border-radius:99px;padding:4px 10px;color:var(--ink-2)}
+
+/* lists */
+.search{position:relative;margin-bottom:10px}
+.search .ic{position:absolute;left:13px;top:13px;color:var(--muted)}
+.search .input{padding-left:40px}
+.chips{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;margin-bottom:10px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chips button{height:32px;padding:0 12px;border-radius:99px;border:1px solid var(--line-2);font-size:12.5px;font-weight:600;color:var(--ink-2);white-space:nowrap;background:var(--surface)}
+.chips button.on{background:var(--ink);color:var(--bg);border-color:transparent}
+.list{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);overflow:hidden}
+.item{display:flex;align-items:center;gap:12px;padding:12px 14px;border-bottom:1px solid var(--line);width:100%;text-align:left}
+.item:last-child{border-bottom:0}
+button.item:hover{background:var(--surface-2)}
+.av{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;background:var(--surface-3);font-weight:800;font-size:13px;flex:0 0 auto;color:var(--ink-2)}
+.item .main{flex:1;min-width:0}
+.item .t{font-weight:700;font-size:14.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.item .s{font-size:12.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.st{display:inline-flex;align-items:center;gap:5px;height:24px;padding:0 9px;border-radius:99px;font-size:11.5px;font-weight:700;white-space:nowrap;flex:0 0 auto}
+.st::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor}
+.st.trial{background:var(--blue-soft);color:var(--blue)}
+.st.basic{background:var(--green-soft);color:var(--green)}
+.st.pro{background:var(--gold-soft);color:var(--gold)}
+.st.expired{background:var(--surface-3);color:var(--muted)}
+.st.blocked{background:var(--red-soft);color:var(--red)}
+.st.activating,.st.pending{background:var(--amber-soft);color:var(--amber)}
+.st.approved{background:var(--green-soft);color:var(--green)}
+.st.rejected,.st.revoked{background:var(--surface-3);color:var(--muted)}
+.empty{text-align:center;padding:34px 16px;color:var(--muted);font-size:14px}
+.empty .ic{width:28px;height:28px;margin-bottom:6px;color:var(--faint)}
+.pay{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:14px;margin-bottom:10px}
+.pay .top-row{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
+.pay .amt{font-size:20px;font-weight:800;letter-spacing:-.02em}
+.pay .meta{display:grid;grid-template-columns:auto 1fr;gap:3px 12px;font-size:13px;margin:10px 0 12px}
+.pay .meta dt{color:var(--muted)}
+.pay .meta dd{margin:0;font-weight:600;word-break:break-all}
+.pay .acts{display:grid;grid-template-columns:2fr 1fr;gap:8px}
+.set{display:flex;align-items:center;gap:14px;padding:13px 0;border-bottom:1px solid var(--line)}
+.set:last-child{border-bottom:0;padding-bottom:0}
+.set:first-of-type{padding-top:0}
+.set .main{flex:1;min-width:0}
+.set b{display:block;font-size:14.5px}
+.set span{font-size:12.5px;color:var(--muted)}
+.price-row{display:flex;align-items:center;gap:10px}
+.price-row .cur{font-weight:800;color:var(--muted)}
+.preview{display:flex;gap:8px;flex-wrap:wrap;margin:4px 0 12px}
+.preview span{font-size:13px;background:var(--surface-2);border:1px solid var(--line);border-radius:10px;padding:6px 10px}
+.preview s{color:var(--muted);margin-right:4px}
+.promo{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
+.promo:last-child{border-bottom:0}
+.promo .code{font-family:ui-monospace,Menlo,monospace;font-weight:800;font-size:15px;letter-spacing:.04em}
+.promo .main{flex:1;min-width:0}
+
+/* sheet */
+#sheetLayer{position:fixed;inset:0;z-index:50;display:flex;align-items:flex-end;justify-content:center;background:rgba(0,0,0,.55);opacity:0;pointer-events:none;transition:opacity .2s}
+#sheetLayer.show{opacity:1;pointer-events:auto}
+.sheet{width:100%;max-width:560px;max-height:92vh;overflow:auto;background:var(--bg);border:1px solid var(--line-2);border-bottom:0;border-radius:24px 24px 0 0;padding:18px 16px calc(22px + env(safe-area-inset-bottom));transform:translateY(30px);transition:transform .25s cubic-bezier(.2,.8,.2,1)}
+#sheetLayer.show .sheet{transform:none}
+@media (min-width:640px){#sheetLayer{align-items:center}.sheet{border-radius:24px;border-bottom:1px solid var(--line-2)}}
+.sheet-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:14px}
+.sheet-head h2{font-size:19px}
+.info{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:14px}
+.info div{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:9px 11px}
+.info span{display:block;font-size:11.5px;color:var(--muted)}
+.info b{font-size:13.5px;word-break:break-word}
+.acts-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:14px}
+.acts-grid .wide{grid-column:span 2}
+.sec-title{font-size:13px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;margin:18px 0 8px}
+.code-result{text-align:center;padding:10px 0 4px}
+.code-result .code{font-family:ui-monospace,Menlo,monospace;font-size:26px;font-weight:800;color:var(--gold);letter-spacing:.06em;margin:8px 0}
+.mini{font-size:13px;padding:9px 0;border-bottom:1px solid var(--line);display:flex;gap:10px;align-items:center}
+.mini:last-child{border-bottom:0}
+.mini .main{flex:1;min-width:0}
+.banner-note{font-size:13px;background:var(--surface-2);border:1px solid var(--line);border-radius:12px;padding:10px 12px;color:var(--ink-2);margin-bottom:14px}
+#toast{position:fixed;left:50%;bottom:calc(var(--nav-h) + 16px + env(safe-area-inset-bottom));transform:translate(-50%,20px);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;font-size:14px;font-weight:600;opacity:0;transition:all .2s;z-index:60;max-width:calc(100% - 32px);text-align:center;pointer-events:none}
+#toast.show{opacity:1;transform:translate(-50%,0)}
+#toast.bad{background:var(--red);color:#fff}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-home" viewBox="0 0 24 24"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></symbol>
+  <symbol id="i-users" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.6-3.6 3.2-5.5 6.5-5.5s5.9 1.9 6.5 5.5"/><path d="M16 4.6a3.5 3.5 0 0 1 0 6.8M18 14.8c2 .7 3.2 2.4 3.5 5.2"/></symbol>
+  <symbol id="i-card" viewBox="0 0 24 24"><rect x="2.5" y="5" width="19" height="14" rx="2.5"/><path d="M2.5 10h19M6.5 15h4"/></symbol>
+  <symbol id="i-tag" viewBox="0 0 24 24"><path d="M3 12V4a1 1 0 0 1 1-1h8l9 9-9 9z"/><circle cx="7.5" cy="7.5" r="1.5"/></symbol>
+  <symbol id="i-sliders" viewBox="0 0 24 24"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></symbol>
+  <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M20 11a8 8 0 0 0-14.6-4.5L4 8M4 4v4h4M4 13a8 8 0 0 0 14.6 4.5L20 16M20 20v-4h-4"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></symbol>
+  <symbol id="i-copy" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/></symbol>
+  <symbol id="i-mail" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3.5 6.5l8.5 6.5 8.5-6.5"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></symbol>
+  <symbol id="i-lock" viewBox="0 0 24 24"><rect x="4.5" y="10.5" width="15" height="10" rx="2"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/></symbol>
+  <symbol id="i-unlock" viewBox="0 0 24 24"><rect x="4.5" y="10.5" width="15" height="10" rx="2"/><path d="M8 10.5V7.5a4 4 0 0 1 7.7-1.5"/></symbol>
+  <symbol id="i-crown" viewBox="0 0 24 24"><path d="M3 8l4.5 4L12 5l4.5 7L21 8l-2 11H5z"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></symbol>
+  <symbol id="i-logout" viewBox="0 0 24 24"><path d="M15 4h4a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1h-4M10 17l5-5-5-5M15 12H3"/></symbol>
+  <symbol id="i-stop" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M6 6l12 12"/></symbol>
+  <symbol id="i-chev" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></symbol>
+</svg>
+
+<!-- ================================================================ LOGIN -->
+<section id="login">
+  <form class="login-card" id="loginForm" novalidate>
+    <div class="logo logo-lg">C</div>
+    <h1>Control Center</h1>
+    <p class="lead">Your clients, payments, codes and prices in one place. Coach only.</p>
+    <div id="connFields" hidden>
+      <div class="banner-note">First time on this device: paste your Supabase <b>Project URL</b> and <b>publishable key</b> (Supabase → Project Settings → API Keys).</div>
+      <div class="field"><label for="cUrl">Project URL</label><input class="input" id="cUrl" placeholder="https://xxxx.supabase.co" autocomplete="off" spellcheck="false"></div>
+      <div class="field"><label for="cKey">Publishable key</label><input class="input" id="cKey" placeholder="sb_publishable_…" autocomplete="off" spellcheck="false"></div>
+    </div>
+    <div class="field"><label for="lEmail">Coach email</label><input class="input" id="lEmail" type="email" autocomplete="username" inputmode="email"></div>
+    <div class="field"><label for="lPass">Password</label><input class="input" id="lPass" type="password" autocomplete="current-password"></div>
+    <div class="err" id="lErr" role="alert"></div>
+    <button class="btn btn-primary btn-block" type="submit" id="lBtn">Sign in</button>
+    <button class="btn btn-ghost btn-block" type="button" id="connEdit" style="margin-top:6px">Change database connection</button>
+  </form>
+</section>
+
+<!-- ================================================================== APP -->
+<div id="app" hidden>
+  <header class="top">
+    <div class="logo">C</div>
+    <div class="grow"><div class="wordmark">CARLELI<small>Control Center</small></div></div>
+    <div class="sync" id="sync"><span class="dot"></span><span id="syncTxt">Live</span></div>
+    <button class="icon-btn" id="refreshBtn" aria-label="Refresh"><svg class="ic"><use href="#i-refresh"/></svg></button>
+  </header>
+  <main>
+    <section class="page" id="p-home"></section>
+    <section class="page" id="p-clients"></section>
+    <section class="page" id="p-payments"></section>
+    <section class="page" id="p-pricing"></section>
+    <section class="page" id="p-access"></section>
+  </main>
+  <nav class="tabs" aria-label="Sections"><div class="in">
+    <button data-tab="home"><svg class="ic"><use href="#i-home"/></svg>Overview</button>
+    <button data-tab="clients"><svg class="ic"><use href="#i-users"/></svg>Clients</button>
+    <button data-tab="payments"><svg class="ic"><use href="#i-card"/></svg>Payments<span class="badge" id="payBadge" hidden></span></button>
+    <button data-tab="pricing"><svg class="ic"><use href="#i-tag"/></svg>Pricing</button>
+    <button data-tab="access"><svg class="ic"><use href="#i-sliders"/></svg>Access</button>
+  </div></nav>
+</div>
+<div id="sheetLayer"><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle"><div class="sheet-head"><h2 id="sheetTitle"></h2><button class="icon-btn" id="sheetClose" aria-label="Close"><svg class="ic"><use href="#i-x"/></svg></button></div><div id="sheetBody"></div></div></div>
+<div id="toast" role="status"></div>
+
+<script>
+/* CARLELI membership access codes — shared by the app and the coach code generator.
+   A code looks like  CRL-270102-K7PQ2M  (Basic)  or  PRO-270102-K7PQ2M  (Pro)
+     270102  = valid-until date (YYMMDD → 2 Jan 2027)
+     K7PQ2M  = HMAC-SHA256 signature of  email|date  (Basic) or  email|date|pro  (Pro).
+   A code only works for the email it was made for, and only until its date. */
+const CODE_ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+const _isPrime = n => { for (let i = 2; i * i <= n; i++) if (n % i === 0) return false; return n > 1; };
+const _frac32 = x => ((x % 1) * 4294967296) >>> 0;
+const SHA_K = [], SHA_H = [];
+for (let n = 2; SHA_K.length < 64; n++) if (_isPrime(n)) { SHA_K.push(_frac32(Math.cbrt(n))); if (SHA_H.length < 8) SHA_H.push(_frac32(Math.sqrt(n))); }
+const _ror = (x, n) => (x >>> n) | (x << (32 - n));
+function sha256(m) {
+  const l = m.length, size = ((l + 9 + 63) >> 6) << 6, b = new Uint8Array(size);
+  b.set(m); b[l] = 0x80;
+  const dv = new DataView(b.buffer); dv.setUint32(size - 4, (l * 8) >>> 0); dv.setUint32(size - 8, Math.floor(l / 536870912));
+  const H = SHA_H.slice(), w = new Uint32Array(64);
+  for (let o = 0; o < size; o += 64) {
+    for (let i = 0; i < 16; i++) w[i] = dv.getUint32(o + i * 4);
+    for (let i = 16; i < 64; i++) { const a = w[i - 15], c = w[i - 2]; w[i] = (w[i - 16] + (_ror(a, 7) ^ _ror(a, 18) ^ (a >>> 3)) + w[i - 7] + (_ror(c, 17) ^ _ror(c, 19) ^ (c >>> 10))) >>> 0; }
+    let [A, B, C, D, E, F, G, X] = H;
+    for (let i = 0; i < 64; i++) {
+      const t1 = (X + (_ror(E, 6) ^ _ror(E, 11) ^ _ror(E, 25)) + ((E & F) ^ (~E & G)) + SHA_K[i] + w[i]) >>> 0;
+      const t2 = ((_ror(A, 2) ^ _ror(A, 13) ^ _ror(A, 22)) + ((A & B) ^ (A & C) ^ (B & C))) >>> 0;
+      X = G; G = F; F = E; E = (D + t1) >>> 0; D = C; C = B; B = A; A = (t1 + t2) >>> 0;
+    }
+    [A, B, C, D, E, F, G, X].forEach((v, i) => { H[i] = (H[i] + v) >>> 0; });
+  }
+  const out = new Uint8Array(32), odv = new DataView(out.buffer); H.forEach((v, i) => odv.setUint32(i * 4, v)); return out;
+}
+function hmacSha256(key, msg) {
+  if (key.length > 64) key = sha256(key);
+  const k = new Uint8Array(64); k.set(key);
+  const inner = new Uint8Array(64 + msg.length), outer = new Uint8Array(96);
+  for (let i = 0; i < 64; i++) { inner[i] = k[i] ^ 0x36; outer[i] = k[i] ^ 0x5c; }
+  inner.set(msg, 64); outer.set(sha256(inner), 64); return sha256(outer);
+}
+const _utf8 = s => new TextEncoder().encode(s);
+const normEmail = e => String(e || '').trim().toLowerCase();
+function ymdOf(d) { return String(d.getFullYear() % 100).padStart(2, '0') + String(d.getMonth() + 1).padStart(2, '0') + String(d.getDate()).padStart(2, '0'); }
+function codeSignature(secret, email, ymd, plan) {
+  const h = hmacSha256(_utf8(secret), _utf8(normEmail(email) + '|' + ymd + (plan === 'pro' ? '|pro' : '')));
+  let bits = ((h[0] << 24) | (h[1] << 16) | (h[2] << 8) | h[3]) >>> 0, s = '';
+  for (let i = 0; i < 6; i++) { s += CODE_ALPHABET[(bits >>> (27 - i * 5)) & 31]; }
+  return s;
+}
+function makeAccessCode(secret, email, untilDate, plan) { const ymd = ymdOf(untilDate); return `${plan === 'pro' ? 'PRO' : 'CRL'}-${ymd}-${codeSignature(secret, email, ymd, plan)}`; }
+/* Returns {ok:true, plan:'basic'|'pro', until:Date(end of that day)} or {ok:false, error:'format'|'mismatch'} */
+function checkAccessCode(secret, email, input) {
+  const m = String(input || '').toUpperCase().replace(/[\s_]/g, '').match(/^(CRL|PRO|PR0)-?([0-9OI]{6})-?([A-Z2-9]{6})$/);
+  if (!m) return { ok: false, error: 'format' };
+  const plan = m[1] === 'CRL' ? 'basic' : 'pro', ymd = m[2].replace(/O/g, '0').replace(/I/g, '1'), sig = m[3];
+  const yy = +ymd.slice(0, 2), mm = +ymd.slice(2, 4), dd = +ymd.slice(4, 6);
+  const until = new Date(2000 + yy, mm - 1, dd, 23, 59, 59);
+  if (mm < 1 || mm > 12 || until.getDate() !== dd) return { ok: false, error: 'format' };
+  if (codeSignature(secret, email, ymd, plan) !== sig) return { ok: false, error: 'mismatch' };
+  return { ok: true, plan, until, code: `${plan === 'pro' ? 'PRO' : 'CRL'}-${ymd}-${sig}` };
+}
+
+</script>
+<script>
+'use strict';
+/* ============================================================================
+   CARLELI CONTROL CENTER
+   Talks to the coach's Supabase project. Only accounts listed in public.admins
+   can read or change anything (enforced by the database, not by this page).
+   ============================================================================ */
+const BAKED = { url: '', key: '' };
+const APP_URL = 'https://solamocarl-cmd.github.io/carleli/';
+const CUR = '₱', TZ = 'Asia/Manila', DAY = 864e5;
+const $ = id => document.getElementById(id);
+const esc = (s = '') => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const ic = (n, cls = '') => `<svg class="ic ${cls}"><use href="#i-${n}"/></svg>`;
+const store = {
+  get(k) { try { return JSON.parse(localStorage.getItem('cc_' + k)); } catch (e) { return null; } },
+  set(k, v) { try { v === null ? localStorage.removeItem('cc_' + k) : localStorage.setItem('cc_' + k, JSON.stringify(v)); } catch (e) {} },
+};
+const money = n => CUR + Number(n || 0).toLocaleString('en-PH', { maximumFractionDigits: 2 });
+const fmtDate = t => t ? new Date(t).toLocaleDateString('en-PH', { month: 'short', day: 'numeric', year: 'numeric', timeZone: TZ }) : '—';
+const fmtDay = t => new Date(t).toLocaleDateString('en-PH', { month: 'short', day: 'numeric', timeZone: TZ });
+function ago(t) {
+  if (!t) return 'never'; const s = (Date.now() - new Date(t)) / 1000;
+  if (s < 60) return 'just now'; if (s < 3600) return Math.floor(s / 60) + 'm ago'; if (s < 86400) return Math.floor(s / 3600) + 'h ago';
+  if (s < 86400 * 30) return Math.floor(s / 86400) + 'd ago'; return fmtDate(t);
+}
+const initials = (name, email) => ((name || email || '?').trim().split(/\s+/).map(w => w[0]).slice(0, 2).join('') || '?').toUpperCase();
+function toast(msg, bad) { const t = $('toast'); t.textContent = msg; t.className = 'show' + (bad ? ' bad' : ''); clearTimeout(toast.t); toast.t = setTimeout(() => t.className = '', 2600); }
+async function copy(text) { try { await navigator.clipboard.writeText(text); toast('Copied'); } catch (e) { prompt('Copy this:', text); } }
+
+/* ------------------------------------------------------------------ connection */
+function conn() {
+  if (/^https:\/\/|^http:\/\/localhost:/.test(BAKED.url) && BAKED.key.length > 20) return BAKED;
+  return store.get('conn');
+}
+let session = store.get('session');
+let refreshing = null;
+async function authCall(grant, body) {
+  const c = conn();
+  const r = await fetch(c.url.replace(/\/$/, '') + '/auth/v1/token?grant_type=' + grant, { method: 'POST', headers: { apikey: c.key, 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(j.msg || j.error_description || j.message || 'Sign-in failed');
+  session = { access_token: j.access_token, refresh_token: j.refresh_token, expires_at: j.expires_at || Math.floor(Date.now() / 1000) + (j.expires_in || 3600), email: j.user?.email || body.email || session?.email };
+  store.set('session', session);
+  return session;
+}
+function refreshSession() {
+  if (!refreshing) refreshing = authCall('refresh_token', { refresh_token: session.refresh_token }).finally(() => { refreshing = null; });
+  return refreshing;
+}
+class ApiError extends Error { constructor(msg, status) { super(msg); this.status = status; } }
+async function api(path, { method = 'GET', body, prefer } = {}, retried) {
+  const c = conn();
+  if (!session) throw new ApiError('Signed out', 401);
+  if (session.expires_at * 1000 - Date.now() < 60e3) { try { await refreshSession(); } catch (e) { return signedOut('Please sign in again'); } }
+  const h = { apikey: c.key, 'Content-Type': 'application/json', Authorization: 'Bearer ' + session.access_token };
+  if (prefer) h.Prefer = prefer;
+  let r;
+  try { r = await fetch(c.url.replace(/\/$/, '') + path, { method, headers: h, body: body === undefined ? undefined : JSON.stringify(body) }); }
+  catch (e) { setSync(false); throw new ApiError('No connection. Check your internet and try again.', 0); }
+  setSync(true);
+  if (r.status === 401 && !retried) { try { await refreshSession(); } catch (e) { return signedOut('Please sign in again'); } return api(path, { method, body, prefer }, true); }
+  const txt = await r.text(); let j = null; try { j = txt ? JSON.parse(txt) : null; } catch (e) {}
+  if (!r.ok) throw new ApiError((j && (j.message || j.msg)) || 'Request failed (' + r.status + ')', r.status);
+  return j;
+}
+const rpc = (fn, args = {}) => api('/rest/v1/rpc/' + fn, { method: 'POST', body: args });
+const q = encodeURIComponent;
+function setSync(on) { $('sync').classList.toggle('off', !on); $('syncTxt').textContent = on ? 'Live' : 'Offline'; }
+
+/* ------------------------------------------------------------------ login */
+function showLogin(msg) {
+  $('app').hidden = true; $('login').hidden = false;
+  const c = conn(); $('connFields').hidden = !!c; $('connEdit').hidden = !c || conn() === BAKED;
+  if (c && c !== BAKED) { $('cUrl').value = c.url; $('cKey').value = c.key; }
+  $('lEmail').value = session?.email || store.get('lastEmail') || '';
+  $('lErr').textContent = msg || '';
+}
+function signedOut(msg) { session = null; store.set('session', null); showLogin(msg); throw new ApiError(msg || 'Signed out', 401); }
+$('connEdit').onclick = () => { $('connFields').hidden = false; $('connEdit').hidden = true; };
+$('loginForm').onsubmit = async e => {
+  e.preventDefault();
+  const err = m => { $('lErr').textContent = m; };
+  if (!$('connFields').hidden) {
+    let url = $('cUrl').value.trim().replace(/\/+$/, ''), key = $('cKey').value.trim();
+    if (!/^https:\/\/[a-z0-9-]+\.supabase\.(co|in)$/i.test(url) && !/^http:\/\/localhost:\d+$/.test(url)) return err('The Project URL looks like https://abcdxyz.supabase.co');
+    if (key.length < 20) return err('Paste the publishable key (it starts with sb_publishable_).');
+    store.set('conn', { url, key });
+  }
+  if (!conn()) return err('Add your database connection first.');
+  const email = $('lEmail').value.trim(), password = $('lPass').value;
+  if (!email || !password) return err('Enter your email and password.');
+  $('lBtn').disabled = true; $('lBtn').textContent = 'Signing in…'; err('');
+  try {
+    await authCall('password', { email, password });
+    store.set('lastEmail', email);
+    const admin = await rpc('is_admin');
+    if (admin !== true) { session = null; store.set('session', null); return err('This login works, but it isn’t set as the coach admin. Run the setup SQL again (it adds you as admin).'); }
+    $('lPass').value = '';
+    start();
+  } catch (ex) {
+    err(/fetch|network/i.test(ex.message) ? 'Can’t reach the database. Check the Project URL and your internet.' : /Invalid login/i.test(ex.message) ? 'Wrong email or password.' : ex.message);
+  } finally { $('lBtn').disabled = false; $('lBtn').textContent = 'Sign in'; }
+};
+
+/* ------------------------------------------------------------------ data */
+const D = { stats: null, clients: [], payments: [], codes: [], promos: [], settings: null, secret: '' };
+let tab = store.get('tab') || 'home', loading = false;
+async function loadAll(quiet) {
+  if (loading) return; loading = true;
+  $('refreshBtn').disabled = true;
+  try {
+    const [stats, clients, payments, codes, promos, settings, secret] = await Promise.all([
+      rpc('admin_stats'),
+      api('/rest/v1/clients?select=*&order=last_seen.desc&limit=3000'),
+      api('/rest/v1/payments?select=*&order=created_at.desc&limit=500'),
+      api('/rest/v1/codes?select=*&order=created_at.desc&limit=1000'),
+      api('/rest/v1/promos?select=*&order=created_at.desc'),
+      api('/rest/v1/settings?select=*&id=eq.1'),
+      D.secret ? Promise.resolve([{ access_secret: D.secret }]) : api('/rest/v1/secrets?select=access_secret&id=eq.1'),
+    ]);
+    Object.assign(D, { stats, clients, payments, codes, promos, settings: settings[0], secret: secret[0]?.access_secret || '' });
+    render();
+    if (!quiet) toast('Up to date');
+  } catch (e) { if (e.status !== 401) toast(e.message, true); }
+  finally { loading = false; $('refreshBtn').disabled = false; }
+}
+$('refreshBtn').onclick = () => loadAll();
+function start() {
+  $('login').hidden = true; $('app').hidden = false;
+  go(tab); loadAll(true);
+  clearInterval(start.t); start.t = setInterval(() => { if (!document.hidden && !$('sheetLayer').classList.contains('show')) loadAll(true); }, 60e3);
+}
+document.addEventListener('visibilitychange', () => { if (!document.hidden && session && !$('app').hidden) loadAll(true); });
+
+/* ------------------------------------------------------------------ client status */
+const ts = v => v ? new Date(v).getTime() : 0;
+function statusOf(c) {
+  const now = Date.now();
+  if (c.blocked) return { k: 'blocked', label: 'Blocked' };
+  const pu = ts(c.paid_until), te = ts(c.trial_ends), gu = ts(c.grant_until);
+  if (gu > now && ts(c.grant_at) > ts(c.last_seen)) return { k: 'activating', label: 'Approved · not opened yet', until: gu, plan: c.grant_plan };
+  if (c.access_cutoff && ts(c.access_cutoff) > ts(c.last_seen)) return { k: 'expired', label: 'Ended' };
+  if (c.status === 'active' && pu > now) return { k: c.plan === 'pro' ? 'pro' : 'basic', label: (c.plan === 'pro' ? 'Pro' : 'Basic') + (c.canceled ? ' · cancelled' : ''), until: pu, plan: c.plan === 'pro' ? 'pro' : 'basic' };
+  if (c.status === 'trialing' && te > now) return { k: 'trial', label: 'Free trial', until: te };
+  return { k: 'expired', label: 'Expired' };
+}
+const stChip = s => `<span class="st ${s.k}">${esc(s.k === 'activating' ? 'Activating' : s.label)}</span>`;
+function untilLine(c, s) {
+  if (s.k === 'blocked') return 'Blocked' + (c.block_reason ? ' · ' + c.block_reason : '');
+  if (s.k === 'trial') return `Trial ends ${fmtDate(s.until)}`;
+  if (s.k === 'activating') return `${s.plan === 'pro' ? 'Pro' : 'Basic'} until ${fmtDate(s.until)} · waiting for their app to open`;
+  if (s.k === 'basic' || s.k === 'pro') return `Paid through ${fmtDate(s.until)}`;
+  return c.paid_until ? `Ended ${fmtDate(c.paid_until)}` : c.trial_ends ? `Trial ended ${fmtDate(c.trial_ends)}` : 'No membership';
+}
+
+/* ------------------------------------------------------------------ navigation */
+function go(t) {
+  tab = t; store.set('tab', t);
+  document.querySelectorAll('.page').forEach(p => p.classList.toggle('show', p.id === 'p-' + t));
+  document.querySelectorAll('nav.tabs button').forEach(b => { b.classList.toggle('on', b.dataset.tab === t); b.setAttribute('aria-current', b.dataset.tab === t ? 'page' : 'false'); });
+  window.scrollTo(0, 0);
+}
+document.querySelectorAll('nav.tabs button').forEach(b => b.onclick = () => go(b.dataset.tab));
+function render() {
+  if (!D.stats) return;
+  renderHome(); renderClients(); renderPayments(); renderPricing(); renderAccess();
+  const n = D.payments.filter(p => p.status === 'pending').length;
+  $('payBadge').hidden = !n; $('payBadge').textContent = n;
+}
+
+/* ================================================================== OVERVIEW */
+let metric = store.get('metric') || 'active', showTable = false;
+const METRICS = { active: ['Active users', 'people who opened the app'], downloads: ['New downloads', 'phones that opened the app for the first time'], signups: ['New sign-ups', 'clients who created an account'] };
+function renderHome() {
+  const s = D.stats, paying = s.basic + s.pro, pend = D.payments.filter(p => p.status === 'pending');
+  const hour = +new Date().toLocaleString('en-US', { hour: 'numeric', hour12: false, timeZone: TZ });
+  const pct = (a, b) => b ? Math.round(a / b * 100) + '%' : '—';
+  const rev = s.revenue_month, last = s.revenue_last_month;
+  $('p-home').innerHTML = `
+    <div class="page-head"><div><h1>${hour < 12 ? 'Good morning' : hour < 18 ? 'Good afternoon' : 'Good evening'}, Coach</h1><p>${new Date().toLocaleDateString('en-PH', { weekday: 'long', month: 'long', day: 'numeric', timeZone: TZ })}</p></div></div>
+    ${pend.length ? `<button class="alert" data-go="payments">${ic('card')}<div style="flex:1"><b>${pend.length} payment${pend.length === 1 ? '' : 's'} waiting for you</b><span>Approve to activate their app automatically.</span></div>${ic('chev')}</button>` : ''}
+    <div class="kpis">
+      <div class="kpi hero"><div class="k">Revenue this month</div><div class="v tnum">${money(rev)}</div><div class="d">Last month ${money(last)}${last ? ` · <b style="color:${rev >= last ? 'var(--green)' : 'var(--red)'}">${rev >= last ? '+' : ''}${Math.round((rev - last) / last * 100)}%</b>` : ''}</div></div>
+      <div class="kpi hero"><div class="k">Paying members</div><div class="v tnum">${paying}</div><div class="d">Basic ${s.basic} · Pro ${s.pro}</div></div>
+      <div class="kpi"><div class="k">Downloads</div><div class="v tnum">${s.downloads}</div><div class="d"><b>+${s.downloads_7d}</b> this week</div></div>
+      <div class="kpi"><div class="k">Installed as app</div><div class="v tnum">${s.installed}</div><div class="d">${pct(s.installed, s.downloads)} of downloads</div></div>
+      <div class="kpi"><div class="k">Signed up</div><div class="v tnum">${s.clients}</div><div class="d"><b>+${s.clients_7d}</b> this week</div></div>
+      <div class="kpi"><div class="k">On free trial</div><div class="v tnum">${s.trialing}</div><div class="d">could pay soon</div></div>
+      <div class="kpi"><div class="k">Active today</div><div class="v tnum">${s.active_today}</div><div class="d">${s.active_7d} this week</div></div>
+      <div class="kpi"><div class="k">Active this month</div><div class="v tnum">${s.active_30d}</div><div class="d">last 30 days</div></div>
+    </div>
+    <div class="card">
+      <div class="card-head"><div><h2>${METRICS[metric][0]} per day</h2><div class="muted" style="font-size:12.5px">Last 30 days · ${METRICS[metric][1]}</div></div><button class="btn btn-secondary btn-sm" id="tblBtn">${showTable ? 'Chart' : 'Table'}</button></div>
+      <div class="seg" id="metricSeg" style="margin-bottom:12px">${Object.keys(METRICS).map(k => `<button type="button" data-m="${k}" class="${k === metric ? 'on' : ''}">${METRICS[k][0]}</button>`).join('')}</div>
+      <div id="chartBox"></div>
+    </div>
+    <div class="card"><h2>Memberships</h2><div class="sub">Everyone who has signed up, right now</div>
+      <div class="hbars">${[['Free trial', s.trialing], ['Basic', s.basic], ['Pro', s.pro], ['Expired', s.expired], ['Blocked', s.blocked]].map(([l, n]) => `<div class="hbar"><span>${l}</span><div class="track"><div class="fill" style="width:${s.clients ? Math.max(n ? 3 : 0, n / s.clients * 100) : 0}%"></div></div><span class="n tnum">${n}</span></div>`).join('')}</div>
+      <div class="conv"><span>${pct(s.clients, s.downloads)} of downloads sign up</span><span>${pct(paying, s.clients)} of clients are paying</span></div>
+    </div>`;
+  $('p-home').querySelector('[data-go]')?.addEventListener('click', () => go('payments'));
+  $('metricSeg').onclick = e => { const b = e.target.closest('[data-m]'); if (!b) return; metric = b.dataset.m; store.set('metric', metric); renderHome(); };
+  $('tblBtn').onclick = () => { showTable = !showTable; renderHome(); };
+  drawChart();
+}
+function drawChart() {
+  const box = $('chartBox'), data = D.stats.daily || [];
+  const vals = data.map(d => d[metric] || 0), label = METRICS[metric][0].toLowerCase();
+  if (showTable) {
+    box.innerHTML = `<div class="tbl-wrap"><table class="tbl"><thead><tr><th>Day</th><th class="n">${esc(METRICS[metric][0])}</th></tr></thead><tbody>${data.slice().reverse().map(d => `<tr><td>${fmtDay(d.day + 'T12:00:00+08:00')}</td><td class="n tnum">${d[metric] || 0}</td></tr>`).join('')}</tbody></table></div>`;
+    return;
+  }
+  const W = Math.max(280, box.clientWidth || 600), H = 190, padL = 28, padB = 22, padT = 8;
+  const max = Math.max(4, ...vals), step = niceStep(max), top = Math.ceil(max / step) * step;
+  const n = vals.length, slot = (W - padL) / n, bw = Math.max(2, slot - 2);
+  const y = v => padT + (H - padT - padB) * (1 - v / top);
+  let g = '';
+  for (let v = 0; v <= top; v += step) g += `<line x1="${padL}" x2="${W}" y1="${y(v)}" y2="${y(v)}" stroke="var(--grid)"/><text class="axis" x="${padL - 6}" y="${y(v) + 3.5}" text-anchor="end">${v}</text>`;
+  const bars = vals.map((v, i) => {
+    const x = padL + i * slot + 1, h = y(0) - y(v);
+    if (!v) return '';
+    const r = Math.min(4, bw / 2, h);
+    return `<path d="M${x},${y(0)} V${y(v) + r} Q${x},${y(v)} ${x + r},${y(v)} H${x + bw - r} Q${x + bw},${y(v)} ${x + bw},${y(v) + r} V${y(0)} Z" fill="var(--bar)"/>`;
+  }).join('');
+  const ticks = data.map((d, i) => (i % 7 === 2 || i === n - 1) ? `<text class="axis" x="${padL + i * slot + slot / 2}" y="${H - 5}" text-anchor="middle">${i === n - 1 ? 'Today' : fmtDay(d.day + 'T12:00:00+08:00')}</text>` : '').join('');
+  const hits = data.map((d, i) => `<rect x="${padL + i * slot}" y="0" width="${slot}" height="${H - padB}" fill="transparent" data-i="${i}"/>`).join('');
+  box.innerHTML = `<div class="chart"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(METRICS[metric][0])} per day, last 30 days. Total ${vals.reduce((a, b) => a + b, 0)}.">${g}${bars}<line x1="${padL}" x2="${W}" y1="${y(0)}" y2="${y(0)}" stroke="var(--line-2)"/>${ticks}<line id="cross" y1="${padT}" y2="${y(0)}" stroke="var(--muted)" stroke-dasharray="2 3" opacity="0"/>${hits}</svg><div class="tip" id="tip"></div></div>`;
+  const svg = box.querySelector('svg'), tip = $('tip'), cross = $('cross');
+  const show = i => {
+    const d = data[i], v = vals[i], cx = padL + i * slot + slot / 2, sc = svg.clientWidth / W;
+    tip.innerHTML = `<b class="tnum">${v}</b> ${esc(v === 1 ? label.replace(/s$/, '').replace(/ users$/, ' user') : label)}<br><span class="muted">${fmtDay(d.day + 'T12:00:00+08:00')}</span>`;
+    tip.style.left = Math.min(Math.max(cx * sc, 60), svg.clientWidth - 60) + 'px'; tip.style.top = (y(v) * sc) + 'px'; tip.classList.add('show');
+    cross.setAttribute('x1', cx); cross.setAttribute('x2', cx); cross.setAttribute('opacity', '.6');
+  };
+  const hide = () => { tip.classList.remove('show'); cross.setAttribute('opacity', '0'); };
+  svg.addEventListener('pointermove', e => { const r = e.target.closest('[data-i]'); r ? show(+r.dataset.i) : hide(); });
+  svg.addEventListener('pointerdown', e => { const r = e.target.closest('[data-i]'); if (r) show(+r.dataset.i); });
+  svg.addEventListener('pointerleave', hide);
+}
+function niceStep(max) { const raw = max / 3, p = Math.pow(10, Math.floor(Math.log10(raw))), f = raw / p; return Math.max(1, (f <= 1 ? 1 : f <= 2 ? 2 : f <= 5 ? 5 : 10) * p); }
+let resizeT; window.addEventListener('resize', () => { clearTimeout(resizeT); resizeT = setTimeout(() => { if (tab === 'home' && D.stats && !showTable) drawChart(); }, 150); });
+
+/* ================================================================== CLIENTS */
+let cFilter = 'all', cSearch = '';
+const FILTERS = { all: 'All', trial: 'Free trial', paying: 'Paying', soon: 'Ending soon', expired: 'Expired', blocked: 'Blocked' };
+function renderClients() {
+  const el = $('p-clients');
+  if (!el.dataset.ready) {
+    el.innerHTML = `<div class="page-head"><div><h1>Clients</h1><p id="cCount"></p></div><button class="btn btn-primary btn-sm" id="newCodeBtn">${ic('plus', 'ic-sm')}Give access</button></div>
+      <div class="search">${ic('search', 'ic-sm')}<input class="input" id="cSearch" type="search" placeholder="Search name or email" autocomplete="off"></div>
+      <div class="chips" id="cChips"></div><div class="list" id="cList"></div>`;
+    el.dataset.ready = 1;
+    $('cSearch').oninput = e => { cSearch = e.target.value.trim().toLowerCase(); drawClients(); };
+    $('cChips').onclick = e => { const b = e.target.closest('[data-f]'); if (!b) return; cFilter = b.dataset.f; drawClients(); };
+    $('cList').onclick = e => { const b = e.target.closest('[data-email]'); if (b) openClient(b.dataset.email); };
+    $('newCodeBtn').onclick = () => openGrant({});
+  }
+  drawClients();
+}
+function drawClients() {
+  const now = Date.now();
+  const rows = D.clients.map(c => ({ c, s: statusOf(c) }));
+  const match = ({ c, s }) => {
+    if (cSearch && !(`${c.name} ${c.email}`.toLowerCase().includes(cSearch))) return false;
+    if (cFilter === 'trial') return s.k === 'trial';
+    if (cFilter === 'paying') return s.k === 'basic' || s.k === 'pro' || s.k === 'activating';
+    if (cFilter === 'soon') return (s.k === 'basic' || s.k === 'pro' || s.k === 'trial') && s.until - now < 3 * DAY;
+    if (cFilter === 'expired') return s.k === 'expired';
+    if (cFilter === 'blocked') return s.k === 'blocked';
+    return true;
+  };
+  const list = rows.filter(match);
+  $('cCount').textContent = `${D.clients.length} signed up`;
+  $('cChips').innerHTML = Object.entries(FILTERS).map(([k, l]) => `<button type="button" data-f="${k}" class="${k === cFilter ? 'on' : ''}">${l}</button>`).join('');
+  $('cList').innerHTML = list.length ? list.map(({ c, s }) => `<button class="item" data-email="${esc(c.email)}"><div class="av">${esc(initials(c.name, c.email))}</div><div class="main"><div class="t">${esc(c.name || c.email)}</div><div class="s">${esc(c.email)} · ${ago(c.last_seen)}</div><div class="s">${esc(untilLine(c, s))}</div></div>${stChip(s)}</button>`).join('')
+    : `<div class="empty">${ic('users')}<div>${D.clients.length ? 'No clients match.' : 'No sign-ups yet. They appear here as soon as someone creates an account in the app.'}</div></div>`;
+}
+
+/* ------------------------------------------------------------------ sheet */
+function openSheet(title, html, bind) {
+  $('sheetTitle').textContent = title; $('sheetBody').innerHTML = html;
+  $('sheetLayer').classList.add('show'); document.documentElement.style.overflow = 'hidden';
+  if (bind) bind($('sheetBody'));
+}
+function closeSheet() { $('sheetLayer').classList.remove('show'); document.documentElement.style.overflow = ''; }
+$('sheetClose').onclick = closeSheet;
+$('sheetLayer').onclick = e => { if (e.target === $('sheetLayer')) closeSheet(); };
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeSheet(); });
+function confirmBox(title, text, okLabel, danger) {
+  return new Promise(res => {
+    openSheet(title, `<p class="muted" style="margin-bottom:16px">${text}</p><div class="row2"><button class="btn btn-secondary" data-no>Cancel</button><button class="btn ${danger ? 'btn-danger' : 'btn-primary'}" data-yes>${esc(okLabel)}</button></div>`, b => {
+      b.querySelector('[data-no]').onclick = () => { closeSheet(); res(false); };
+      b.querySelector('[data-yes]').onclick = () => { res(true); };
+    });
+  });
+}
+
+/* ------------------------------------------------------------------ client detail */
+async function openClient(email) {
+  const c = D.clients.find(x => x.email === email); if (!c) return;
+  const s = statusOf(c), codes = D.codes.filter(x => x.email === email), pays = D.payments.filter(x => x.email === email);
+  openSheet(c.name || c.email, `
+    <div style="display:flex;align-items:center;gap:10px;margin:-6px 0 14px">${stChip(s)}<span class="muted" style="font-size:13px;word-break:break-all">${esc(c.email)}</span></div>
+    <div class="info">
+      <div><span>Membership</span><b>${esc(untilLine(c, s))}</b></div>
+      <div><span>Last opened the app</span><b>${ago(c.last_seen)}</b></div>
+      <div><span>Joined</span><b>${fmtDate(c.created_at)}</b></div>
+      <div><span>Devices</span><b id="cdDev">…</b></div>
+      <div><span>Goal</span><b>${esc(c.goal || '—')}</b></div>
+      <div><span>Lifting level</span><b>${esc(c.level ? c.level[0].toUpperCase() + c.level.slice(1) : '—')}</b></div>
+    </div>
+    <div class="acts-grid">
+      <button class="btn btn-primary wide" data-a="grant">${ic('crown', 'ic-sm')}${s.k === 'basic' || s.k === 'pro' ? 'Renew or change plan' : 'Give access'}</button>
+      <button class="btn btn-secondary" data-a="mail">${ic('mail', 'ic-sm')}Email</button>
+      ${c.blocked ? `<button class="btn btn-secondary" data-a="unblock">${ic('unlock', 'ic-sm')}Unblock</button>` : `<button class="btn btn-danger" data-a="block">${ic('lock', 'ic-sm')}Block</button>`}
+      ${s.k === 'basic' || s.k === 'pro' || s.k === 'trial' || s.k === 'activating' ? `<button class="btn btn-danger wide" data-a="end">${ic('stop', 'ic-sm')}End access now</button>` : ''}
+    </div>
+    <div class="field"><label for="cNote">Private note</label><textarea class="input" id="cNote" rows="2" placeholder="Only you can see this">${esc(c.note)}</textarea></div>
+    <button class="btn btn-secondary btn-sm" data-a="note">Save note</button>
+    <div class="sec-title">Codes</div>
+    <div>${codes.length ? codes.map(x => codeRow(x)).join('') : '<p class="muted" style="font-size:13px">No codes yet.</p>'}</div>
+    <div class="sec-title">Payments</div>
+    <div>${pays.length ? pays.map(p => `<div class="mini"><div class="main"><b>${money(p.amount)}</b> · ${p.plan === 'pro' ? 'Pro' : 'Basic'}${p.promo_code ? ' · ' + esc(p.promo_code) : ''}<div class="muted" style="font-size:12px">Ref ${esc(p.ref_no || '—')} · ${fmtDate(p.created_at)}</div></div><span class="st ${p.status}">${p.status}</span></div>`).join('') : '<p class="muted" style="font-size:13px">No payment notices yet.</p>'}</div>
+    <div class="sec-title">Recent activity</div><div id="cdEv"><p class="muted" style="font-size:13px">Loading…</p></div>`, b => {
+    b.onclick = async e => {
+      const a = e.target.closest('[data-a]')?.dataset.a, codeBtn = e.target.closest('[data-code]');
+      if (codeBtn) return codeAction(codeBtn.dataset.act, +codeBtn.dataset.code, () => openClient(email));
+      if (a === 'grant') openGrant({ email: c.email, name: c.name, plan: s.plan || c.plan || 'basic' });
+      if (a === 'mail') location.href = `mailto:${c.email}?subject=${q('CARLELI')}&body=${q(`Hi ${c.name || ''},\n\n`)}`;
+      if (a === 'note') { await save(() => api(`/rest/v1/clients?email=eq.${q(email)}`, { method: 'PATCH', body: { note: b.querySelector('#cNote').value.slice(0, 2000) }, prefer: 'return=representation' }), 'Note saved'); }
+      if (a === 'block') {
+        openSheet('Block ' + (c.name || c.email) + '?', `<p class="muted" style="margin-bottom:14px">Their app locks right away (next time it checks in) and shows your message. Their workout history is kept. You can unblock any time.</p><div class="field"><label for="bReason">Message they will see (optional)</label><input class="input" id="bReason" maxlength="140" placeholder="e.g. Please contact your coach"></div><div class="row2"><button class="btn btn-secondary" data-no>Cancel</button><button class="btn btn-danger" data-yes>Block</button></div>`, bb => {
+          bb.querySelector('[data-no]').onclick = () => openClient(email);
+          bb.querySelector('[data-yes]').onclick = async () => { if (await save(() => api(`/rest/v1/clients?email=eq.${q(email)}`, { method: 'PATCH', body: { blocked: true, block_reason: bb.querySelector('#bReason').value.trim() }, prefer: 'return=representation' }), 'Blocked')) openClient(email); };
+        });
+      }
+      if (a === 'unblock' && await save(() => api(`/rest/v1/clients?email=eq.${q(email)}`, { method: 'PATCH', body: { blocked: false, block_reason: '' }, prefer: 'return=representation' }), 'Unblocked')) openClient(email);
+      if (a === 'end') {
+        if (!await confirmBox('End access now?', `${esc(c.name || c.email)}’s membership ends immediately and every code made for this email stops working. Use this for refunds or chargebacks. You can give access again later.`, 'End access', true)) return openClient(email);
+        if (await save(() => rpc('admin_end_access', { p_email: email }), 'Access ended')) openClient(email);
+      }
+    };
+  });
+  try {
+    const [devs, evs] = await Promise.all([api(`/rest/v1/devices?select=installed,platform,last_seen&email=eq.${q(email)}`), api(`/rest/v1/events?select=kind,at,meta&email=eq.${q(email)}&order=at.desc&limit=12`)]);
+    const dv = $('cdDev'); if (dv) dv.textContent = devs.length ? `${devs.length} · ${devs.filter(d => d.installed).length ? 'installed' : 'browser'}${devs[0].platform ? ' · ' + devs[0].platform : ''}` : '—';
+    const EV = { open: 'Opened the app', signup: 'Signed up', install: 'Installed the app', redeem: 'Entered a code', cancel: 'Cancelled membership', resume: 'Resumed membership', level: 'Set lifting level', download: 'First opened the app' };
+    const ev = $('cdEv'); if (ev) ev.innerHTML = evs.length ? evs.map(x => `<div class="mini"><div class="main">${esc(EV[x.kind] || x.kind)}${x.meta?.code ? ' <span class="mono muted">' + esc(x.meta.code) + '</span>' : ''}</div><span class="muted" style="font-size:12px">${ago(x.at)}</span></div>`).join('') : '<p class="muted" style="font-size:13px">Nothing yet.</p>';
+  } catch (e) {}
+}
+function codeRow(x) {
+  const live = !x.revoked && ts(x.valid_until) > Date.now();
+  return `<div class="mini"><div class="main"><span class="mono" style="font-weight:700">${esc(x.code)}</span><div class="muted" style="font-size:12px">${x.plan === 'pro' ? 'Pro' : 'Basic'} until ${fmtDate(x.valid_until)}${+x.amount ? ' · ' + money(x.amount) : ''}${x.redeemed_at ? ' · used' : ''}</div></div>${x.revoked ? '<span class="st revoked">Revoked</span>' : `<button class="btn btn-secondary btn-sm" data-code="${x.id}" data-act="copy" aria-label="Copy code">${ic('copy', 'ic-sm')}</button>${live ? `<button class="btn btn-danger btn-sm" data-code="${x.id}" data-act="revoke">Revoke</button>` : ''}`}</div>`;
+}
+async function codeAction(act, id, after) {
+  const x = D.codes.find(c => c.id === id); if (!x) return;
+  if (act === 'copy') return copy(x.code);
+  if (act === 'revoke') {
+    if (!await confirmBox('Revoke this code?', `<span class="mono">${esc(x.code)}</span> stops working. If ${esc(x.email)} is using it, their app locks the next time it checks in.`, 'Revoke', true)) return after();
+    const ok = await save(async () => {
+      await api(`/rest/v1/codes?id=eq.${id}`, { method: 'PATCH', body: { revoked: true }, prefer: 'return=representation' });
+      const c = D.clients.find(k => k.email === x.email);
+      if (c && c.grant_code === x.code) await api(`/rest/v1/clients?email=eq.${q(x.email)}`, { method: 'PATCH', body: { grant_plan: null, grant_until: null, grant_code: null, grant_at: null }, prefer: 'return=representation' });
+    }, 'Code revoked');
+    if (ok) after();
+  }
+}
+async function save(fn, msg) {
+  try { const r = await fn(); if (Array.isArray(r) && !r.length) throw new Error('Not saved. Are you still signed in as the coach?'); toast(msg); await loadAll(true); return true; }
+  catch (e) { if (e.status !== 401) toast(e.message, true); return false; }
+}
+
+/* ------------------------------------------------------------------ give access */
+const priceOf = plan => +(D.settings?.[plan === 'pro' ? 'price_pro' : 'price_basic'] || (plan === 'pro' ? 999 : 399));
+function endOfDay(d) { const x = new Date(d); x.setHours(23, 59, 59, 0); return x; }
+function untilFor(email, plan, months) {
+  const c = D.clients.find(x => x.email === email), now = Date.now();
+  let base = now;
+  if (c) {
+    if (c.status === 'active' && (c.plan === 'pro' ? 'pro' : 'basic') === plan && ts(c.paid_until) > base) base = ts(c.paid_until);
+    if (c.grant_plan === plan && ts(c.grant_until) > base) base = ts(c.grant_until);
+  }
+  const d = new Date(base); const day = d.getDate(); d.setMonth(d.getMonth() + months); if (d.getDate() !== day) d.setDate(0);
+  return endOfDay(d);
+}
+function openGrant({ email = '', name = '', plan = 'basic', months = 1, amount, ref = '', payment = null, promo = '' }) {
+  let P = plan, M = months;
+  const fixedEmail = !!email;
+  openSheet(payment ? 'Approve payment' : 'Give access', `
+    ${payment ? `<div class="banner-note">${esc(name || email)} paid <b>${money(amount)}</b>${ref ? ` · ref <span class="mono">${esc(ref)}</span>` : ''}${promo ? ` · promo ${esc(promo)}` : ''}. Check it in your GCash history before approving.</div>` : ''}
+    <div class="field"><label for="gEmail">Client email</label><input class="input" id="gEmail" type="email" value="${esc(email)}" ${fixedEmail ? 'readonly' : ''} placeholder="client@email.com" autocomplete="off"></div>
+    <div class="field"><span class="label">Plan</span><div class="seg" id="gPlan"><button type="button" data-v="basic">Basic</button><button type="button" data-v="pro">Pro</button></div></div>
+    <div class="field"><span class="label">How long</span><div class="seg" id="gMonths">${[1, 2, 3, 6, 12].map(m => `<button type="button" data-v="${m}">${m === 12 ? '1 yr' : m + ' mo'}</button>`).join('')}</div></div>
+    <div class="row2"><div class="field"><label for="gAmt">Amount received (${CUR})</label><input class="input" id="gAmt" type="number" inputmode="decimal" min="0" step="1"></div><div class="field"><label for="gRef">GCash ref no.</label><input class="input" id="gRef" value="${esc(ref)}" maxlength="40" autocomplete="off"></div></div>
+    <p class="hint" id="gUntil" style="margin:-4px 0 14px"></p>
+    <div class="err" id="gErr"></div>
+    <button class="btn btn-primary btn-block" id="gGo">${payment ? 'Approve & activate' : 'Create code & activate'}</button>`, b => {
+    const amt = b.querySelector('#gAmt'); let amtTouched = amount !== undefined;
+    amt.value = amount !== undefined ? amount : priceOf(P) * M;
+    amt.oninput = () => { amtTouched = true; };
+    const sync = () => {
+      b.querySelectorAll('#gPlan button').forEach(x => x.classList.toggle('on', x.dataset.v === P));
+      b.querySelectorAll('#gMonths button').forEach(x => x.classList.toggle('on', +x.dataset.v === M));
+      if (!amtTouched) amt.value = priceOf(P) * M;
+      const em = normEmail(b.querySelector('#gEmail').value);
+      b.querySelector('#gUntil').innerHTML = em ? `Access until <b>${fmtDate(untilFor(em, P, M))}</b>. Their app activates by itself the next time they open it. You also get a code to send them.` : 'Enter the email they used in the app.';
+    };
+    b.querySelector('#gPlan').onclick = e => { const x = e.target.closest('[data-v]'); if (x) { P = x.dataset.v; sync(); } };
+    b.querySelector('#gMonths').onclick = e => { const x = e.target.closest('[data-v]'); if (x) { M = +x.dataset.v; sync(); } };
+    b.querySelector('#gEmail').oninput = sync;
+    sync();
+    b.querySelector('#gGo').onclick = async () => {
+      const em = normEmail(b.querySelector('#gEmail').value), err = b.querySelector('#gErr');
+      if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em)) { err.textContent = 'Enter a valid email.'; return; }
+      if (!D.secret) { err.textContent = 'The code secret is missing. Run the setup SQL again.'; return; }
+      const until = untilFor(em, P, M), code = makeAccessCode(D.secret, em, until, P);
+      const btn = b.querySelector('#gGo'); btn.disabled = true; btn.textContent = 'Saving…';
+      try {
+        await rpc('admin_grant', { p_email: em, p_plan: P, p_until: until.toISOString(), p_code: code, p_amount: +amt.value || 0, p_ref: b.querySelector('#gRef').value.trim(), p_note: '', p_payment: payment });
+        await loadAll(true);
+        const c = D.clients.find(x => x.email === em), nm = c?.name || name || '';
+        openSheet('Access given', `<div class="code-result"><div class="muted" style="font-size:13px">${P === 'pro' ? 'Pro' : 'Basic'} for ${esc(nm || em)} until ${fmtDate(until)}</div><div class="code">${esc(code)}</div><p class="muted" style="font-size:13px;margin-bottom:16px">Their app switches on automatically the next time they open it. Send the code too, in case they use another phone.</p></div>
+          <div class="row2"><button class="btn btn-secondary" data-c>${ic('copy', 'ic-sm')}Copy code</button><button class="btn btn-primary" data-m>${ic('mail', 'ic-sm')}Email it</button></div>`, bb => {
+          bb.querySelector('[data-c]').onclick = () => copy(code);
+          bb.querySelector('[data-m]').onclick = () => { location.href = `mailto:${em}?subject=${q('Your CARLELI access code')}&body=${q(`Hi ${nm},\n\nThank you! Your CARLELI ${P === 'pro' ? 'Pro' : 'Basic'} membership is active until ${fmtDate(until)}.\n\nYour app should switch on by itself the next time you open it. If it doesn't, tap Membership → Enter access code and type:\n\n${code}\n\nSee you in training!`)}`; };
+        });
+      } catch (e) { if (e.status !== 401) { err.textContent = e.message; btn.disabled = false; btn.textContent = 'Try again'; } }
+    };
+  });
+}
+
+/* ================================================================== PAYMENTS */
+let payView = 'pending', codeSearch = '';
+function renderPayments() {
+  const el = $('p-payments'), pend = D.payments.filter(p => p.status === 'pending').length;
+  el.innerHTML = `<div class="page-head"><div><h1>Payments</h1><p>Clients tap “I’ve paid” in the app and it shows up here</p></div></div>
+    <div class="seg" id="paySeg" style="margin-bottom:12px">${[['pending', `Waiting${pend ? ' (' + pend + ')' : ''}`], ['approved', 'Approved'], ['rejected', 'Rejected'], ['codes', 'Codes']].map(([k, l]) => `<button type="button" data-v="${k}" class="${k === payView ? 'on' : ''}">${l}</button>`).join('')}</div>
+    <div id="payBody"></div>`;
+  $('paySeg').onclick = e => { const b = e.target.closest('[data-v]'); if (b) { payView = b.dataset.v; renderPayments(); } };
+  const body = $('payBody');
+  if (payView === 'codes') {
+    body.innerHTML = `<div class="search">${ic('search', 'ic-sm')}<input class="input" id="codeSearch" type="search" placeholder="Search code or email" value="${esc(codeSearch)}"></div><div class="card" id="codeList" style="padding:4px 14px"></div>`;
+    const draw = () => { const l = D.codes.filter(x => !codeSearch || (x.code + ' ' + x.email).toLowerCase().includes(codeSearch)); $('codeList').innerHTML = l.length ? l.map(x => `<div>${codeRow(x).replace('<div class="main">', `<div class="main"><div class="muted" style="font-size:12px">${esc(x.email)}</div>`)}</div>`).join('') : `<div class="empty">${ic('tag')}<div>No codes yet.</div></div>`; };
+    $('codeSearch').oninput = e => { codeSearch = e.target.value.trim().toLowerCase(); draw(); };
+    $('codeList').onclick = e => { const b = e.target.closest('[data-code]'); if (b) codeAction(b.dataset.act, +b.dataset.code, () => { closeSheet(); renderPayments(); }); };
+    draw(); return;
+  }
+  const list = D.payments.filter(p => p.status === payView);
+  body.innerHTML = list.length ? list.map(p => {
+    const c = D.clients.find(x => x.email === p.email), full = priceOf(p.plan), low = +p.amount && +p.amount < full * (1 - (D.settings?.sale_percent || 0) / 100) - 0.5 && !p.promo_code;
+    return `<div class="pay"><div class="top-row"><div style="min-width:0"><div style="font-weight:700">${esc(p.name || c?.name || p.email)}</div><div class="muted" style="font-size:12.5px;word-break:break-all">${esc(p.email)}</div></div><div style="text-align:right"><div class="amt tnum">${money(p.amount)}</div><span class="st ${p.plan === 'pro' ? 'pro' : 'basic'}">${p.plan === 'pro' ? 'Pro' : 'Basic'}</span></div></div>
+      <dl class="meta"><dt>Ref no.</dt><dd class="mono">${esc(p.ref_no || '—')}</dd>${p.promo_code ? `<dt>Promo</dt><dd>${esc(p.promo_code)}</dd>` : ''}<dt>Sent</dt><dd>${ago(p.created_at)}</dd>${p.decided_at ? `<dt>${p.status === 'approved' ? 'Approved' : 'Rejected'}</dt><dd>${fmtDate(p.decided_at)}</dd>` : ''}</dl>
+      ${low ? `<p class="hint" style="color:var(--amber);margin:-4px 0 10px">Less than the ${money(full)} price. Check the amount in GCash.</p>` : ''}
+      ${p.status === 'pending' ? `<div class="acts"><button class="btn btn-primary" data-ap="${p.id}">${ic('check', 'ic-sm')}Approve</button><button class="btn btn-secondary" data-rj="${p.id}">Reject</button></div>` : ''}</div>`;
+  }).join('') : `<div class="card empty">${ic('card')}<div>${payView === 'pending' ? 'Nothing waiting. When a client taps “I’ve paid”, it appears here.' : 'Nothing here yet.'}</div></div>`;
+  body.onclick = async e => {
+    const ap = e.target.closest('[data-ap]'), rj = e.target.closest('[data-rj]');
+    if (ap) { const p = D.payments.find(x => x.id === +ap.dataset.ap); openGrant({ email: p.email, name: p.name, plan: p.plan, amount: +p.amount, ref: p.ref_no, payment: p.id, promo: p.promo_code }); }
+    if (rj) {
+      const p = D.payments.find(x => x.id === +rj.dataset.rj);
+      if (!await confirmBox('Reject this payment?', `Use this when you can’t find ${money(p.amount)} with ref ${esc(p.ref_no || '—')} in your GCash history. ${esc(p.name || p.email)}’s app is not changed. Message them to sort it out.`, 'Reject', true)) return closeSheet();
+      if (await save(() => api(`/rest/v1/payments?id=eq.${p.id}`, { method: 'PATCH', body: { status: 'rejected', decided_at: new Date().toISOString() }, prefer: 'return=representation' }), 'Payment rejected')) closeSheet();
+    }
+  };
+}
+
+/* ================================================================== PRICING */
+function renderPricing() {
+  const s = D.settings; if (!s) return;
+  const saleOn = s.sale_percent > 0 && (!s.sale_ends || ts(s.sale_ends) > Date.now());
+  const endVal = s.sale_ends ? new Date(ts(s.sale_ends) - new Date().getTimezoneOffset() * 6e4).toISOString().slice(0, 10) : '';
+  $('p-pricing').innerHTML = `<div class="page-head"><div><h1>Pricing</h1><p>Changes reach every client’s app the next time it opens</p></div></div>
+    <div class="card"><h2>Monthly prices</h2><div class="sub">What clients see before any discount</div>
+      <div class="row2"><div class="field"><label for="prB">Basic</label><div class="price-row"><span class="cur">${CUR}</span><input class="input" id="prB" type="number" inputmode="decimal" min="1" value="${+s.price_basic}"></div></div>
+      <div class="field"><label for="prP">Pro</label><div class="price-row"><span class="cur">${CUR}</span><input class="input" id="prP" type="number" inputmode="decimal" min="1" value="${+s.price_pro}"></div></div></div>
+      <button class="btn btn-secondary btn-sm" id="prSave">Save prices</button></div>
+    <div class="card"><div class="card-head"><div><h2>Sale for everyone</h2><div class="muted" style="font-size:12.5px">${saleOn ? `On now: ${s.sale_percent}% off${s.sale_ends ? ' until ' + fmtDate(s.sale_ends) : ''}` : 'Off'}</div></div><label class="switch" aria-label="Sale on"><input type="checkbox" id="saleOn" ${saleOn ? 'checked' : ''}><span></span></label></div>
+      <div id="saleBox" ${saleOn ? '' : 'hidden'}>
+        <div class="row2"><div class="field"><label for="salePct">Discount %</label><input class="input" id="salePct" type="number" min="1" max="90" value="${s.sale_percent || 20}"></div><div class="field"><label for="saleEnd">Ends on (optional)</label><input class="input" id="saleEnd" type="date" value="${endVal}"></div></div>
+        <div class="field"><label for="saleLabel">Name shown to clients</label><input class="input" id="saleLabel" maxlength="40" placeholder="e.g. Holiday Sale" value="${esc(s.sale_label)}"></div>
+        <div class="preview" id="salePrev"></div>
+        <button class="btn btn-primary btn-sm" id="saleSave">Save sale</button>
+      </div></div>
+    <div class="card"><div class="card-head"><div><h2>Promo codes</h2><div class="muted" style="font-size:12.5px">Clients type these when paying, e.g. for a friend or partner</div></div><button class="btn btn-secondary btn-sm" id="promoAdd">${ic('plus', 'ic-sm')}New</button></div>
+      <div id="promoList">${D.promos.length ? D.promos.map(p => {
+        const ended = p.ends_at && ts(p.ends_at) <= Date.now(), used = p.max_uses && p.uses >= p.max_uses;
+        return `<div class="promo"><div class="main"><div class="code">${esc(p.code)}</div><div class="muted" style="font-size:12.5px">${p.percent}% off · ${p.plan === 'any' ? 'any plan' : p.plan === 'pro' ? 'Pro only' : 'Basic only'} · used ${p.uses}${p.max_uses ? '/' + p.max_uses : ''}${p.ends_at ? ' · ' + (ended ? 'ended ' : 'until ') + fmtDate(p.ends_at) : ''}${used ? ' · used up' : ''}</div></div><label class="switch" aria-label="${esc(p.code)} active"><input type="checkbox" data-pt="${esc(p.code)}" ${p.active ? 'checked' : ''}><span></span></label><button class="icon-btn" data-pd="${esc(p.code)}" aria-label="Delete ${esc(p.code)}">${ic('trash', 'ic-sm')}</button></div>`;
+      }).join('') : '<p class="muted" style="font-size:13px">No promo codes yet.</p>'}</div></div>`;
+  const prev = () => { const pct = Math.min(90, Math.max(0, +$('salePct').value || 0)); $('salePrev').innerHTML = ['basic', 'pro'].map(p => `<span>${p === 'pro' ? 'Pro' : 'Basic'} <s>${money(priceOf(p))}</s><b>${money(Math.round(priceOf(p) * (1 - pct / 100)))}</b></span>`).join(''); };
+  prev(); $('salePct').oninput = prev;
+  $('prSave').onclick = () => {
+    const b = +$('prB').value, p = +$('prP').value;
+    if (!(b > 0 && p > 0)) return toast('Enter both prices', true);
+    patchSettings({ price_basic: b, price_pro: p }, 'Prices saved');
+  };
+  $('saleOn').onchange = e => { if (e.target.checked) $('saleBox').hidden = false; else patchSettings({ sale_percent: 0 }, 'Sale turned off'); };
+  $('saleSave').onclick = () => {
+    const pct = Math.round(+$('salePct').value), end = $('saleEnd').value;
+    if (!(pct >= 1 && pct <= 90)) return toast('Discount must be 1 to 90%', true);
+    if (end && endOfDay(end + 'T00:00:00').getTime() <= Date.now()) return toast('Pick an end date in the future', true);
+    patchSettings({ sale_percent: pct, sale_label: $('saleLabel').value.trim().slice(0, 40), sale_ends: end ? endOfDay(end + 'T00:00:00').toISOString() : null }, `${pct}% sale is live`);
+  };
+  $('promoAdd').onclick = openPromo;
+  $('promoList').onchange = e => { const t = e.target.closest('[data-pt]'); if (t) save(() => api(`/rest/v1/promos?code=eq.${q(t.dataset.pt)}`, { method: 'PATCH', body: { active: t.checked }, prefer: 'return=representation' }), t.checked ? 'Promo code on' : 'Promo code off'); };
+  $('promoList').onclick = async e => {
+    const d = e.target.closest('[data-pd]'); if (!d) return;
+    if (await confirmBox('Delete ' + d.dataset.pd + '?', 'Clients can no longer use it. Payments already made with it stay in your history.', 'Delete', true)) { await save(() => api(`/rest/v1/promos?code=eq.${q(d.dataset.pd)}`, { method: 'DELETE', prefer: 'return=representation' }), 'Promo code deleted'); }
+    closeSheet();
+  };
+}
+function patchSettings(body, msg) { return save(() => api('/rest/v1/settings?id=eq.1', { method: 'PATCH', body: { ...body, updated_at: new Date().toISOString() }, prefer: 'return=representation' }), msg); }
+function openPromo() {
+  let plan = 'any';
+  openSheet('New promo code', `
+    <div class="field"><label for="pmCode">Code</label><input class="input mono" id="pmCode" maxlength="20" placeholder="e.g. FRIEND20" autocapitalize="characters" autocomplete="off" style="text-transform:uppercase"><p class="hint">3–20 letters or numbers, no spaces.</p></div>
+    <div class="row2"><div class="field"><label for="pmPct">Discount %</label><input class="input" id="pmPct" type="number" min="1" max="90" value="20"></div><div class="field"><label for="pmMax">Max uses (optional)</label><input class="input" id="pmMax" type="number" min="1" placeholder="No limit"></div></div>
+    <div class="field"><span class="label">Works on</span><div class="seg" id="pmPlan"><button type="button" data-v="any" class="on">Any plan</button><button type="button" data-v="basic">Basic</button><button type="button" data-v="pro">Pro</button></div></div>
+    <div class="field"><label for="pmEnd">Ends on (optional)</label><input class="input" id="pmEnd" type="date"></div>
+    <div class="err" id="pmErr"></div><button class="btn btn-primary btn-block" id="pmGo">Create promo code</button>`, b => {
+    b.querySelector('#pmPlan').onclick = e => { const x = e.target.closest('[data-v]'); if (!x) return; plan = x.dataset.v; b.querySelectorAll('#pmPlan button').forEach(y => y.classList.toggle('on', y === x)); };
+    b.querySelector('#pmGo').onclick = async () => {
+      const code = b.querySelector('#pmCode').value.trim().toUpperCase(), pct = Math.round(+b.querySelector('#pmPct').value), max = +b.querySelector('#pmMax').value || null, end = b.querySelector('#pmEnd').value, err = b.querySelector('#pmErr');
+      if (!/^[A-Z0-9]{3,20}$/.test(code)) return err.textContent = 'Use 3–20 letters or numbers, no spaces.';
+      if (!(pct >= 1 && pct <= 90)) return err.textContent = 'Discount must be 1 to 90%.';
+      if (D.promos.some(p => p.code === code)) return err.textContent = 'That code already exists.';
+      if (await save(() => api('/rest/v1/promos', { method: 'POST', body: { code, percent: pct, plan, max_uses: max, ends_at: end ? endOfDay(end + 'T00:00:00').toISOString() : null }, prefer: 'return=representation' }), code + ' created')) closeSheet();
+    };
+  });
+}
+
+/* ================================================================== ACCESS */
+function renderAccess() {
+  const s = D.settings; if (!s) return;
+  const sw = (id, on) => `<label class="switch"><input type="checkbox" id="${id}" ${on ? 'checked' : ''}><span></span></label>`;
+  $('p-access').innerHTML = `<div class="page-head"><div><h1>Access</h1><p>Control who can use the app</p></div></div>
+    <div class="card">
+      <div class="set"><div class="main"><b>New sign-ups</b><span>${s.signups_open ? 'Anyone with the link can start a free trial' : 'Closed: new people see a “contact your coach” message'}</span></div>${sw('aSign', s.signups_open)}</div>
+      <div class="set"><div class="main"><b>Pro plan available</b><span>${s.pro_open ? 'Clients can choose Pro' : 'Hidden for new payments (e.g. when your coaching slots are full). Current Pro members keep it.'}</span></div>${sw('aPro', s.pro_open)}</div>
+      <div class="set"><div class="main"><b>Free trial length</b><span>For new sign-ups. Current trials keep their dates.</span></div><div class="price-row"><input class="input" id="aTrial" type="number" min="0" max="60" value="${s.trial_days}" style="width:74px;text-align:center"><span class="muted">days</span></div></div>
+      <button class="btn btn-secondary btn-sm" id="aTrialSave" style="margin-top:8px">Save trial length</button>
+    </div>
+    <div class="card"><h2>Announcement</h2><div class="sub">A message at the top of every client’s home screen</div>
+      <div class="field"><textarea class="input" id="aAnn" rows="2" maxlength="200" placeholder="e.g. No coaching replies on Dec 25. Merry Christmas!">${esc(s.announcement)}</textarea></div>
+      <div class="row2"><button class="btn btn-primary btn-sm" id="aAnnSave">Publish</button><button class="btn btn-secondary btn-sm" id="aAnnClear" ${s.announcement ? '' : 'disabled'}>Remove</button></div></div>
+    <div class="card"><div class="card-head"><div><h2>Maintenance mode</h2><div class="muted" style="font-size:12.5px">${s.maintenance ? '<b style="color:var(--red)">ON: the app is locked for everyone</b>' : 'Off'}</div></div>${sw('aMaint', s.maintenance)}</div>
+      <div class="field"><label for="aMaintMsg">Message clients see</label><input class="input" id="aMaintMsg" maxlength="160" placeholder="We’re making improvements. Back soon!" value="${esc(s.maintenance_msg)}"></div>
+      <button class="btn btn-secondary btn-sm" id="aMaintSave">Save message</button></div>
+    <div class="card"><h2>Your app</h2><div class="sub">Share this link with clients</div>
+      <div class="mini"><div class="main mono" style="word-break:break-all">${APP_URL}</div><button class="btn btn-secondary btn-sm" id="aCopy">${ic('copy', 'ic-sm')}Copy</button></div>
+      <div class="mini"><div class="main">Signed in as <b>${esc(session?.email || '')}</b></div><button class="btn btn-secondary btn-sm" id="aOut">${ic('logout', 'ic-sm')}Sign out</button></div></div>`;
+  $('aSign').onchange = e => patchSettings({ signups_open: e.target.checked }, e.target.checked ? 'Sign-ups open' : 'Sign-ups closed');
+  $('aPro').onchange = e => patchSettings({ pro_open: e.target.checked }, e.target.checked ? 'Pro is available' : 'Pro hidden for new payments');
+  $('aTrialSave').onclick = () => { const d = Math.round(+$('aTrial').value); if (!(d >= 0 && d <= 60)) return toast('Use 0 to 60 days', true); patchSettings({ trial_days: d }, `New trials: ${d} days`); };
+  $('aAnnSave').onclick = () => patchSettings({ announcement: $('aAnn').value.trim().slice(0, 200) }, $('aAnn').value.trim() ? 'Announcement published' : 'Announcement removed');
+  $('aAnnClear').onclick = () => patchSettings({ announcement: '' }, 'Announcement removed');
+  $('aMaint').onchange = async e => {
+    if (e.target.checked && !await confirmBox('Lock the app for everyone?', 'Every client sees your maintenance message until you turn this off. Use it only while fixing something.', 'Turn on', true)) { closeSheet(); e.target.checked = false; return; }
+    closeSheet(); patchSettings({ maintenance: e.target.checked, maintenance_msg: $('aMaintMsg').value.trim() }, e.target.checked ? 'Maintenance mode on' : 'App unlocked');
+  };
+  $('aMaintSave').onclick = () => patchSettings({ maintenance_msg: $('aMaintMsg').value.trim() }, 'Message saved');
+  $('aCopy').onclick = () => copy(APP_URL);
+  $('aOut').onclick = async () => { try { await fetch(conn().url + '/auth/v1/logout', { method: 'POST', headers: { apikey: conn().key, Authorization: 'Bearer ' + session.access_token } }); } catch (e) {} session = null; store.set('session', null); D.secret = ''; showLogin('Signed out'); };
+}
+
+/* ------------------------------------------------------------------ boot */
+if (conn() && session) start(); else showLogin();
+if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(() => {}));
+</script>
+</body>
+</html>

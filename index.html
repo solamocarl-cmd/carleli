@@ -812,6 +812,30 @@ button.list-row:hover{background:var(--surface-2)}
 .level-opt span{font-size:12.5px;color:var(--muted)}
 .level-opt.on{border-color:var(--red);background:var(--red-soft)}
 
+/* ==========================================================================
+   Control Center link: sale, promo codes, announcements, lock screen
+   ========================================================================== */
+.sale-tag{display:flex;align-items:center;gap:8px;padding:10px 12px;margin-bottom:10px;border-radius:var(--r-md);background:var(--gold-soft);border:1px solid color-mix(in srgb,var(--gold) 35%,transparent);color:var(--ink);font-size:13px}
+.sale-tag .ic{color:var(--gold)}
+.plan-price s,.member-card s.was{font-size:.62em;font-weight:600;color:var(--muted);margin-right:6px;text-decoration-thickness:1.5px}
+.member-card s.was{color:rgba(244,236,220,.55)}
+.plan-grid.one{grid-template-columns:1fr}
+.promo-row{display:flex;gap:8px;margin:-6px 0 4px}
+.promo-row .input{flex:1;min-width:0;height:42px;text-transform:uppercase;font-size:14px}
+.promo-row .btn{height:42px}
+.promo-on{display:flex;align-items:center;gap:8px;margin:-6px 0 14px;padding:10px 12px;border-radius:var(--r-sm);background:var(--green-soft);color:var(--ink);font-size:13px}
+.promo-on .ic{color:var(--green);width:18px;height:18px}
+.promo-on span{flex:1}
+.promo-on .link{font-size:12.5px}
+.ann{display:flex;align-items:flex-start;gap:12px;padding:14px 14px 14px 16px;margin-bottom:12px;border-radius:var(--r-lg);background:var(--blue-soft);border:1px solid color-mix(in srgb,var(--blue) 30%,transparent)}
+.ann>.ic{color:var(--blue);margin-top:2px}
+.ann p{flex:1;font-size:14px;line-height:1.45}
+.ann p b{display:block;font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--blue);margin-bottom:2px}
+.ann .icon-btn{width:32px;height:32px;flex:0 0 auto}
+.sent-ok{width:64px;height:64px;border-radius:50%;display:grid;place-items:center;margin:4px auto 14px;background:var(--green-soft);color:var(--green)}
+.sent-ok .ic{width:30px;height:30px;stroke-width:2.4}
+.gate.cloud-lock{z-index:120}
+
 </style>
 </head>
 <body>
@@ -1631,6 +1655,7 @@ function activateUntil(paidUntil, source, code, plan = 'basic') {
   const keep = samePlan && s.paidUntil > paidUntil ? s.paidUntil : paidUntil; // a same-plan code never shortens access
   const rec = { status: 'active', trialStart: s.trialStart || now, trialEnd: s.trialEnd || now, activatedAt: (s.status === 'active' && s.activatedAt) || now, paidUntil: keep, code: code || s.code || '', source, lastSeen: now };
   if (plan === 'pro') rec.plan = 'pro';
+  rec.appliedAt = now;   // not signed: lets the coach's "end access" find memberships applied before it
   writeSub(activeEmail, rec);
   return keep;
 }
@@ -1654,7 +1679,10 @@ function access() {
   return { state: 'expired', reason: 'trial', sub: s };
 }
 const planOf = id => CONFIG.plans[id] || CONFIG.plans.basic;
-const priceText = (plan = 'basic') => { const p = planOf(plan).price; return CONFIG.currencySymbol + (Number.isInteger(p) ? p.toLocaleString() : p.toFixed(2)); };
+const fmtPrice = p => CONFIG.currencySymbol + (Number.isInteger(p) ? p.toLocaleString() : p.toFixed(2));
+const priceText = (plan = 'basic', promo = 0) => fmtPrice(effPrice(plan, promo));           // after any sale / promo
+const wasText = (plan = 'basic', promo = 0) => effPrice(plan, promo) < planOf(plan).price ? fmtPrice(planOf(plan).price) : '';
+const shownPlans = () => proOpen() || access().plan === 'pro' ? ['basic', 'pro'] : ['basic'];
 const priceLabel = (plan = 'basic') => `${priceText(plan)}/${CONFIG.interval}`;
 const fromPrice = () => `from ${priceLabel('basic')}`;
 const isPro = (a = access()) => a.state === 'active' && a.plan === 'pro';
@@ -1663,7 +1691,8 @@ const PLAN_FEATURES = {
   pro: ['Everything in Basic', 'Weekly check-in reviewed by your coach', 'Written feedback & next steps every week', `Coach messages, replies within ${CONFIG.coachReplyDays} business days`],
 };
 function planPickerHTML(sel) {
-  return `<div class="plan-grid" role="radiogroup" aria-label="Choose a plan">${['basic', 'pro'].map(id => `<button type="button" class="plan-opt ${id} ${sel === id ? 'on' : ''}" role="radio" aria-checked="${sel === id}" data-plan="${id}"><div class="plan-top"><b>${esc(planOf(id).name)}</b>${id === 'pro' ? '<span class="plan-badge">Coach</span>' : ''}</div><div class="plan-price">${priceText(id)}<small>/${esc(CONFIG.interval)}</small></div><div class="plan-tag">${esc(planOf(id).tagline)}</div><ul>${PLAN_FEATURES[id].map(f => `<li>${ic('check')}${esc(f)}</li>`).join('')}</ul></button>`).join('')}</div>`;
+  const sale = saleInfo(), ids = shownPlans();
+  return `${sale ? `<div class="sale-tag">${ic('sparkle')}<span><b>${esc(sale.label)}</b> · ${sale.pct}% off${sale.ends ? ' until ' + esc(fmtDate(sale.ends)) : ''}</span></div>` : ''}<div class="plan-grid ${ids.length === 1 ? 'one' : ''}" role="radiogroup" aria-label="Choose a plan">${ids.map(id => `<button type="button" class="plan-opt ${id} ${sel === id ? 'on' : ''}" role="radio" aria-checked="${sel === id}" data-plan="${id}"><div class="plan-top"><b>${esc(planOf(id).name)}</b>${id === 'pro' ? '<span class="plan-badge">Coach</span>' : ''}</div><div class="plan-price">${wasText(id) ? `<s>${wasText(id)}</s>` : ''}${priceText(id)}<small>/${esc(CONFIG.interval)}</small></div><div class="plan-tag">${esc(planOf(id).tagline)}</div><ul>${PLAN_FEATURES[id].map(f => `<li>${ic('check')}${esc(f)}</li>`).join('')}</ul></button>`).join('')}</div>`;
 }
 const accessEnds = a => a.state === 'active' ? a.sub.paidUntil : a.state === 'trialing' ? a.sub.trialEnd : null;
 
@@ -1672,21 +1701,25 @@ let payPlan = 'basic';
 function openPaySheet(focusCode, plan) {
   const a = access(), ends = accessEnds(a);
   payPlan = plan || (a.state === 'active' ? a.plan : payPlan) || 'basic';
-  const P = payPlan;
+  if (!shownPlans().includes(payPlan)) payPlan = 'basic';
+  if (payPromo && payPromo.plan && payPromo.plan !== 'any' && payPromo.plan !== payPlan) { payPromo = null; toast('That promo code is for the other plan, so it was removed'); }
+  const P = payPlan, cloud = cloudOn();
   openSheet('Membership', `
     ${planPickerHTML(P)}
-    <div class="member-card" style="margin:14px 0 18px"><div class="row"><div class="tier">${ic('crown')}${esc(planOf(P).name)} · monthly</div>${DEMO_BILLING ? '<span class="status">Demo</span>' : ''}</div><h3>${priceText(P)}<span style="font-size:15px;font-weight:600;color:rgba(244,236,220,.7)"> / ${esc(CONFIG.interval)}</span></h3><div class="price">${CONFIG.gcashQr ? 'GCash · Maya · bank apps via QR Ph' : 'GCash · Maya · Credit or debit card'}</div>${ends ? `<div class="fine" style="margin-top:10px">${a.state === 'active' ? `${esc(planOf(a.plan).name)} paid through` : 'Free trial ends'} <b style="color:#fff">${esc(fmtDate(ends))}</b>${a.state === 'active' ? (a.plan === P ? ' · paying early adds a month on top' : ' · your coach will switch your plan') : ''}</div>` : ''}</div>
+    <div class="member-card" style="margin:14px 0 18px"><div class="row"><div class="tier">${ic('crown')}${esc(planOf(P).name)} · monthly</div>${DEMO_BILLING ? '<span class="status">Demo</span>' : ''}</div><h3>${wasText(P, promoPct()) ? `<s class="was">${wasText(P, promoPct())}</s>` : ''}${priceText(P, promoPct())}<span style="font-size:15px;font-weight:600;color:rgba(244,236,220,.7)"> / ${esc(CONFIG.interval)}</span></h3><div class="price">${CONFIG.gcashQr ? 'GCash · Maya · bank apps via QR Ph' : 'GCash · Maya · Credit or debit card'}</div>${ends ? `<div class="fine" style="margin-top:10px">${a.state === 'active' ? `${esc(planOf(a.plan).name)} paid through` : 'Free trial ends'} <b style="color:#fff">${esc(fmtDate(ends))}</b>${a.state === 'active' ? (a.plan === P ? ' · paying early adds a month on top' : ' · your coach will switch your plan') : ''}</div>` : ''}</div>
+    ${promoRowHTML()}
     <ol class="pay-steps">
-      <li><span class="n">1</span><div><strong>${CONFIG.gcashQr ? `Send ${priceText(P)} via GCash` : `Pay ${priceText(P)} online`}</strong>${CONFIG.gcashQr ? `<span>Scan the QR with GCash, Maya or your bank app and enter exactly <b>${priceText(P)}</b>.</span>
+      <li><span class="n">1</span><div><strong>${CONFIG.gcashQr ? `Send ${priceText(P, promoPct())} via GCash` : `Pay ${priceText(P, promoPct())} online`}</strong>${CONFIG.gcashQr ? `<span>Scan the QR with GCash, Maya or your bank app and enter exactly <b>${priceText(P, promoPct())}</b>.</span>
         <div class="qr-card"><img src="${GCASH_QR_SRC}" alt="GCash QR code for ${esc(CONFIG.gcashName)}" width="585" height="775"></div>
         <span class="qr-help">Paying from this same phone? ${IS_ARTIFACT ? 'Press and hold the QR to save it' : 'Save the QR (or press and hold it)'}, then in GCash tap <b>Pay QR → Upload QR</b> and choose the saved image.</span>
         <div class="qr-actions">${IS_ARTIFACT ? '' : `<a class="btn btn-gold btn-sm" href="${GCASH_QR_SRC}" download="CARLELI-GCash-QR.jpg">${ic('download')}Save QR</a>`}${CONFIG.paymentPageUrl ? `<button class="btn btn-secondary btn-sm" type="button" data-pay>${ic('card')}Pay by card</button>` : ''}</div>`
-        : `<span>Use <b>${esc(activeEmail)}</b> at checkout so your coach can match your payment.</span><button class="btn btn-gold btn-sm" type="button" data-pay>${DEMO_BILLING ? 'Simulate payment (demo)' : `${ic('card')}Pay ${priceText(P)} now`}</button>`}</div></li>
-      <li><span class="n">2</span><div><strong>Tell your coach you've paid</strong><span>Type the reference number from your receipt, then tap the button. An email to your coach opens. Attach a screenshot of the receipt if you can.</span><input class="input ref-input" id="refInput" inputmode="numeric" autocomplete="off" maxlength="24" placeholder="Reference no. (e.g. 1012 345 678901)" aria-label="Payment reference number"><button class="btn btn-secondary btn-sm" type="button" data-notify>${ic('mail')}I've paid · notify coach</button></div></li>
-      <li><span class="n">3</span><div><strong>Enter your access code</strong><span>Your coach replies with a code like ${P === 'pro' ? 'PRO' : 'CRL'}-270102-K7PQ2M.</span><form class="code-row" data-codeform><input class="input" id="codeInput" placeholder="CRL-000000-XXXXXX" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="24" aria-label="Access code"><button class="btn btn-primary" type="submit">Activate</button></form><div class="field-error" id="codeErr"></div></div></li>
+        : `<span>Use <b>${esc(activeEmail)}</b> at checkout so your coach can match your payment.</span><button class="btn btn-gold btn-sm" type="button" data-pay>${DEMO_BILLING ? 'Simulate payment (demo)' : `${ic('card')}Pay ${priceText(P, promoPct())} now`}</button>`}</div></li>
+      <li><span class="n">2</span><div><strong>Tell your coach you've paid</strong><span>${cloud ? 'Type the reference number from your GCash receipt, then tap the button. Your coach gets it right away.' : 'Type the reference number from your receipt, then tap the button. An email to your coach opens. Attach a screenshot of the receipt if you can.'}</span><input class="input ref-input" id="refInput" inputmode="numeric" autocomplete="off" maxlength="24" placeholder="Reference no. (e.g. 1012 345 678901)" aria-label="Payment reference number"><button class="btn btn-secondary btn-sm" type="button" data-notify>${ic(cloud ? 'check' : 'mail')}${cloud ? "I've paid · send to coach" : "I've paid · notify coach"}</button></div></li>
+      <li><span class="n">3</span><div><strong>${cloud ? 'Your app switches on' : 'Enter your access code'}</strong><span>${cloud ? `Once your coach confirms, the app unlocks by itself. If they send a code instead (like ${P === 'pro' ? 'PRO' : 'CRL'}-270102-K7PQ2M), enter it here.` : `Your coach replies with a code like ${P === 'pro' ? 'PRO' : 'CRL'}-270102-K7PQ2M.`}</span><form class="code-row" data-codeform><input class="input" id="codeInput" placeholder="CRL-000000-XXXXXX" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="24" aria-label="Access code"><button class="btn btn-primary" type="submit">Activate</button></form><div class="field-error" id="codeErr"></div></div></li>
     </ol>`, body => {
     body.querySelectorAll('[data-plan]').forEach(b => b.onclick = () => openPaySheet(false, b.dataset.plan));
     body.querySelector('[data-pay]')?.addEventListener('click', payNow);
+    bindPromo(body);
     body.querySelector('[data-notify]').onclick = () => notifyCoachPaid(body.querySelector('#refInput').value.trim());
     body.querySelector('[data-codeform]').onsubmit = e => { e.preventDefault(); redeemCode(body.querySelector('#codeInput').value); };
     if (focusCode) setTimeout(() => body.querySelector('#codeInput').focus(), 300);
@@ -1702,10 +1735,18 @@ function payNow() {
   let url; try { url = new URL(CONFIG.paymentPageUrl); } catch (e) { toast('The payment page link in settings is not valid', 'warn'); return; }
   window.open(url.toString(), '_blank', 'noopener');
 }
-function notifyCoachPaid(ref) {
+async function notifyCoachPaid(ref) {
+  if (cloudOn()) {
+    const inp = $('refInput'), btn = document.querySelector('[data-notify]');
+    if (!ref) { inp?.classList.add('invalid'); inp?.focus(); toast('Type the reference number from your GCash receipt first', 'warn'); return; }
+    if (btn) { btn.disabled = true; btn.textContent = 'Sending…'; }
+    try { if (await sendPayToCloud(ref)) { paySentSheet(); return; } } catch (e) {}
+    if (btn) btn.disabled = false;
+    toast('Couldn’t reach your coach’s app, so an email opens instead', 'warn');
+  }
   const a = access(), ends = accessEnds(a);
   const subject = `CARLELI ${planOf(payPlan).name} payment sent · ${state.profile.name || activeEmail}`;
-  const body = [`Hi ${state.profile.coach || CONFIG.coachName},`, '', `I've paid for CARLELI ${planOf(payPlan).name} (${priceLabel(payPlan)})${CONFIG.gcashQr ? ' via GCash' : ''}.`, '', `Name: ${state.profile.name || '—'}`, `App email: ${activeEmail}`, `Paid on: ${fmtDate(Date.now())}`, `Plan: ${planOf(payPlan).name}`, `Amount: ${priceText(payPlan)}`, `Reference no.: ${ref || '(see attached receipt)'}`, `Current access ends: ${ends ? fmtDate(ends) : 'already ended'}`, '', 'Please send my access code. Thank you!'].join('\n');
+  const body = [`Hi ${state.profile.coach || CONFIG.coachName},`, '', `I've paid for CARLELI ${planOf(payPlan).name} (${priceLabel(payPlan)})${CONFIG.gcashQr ? ' via GCash' : ''}.`, '', `Name: ${state.profile.name || '—'}`, `App email: ${activeEmail}`, `Paid on: ${fmtDate(Date.now())}`, `Plan: ${planOf(payPlan).name}`, `Amount: ${priceText(payPlan, promoPct())}`].concat(payPromo ? [`Promo code: ${payPromo.code}`] : []).concat([`Reference no.: ${ref || '(see attached receipt)'}`, `Current access ends: ${ends ? fmtDate(ends) : 'already ended'}`, '', 'Please send my access code. Thank you!']).join('\n');
   sendEmail(subject, body, { title: 'Payment notice', after: { label: 'Enter access code', run: () => openPaySheet(true, payPlan) } });
 }
 function redeemCode(input) {
@@ -1714,9 +1755,11 @@ function redeemCode(input) {
   const fail = msg => { if (err) err.textContent = msg; if (field) { field.classList.add('invalid'); field.focus(); } };
   if (!r.ok) return fail(r.error === 'format' ? 'That doesn’t look like an access code. It should look like CRL-270102-K7PQ2M (Basic) or PRO-270102-K7PQ2M (Pro).' : `That code wasn’t made for ${activeEmail}. Check the code, or ask your coach to make one for this email.`);
   if (r.until.getTime() <= Date.now()) return fail(`That code expired on ${fmtDate(r.until)}. Ask your coach for this month’s code.`);
+  if ((cloudStatus()?.revoked || []).includes(r.code)) return fail('That code was cancelled by your coach. Ask them for a new one.');
   const until = activateUntil(r.until.getTime(), 'code', r.code, r.plan);
   closeSheet(); enforce(); if (activeEmail) renderHome();
   toast(`${planOf(r.plan).name} active until ${fmtDate(until)}`, 'ok');
+  ls.del(CK.pending + hash(activeEmail)); cloudEvent('redeem', { code: r.code, plan: r.plan }); cloudPing(true);
 }
 async function copyText(text, el) {
   try { await navigator.clipboard.writeText(text); return true; }
@@ -1740,17 +1783,17 @@ function sendEmail(subject, body, opts = {}) {
 function contactCoach(subject) { sendEmail(subject + (activeEmail ? ' · ' + activeEmail : ''), `Hi ${state.profile.coach || CONFIG.coachName},\n\n\n— ${state.profile.name || ''} (${activeEmail || ''})`, { title: 'Contact your coach' }); }
 
 /* -------------------------------------------- access enforcement + chrome */
-function lockScroll() { const locked = $('gate').classList.contains('show') || $('paywall').classList.contains('show') || $('sheetLayer').classList.contains('show'); document.documentElement.style.overflow = locked ? 'hidden' : ''; }
+function lockScroll() { const locked = $('gate').classList.contains('show') || $('paywall').classList.contains('show') || $('sheetLayer').classList.contains('show') || !!$('cloudLock'); document.documentElement.style.overflow = locked ? 'hidden' : ''; }
 function enforce() {
   let a = access();
   if (a.state === 'none') { startTrial(activeEmail); a = access(); } // v1 clients get a trial on first open of v2
   const signedOut = a.state === 'signedout';
   $('gate').classList.toggle('show', signedOut);
-  if (signedOut) { $('paywall').classList.remove('show'); lockScroll(); return a; }
+  if (signedOut) { $('paywall').classList.remove('show'); lockScroll(); cloudLock(); return a; }
   const blocked = a.state === 'expired', wasBlocked = $('paywall').classList.contains('show');
   if (blocked) { if (!wasBlocked) closeSheet(); renderPaywall(a); }
   $('paywall').classList.toggle('show', blocked);
-  renderSubChip(a); renderTrialBanner(a); lockScroll();
+  renderSubChip(a); renderTrialBanner(a); lockScroll(); cloudLock();
   return a;
 }
 function renderSubChip(a) {
@@ -1771,7 +1814,8 @@ function renderTrialBanner(a) {
 }
 function renderPaywall(a) {
   const t = { trial: ['Your free trial has ended', 'Keep your plan, logs and progress going with a CARLELI membership.'], lapsed: ['Your membership has ended', 'Pick a plan to continue right where you left off. Your history is still here.'], verify: ["We couldn't verify your access", 'Something about this device’s membership record changed. Enter an access code or contact your coach to restore access.'] }[a.reason] || ['Membership required', ''];
-  $('pwTitle').textContent = t[0]; $('pwLead').textContent = t[1];
+  const pend = pendingPay();
+  $('pwTitle').textContent = t[0]; $('pwLead').textContent = pend ? `Payment sent ${fmtDate(pend)}. Your coach will confirm it soon, and this screen unlocks by itself.` : t[1];
   if (!$('pwPlans').dataset.sel) $('pwPlans').dataset.sel = a.sub?.plan === 'pro' ? 'pro' : 'basic';
   const sel = $('pwPlans').dataset.sel;
   $('pwPlans').innerHTML = planPickerHTML(sel);
@@ -1819,6 +1863,7 @@ $('signupForm').addEventListener('submit', e => {
   if (!$('suAdult').checked) { toast('CARLELI is for adults 18 and over', 'warn'); return; }
   if (!$('suAgree').checked) { toast('Please tick the box to confirm the trial terms', 'warn'); return; }
   if (accountExists(email)) { login(email); toast('Welcome back — you already have an account here'); return; }
+  if (cloudOn() && !signupsOpen()) { renderSignupState(); toast('New sign-ups are paused. Contact your coach', 'warn'); return; }
   // Bring over guest-mode data from the original app (one time only).
   let next = null; const legacy = parseStored(ls.get(K.legacyStore));
   if (legacy && !ls.get(K.legacyMigrated) && (!legacy.profile.email || legacy.profile.email.toLowerCase() === email)) { next = legacy; ls.set(K.legacyMigrated, '1'); }
@@ -1828,6 +1873,7 @@ $('signupForm').addEventListener('submit', e => {
   startTrial(email); // re-uses the original dates if this email already had a trial here
   $('signupForm').reset(); $('suEmailErr').textContent = '';
   afterSignIn();
+  cloudEvent('signup');
   const a = access();
   if (a.state === 'trialing') { toast(`Your ${CONFIG.trialDays}-day free trial has started`); if (!ls.get(K.guide)) setTimeout(openGuide, 600); }
 });
@@ -1840,7 +1886,7 @@ $('signinForm').addEventListener('submit', e => {
   $('siEmailErr').textContent = ''; $('signinForm').reset(); login(email);
 });
 function login(email) { activeEmail = email; ls.set(K.active, email); state = loadState(); afterSignIn(); }
-function afterSignIn() { selectedWeek = getMonday(new Date()); dayFilter = null; replacingId = null; openLogs.clear(); gateStep('welcome'); enforce(); renderAll(); page('home'); }
+function afterSignIn() { selectedWeek = getMonday(new Date()); dayFilter = null; replacingId = null; openLogs.clear(); payPromo = null; gateStep('welcome'); enforce(); renderAll(); page('home'); cloudPing(true); }
 function logout(skipConfirm) {
   const go = () => { save(); activeEmail = ''; ls.del(K.active); state = defaultState(); closeSheet(); enforce(); gateStep('welcome'); };
   if (skipConfirm) return go();
@@ -1876,6 +1922,7 @@ function stripHTML(monday, selected) {
   }).join('');
 }
 function renderHome() {
+  renderAnnouncement();
   const now = new Date(), hr = now.getHours();
   const first = (state.profile.name || '').trim().split(/\s+/)[0];
   $('greetDate').textContent = fmtDay(now, { weekday: 'long', month: 'long', day: 'numeric' });
@@ -2394,13 +2441,15 @@ async function cancelMembership() {
   const s = readSub(activeEmail); writeSub(activeEmail, { ...s, canceledAt: Date.now() });
   enforce(); renderHome();
   toast(`Membership cancelled. Access until ${until}`, 'ok');
-  sendEmail(`CARLELI cancellation · ${state.profile.name || activeEmail}`, [`Hi ${state.profile.coach || CONFIG.coachName},`, '', `I've cancelled my CARLELI ${plan} membership in the app.`, '', `Name: ${state.profile.name || '—'}`, `App email: ${activeEmail}`, `Plan: ${plan} (${priceLabel(a.plan)})`, `Access until: ${until}`, '', 'Please don\'t expect a renewal payment from me. Thank you!'].join('\n'), { title: 'Let your coach know' });
+  cloudEvent('cancel', { plan: a.plan }); cloudPing(true);
+  if (!cloudOn()) sendEmail(`CARLELI cancellation · ${state.profile.name || activeEmail}`, [`Hi ${state.profile.coach || CONFIG.coachName},`, '', `I've cancelled my CARLELI ${plan} membership in the app.`, '', `Name: ${state.profile.name || '—'}`, `App email: ${activeEmail}`, `Plan: ${plan} (${priceLabel(a.plan)})`, `Access until: ${until}`, '', 'Please don\'t expect a renewal payment from me. Thank you!'].join('\n'), { title: 'Let your coach know' });
 }
 function resumeMembership() {
   const s = readSub(activeEmail); if (!s) return;
   const rec = { ...s }; delete rec.canceledAt; writeSub(activeEmail, rec);
   enforce(); openAccount(); renderHome();
   toast(`Membership resumed. Renew before ${fmtDate(s.paidUntil)} to keep going`, 'ok');
+  cloudEvent('resume'); cloudPing(true);
 }
 function openAccount() {
   const a = access(), th = document.documentElement.dataset.theme;
@@ -3436,6 +3485,221 @@ function openTrainingProfile(fromPlan) {
 }
 
 /* ============================================================================
+   CLOUD · link to the coach's Control Center (Supabase)
+   ----------------------------------------------------------------------------
+   Optional. When CLOUD.url/key are empty (or in the claude.ai copy) the app
+   works exactly as before, fully offline. When set, the app:
+     • reports opens / installs / sign-ups and membership status to the coach
+     • picks up live prices, sales, trial length, sign-ups/Pro on-off,
+       announcements and maintenance mode
+     • sends "I've paid" straight to the coach's Payments list
+     • switches itself on when the coach approves, and locks if the coach
+       blocks the client, revokes their code or ends their access
+   Workout logs never leave the device.
+   ============================================================================ */
+var CLOUD = { url: '', key: '' };
+const APP_VERSION = '2.10';
+var CK = { device: 'carleli_device_v1', cfg: 'carleli_cloud_cfg_v1', status: 'carleli_cloud_status_v1_', ann: 'carleli_ann_seen_v1', grant: 'carleli_grant_applied_v1_', pending: 'carleli_pay_pending_v1_' };
+const BASE_PRICES = { basic: CONFIG.plans.basic.price, pro: CONFIG.plans.pro.price };
+const BASE_TRIAL = CONFIG.trialDays;
+var remote = null;
+function cloudOn() { return !IS_ARTIFACT && /^https:\/\/|^http:\/\/localhost:/.test(CLOUD.url) && CLOUD.key.length > 20; }
+function deviceId() {
+  let d = ls.get(CK.device);
+  if (!d) { d = 'd' + (window.crypto?.randomUUID ? crypto.randomUUID().replace(/-/g, '') : Date.now().toString(36) + Math.random().toString(36).slice(2, 12)); ls.set(CK.device, d); }
+  return d;
+}
+async function cloudCall(fn, body, timeout = 9000) {
+  const ctl = new AbortController(), t = setTimeout(() => ctl.abort(), timeout);
+  try {
+    const r = await fetch(CLOUD.url.replace(/\/$/, '') + '/rest/v1/rpc/' + fn, { method: 'POST', headers: { apikey: CLOUD.key, 'Content-Type': 'application/json' }, body: JSON.stringify(body), signal: ctl.signal });
+    const txt = await r.text(); const j = txt ? JSON.parse(txt) : null;
+    if (!r.ok) throw new Error((j && j.message) || 'HTTP ' + r.status);
+    return j;
+  } finally { clearTimeout(t); }
+}
+function cloudEvent(kind, meta = {}) {
+  if (!cloudOn()) return;
+  cloudCall('app_event', { p: { device: deviceId(), email: activeEmail || null, kind, meta } }).catch(() => {});
+}
+const platformName = () => { const u = navigator.userAgent; return /iPhone|iPad|iPod/.test(u) ? 'iPhone' : /Android/.test(u) ? 'Android' : /Mac/.test(u) ? 'Mac' : /Windows/.test(u) ? 'Windows' : 'Other'; };
+
+/* ------------------------------------------------------------ live settings */
+function saleInfo() {
+  const c = remote; if (!c || !(c.sale_percent > 0)) return null;
+  if (c.sale_ends && c.sale_ends <= Date.now()) return null;
+  return { pct: +c.sale_percent, label: c.sale_label || 'Sale', ends: c.sale_ends };
+}
+function effPrice(plan, promoPct = 0) {
+  const base = planOf(plan).price, pct = Math.max(saleInfo()?.pct || 0, promoPct || 0);
+  return pct ? Math.round(base * (1 - pct / 100)) : base;
+}
+const proOpen = () => !remote || remote.pro_open !== false;
+const signupsOpen = () => !remote || remote.signups_open !== false;
+function applyConfig(c, live) {
+  if (!c || typeof c !== 'object') return;
+  remote = c;
+  CONFIG.plans.basic.price = +c.price_basic > 0 ? +c.price_basic : BASE_PRICES.basic;
+  CONFIG.plans.pro.price = +c.price_pro > 0 ? +c.price_pro : BASE_PRICES.pro;
+  CONFIG.trialDays = +c.trial_days >= 1 ? Math.round(+c.trial_days) : BASE_TRIAL;
+  if (live) refreshCloudUI();
+}
+function refreshCloudUI() {
+  $('gateTrialDays').textContent = `${CONFIG.trialDays} days free`;
+  $('gatePrice').textContent = fromPrice();
+  $('suSubmit').textContent = `Start ${CONFIG.trialDays}-day free trial`;
+  if (document.querySelector('.gate-step.active')?.dataset.step === 'signup') renderSignupTimeline();
+  renderSignupState();
+  enforce();
+  if (activeEmail && currentPage === 'home') renderHome();
+}
+try { const cached = JSON.parse(ls.get(CK.cfg) || 'null'); if (cloudOn() && cached) applyConfig(cached, false); } catch (e) {}
+
+/* ------------------------------------------------------------ this client */
+function cloudStatus(email = activeEmail) { try { return email ? JSON.parse(ls.get(CK.status + hash(email)) || 'null') : null; } catch (e) { return null; } }
+function applyClient(cl) {
+  if (!activeEmail || !cl) return false;
+  const email = activeEmail;
+  ls.set(CK.status + hash(email), JSON.stringify({ blocked: !!cl.blocked, reason: cl.block_reason || '', revoked: cl.revoked || [], cutoff: cl.cutoff || 0, at: Date.now() }));
+  let changed = false;
+  const s = readSub(email), now = Date.now();
+  if (s && !s.tampered) {
+    const cut = cl.cutoff || 0;
+    if (s.status === 'active' && s.paidUntil > now && (((cl.revoked || []).includes(s.code)) || (cut && (s.appliedAt || s.activatedAt || 0) < cut))) {
+      writeSub(email, { ...s, paidUntil: now - 1000, lastSeen: now }); changed = true;
+    } else if (s.status === 'trialing' && s.trialEnd > now && cut && s.trialStart < cut) {
+      writeSub(email, { ...s, trialEnd: now - 1000, lastSeen: now }); changed = true;
+    }
+  }
+  const g = cl.grant;
+  if (g && g.until > now && !(cl.revoked || []).includes(g.code)) {
+    const mark = g.code + '|' + g.at, s2 = readSub(email) || {};
+    const has = s2.status === 'active' && !s2.tampered && (s2.plan === 'pro' ? 'pro' : 'basic') === g.plan && (s2.paidUntil || 0) >= g.until - 1000;
+    if (!has && ls.get(CK.grant + hash(email)) !== mark) {
+      const until = activateUntil(g.until, 'coach', g.code, g.plan);
+      ls.set(CK.grant + hash(email), mark); ls.del(CK.pending + hash(email));
+      if (document.querySelector('#sheetLayer.show') && $('codeInput')) closeSheet();
+      setTimeout(() => toast(`Your coach activated ${planOf(g.plan).name} until ${fmtDate(until)}`, 'ok'), 400);
+      changed = true;
+    } else if (has) ls.del(CK.pending + hash(email));
+  }
+  if (changed) { enforce(); if (currentPage === 'home') renderHome(); }
+  return changed;
+}
+
+/* ------------------------------------------------------------ check-in */
+let pingAt = 0, pinging = null;
+function cloudPing(force) {
+  if (!cloudOn()) return Promise.resolve();
+  if (pinging) return pinging;
+  if (!force && Date.now() - pingAt < 60e3) return Promise.resolve();
+  pingAt = Date.now();
+  const a = access(), s = a.sub || {};
+  const sub = activeEmail ? {
+    status: a.state === 'active' ? 'active' : a.state === 'trialing' ? 'trialing' : a.state === 'expired' ? 'expired' : 'none',
+    plan: s.status === 'active' ? (s.plan === 'pro' ? 'pro' : 'basic') : null,
+    paid_until: s.paidUntil ? String(Math.round(s.paidUntil)) : null,
+    trial_ends: s.trialEnd ? String(Math.round(s.trialEnd)) : null,
+    canceled: !!s.canceledAt,
+  } : null;
+  const p = { device: deviceId(), email: activeEmail || null, installed: isStandalone(), platform: platformName(), version: APP_VERSION, sub };
+  if (activeEmail) Object.assign(p, { name: state.profile.name || '', goal: state.profile.goal || '', level: state.profile.train?.level || '' });
+  let changed = false;
+  pinging = cloudCall('app_ping', { p }).then(r => {
+    if (!r) return;
+    if (r.config) { ls.set(CK.cfg, JSON.stringify(r.config)); applyConfig(r.config, true); }
+    if (r.client && p.email === activeEmail) changed = applyClient(r.client);
+    cloudLock();
+  }).catch(() => {}).finally(() => { pinging = null; if (changed) setTimeout(() => cloudPing(true), 50); });   // report the new status straight back
+  return pinging;
+}
+window.addEventListener('appinstalled', () => cloudEvent('install'));
+
+/* ------------------------------------------------------------ lock screen */
+function cloudLock() {
+  let el = $('cloudLock');
+  const st = activeEmail ? cloudStatus() : null;
+  const maint = !!(cloudOn() && remote && remote.maintenance), blocked = !!(cloudOn() && st && st.blocked);
+  if (!maint && !blocked) { if (el) { el.remove(); lockScroll(); } return; }
+  if (!el) { el = document.createElement('div'); el.id = 'cloudLock'; el.className = 'gate paywall show cloud-lock'; el.setAttribute('role', 'alertdialog'); document.body.appendChild(el); }
+  el.innerHTML = `<div class="gate-inner"><div class="pw-lock">${ic(maint ? 'clock' : 'lock')}</div>
+    <h2>${maint ? 'We’ll be right back' : 'Your access is paused'}</h2>
+    <p class="lead" style="margin-top:8px">${esc(maint ? (remote.maintenance_msg || 'CARLELI is being updated. Please check again in a little while.') : (st.reason || 'Please contact your coach to sort this out. Your workout history is safe on this phone.'))}</p>
+    <div class="gate-cta"><button class="btn btn-primary btn-block" type="button" data-cl="retry">Try again</button>
+    ${maint ? '' : `<button class="btn btn-secondary btn-block" type="button" data-cl="contact">${ic('mail')}Contact your coach</button><button class="btn btn-ghost btn-block" type="button" data-cl="switch">Use another account</button>`}</div></div>`;
+  el.onclick = async e => {
+    const b = e.target.closest('[data-cl]'); if (!b) return;
+    if (b.dataset.cl === 'retry') { b.disabled = true; b.textContent = 'Checking…'; await cloudPing(true); if ($('cloudLock')) { toast('Still locked. Please try again later', 'warn'); cloudLock(); } else toast('Welcome back', 'ok'); }
+    if (b.dataset.cl === 'contact') contactCoach('Access paused');
+    if (b.dataset.cl === 'switch') { el.remove(); logout(true); }
+  };
+  document.documentElement.style.overflow = 'hidden';
+}
+
+/* ------------------------------------------------------------ sign-ups paused */
+function renderSignupState() {
+  const step = document.querySelector('.gate-step[data-step="signup"]'); if (!step) return;
+  let note = $('suClosed');
+  const closed = cloudOn() && !signupsOpen();
+  $('signupForm').hidden = closed;
+  if (!closed) { note?.remove(); return; }
+  if (!note) { note = document.createElement('div'); note.id = 'suClosed'; note.className = 'notice'; $('signupForm').before(note); }
+  note.innerHTML = `${ic('info')}<div><b>New sign-ups are paused right now.</b><br>Message your coach at <b>${esc(CONFIG.coachEmail)}</b> to get a spot. Already have an account? Go back and sign in.</div>`;
+}
+
+/* ------------------------------------------------------------ announcement */
+function renderAnnouncement() {
+  let el = $('annBanner');
+  const txt = cloudOn() && activeEmail ? String(remote?.announcement || '').trim() : '';
+  if (!txt || ls.get(CK.ann) === hash(txt)) { el?.remove(); return; }
+  if (!el) { el = document.createElement('div'); el.id = 'annBanner'; $('trialBanner').before(el); }
+  el.innerHTML = `<div class="ann">${ic('bell')}<p><b>From your coach</b>${esc(txt)}</p><button class="icon-btn" type="button" aria-label="Dismiss announcement">${ic('x')}</button></div>`;
+  el.querySelector('button').onclick = () => { ls.set(CK.ann, hash(txt)); el.remove(); };
+}
+
+/* ------------------------------------------------------------ payments */
+var payPromo = null;
+function promoRowHTML() {
+  if (!cloudOn()) return '';
+  return payPromo
+    ? `<div class="promo-on">${ic('check')}<span><b>${esc(payPromo.code)}</b> · ${payPromo.percent}% off applied</span><button class="link" type="button" data-promo-x>Remove</button></div>`
+    : `<form class="promo-row" data-promo><input class="input" id="promoInput" placeholder="Promo code (optional)" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="20" aria-label="Promo code"><button class="btn btn-secondary btn-sm" type="submit">Apply</button></form><div class="field-error" id="promoErr"></div>`;
+}
+function bindPromo(body) {
+  body.querySelector('[data-promo-x]')?.addEventListener('click', () => { payPromo = null; openPaySheet(false, payPlan); });
+  const f = body.querySelector('[data-promo]'); if (!f) return;
+  f.onsubmit = async e => {
+    e.preventDefault();
+    const code = body.querySelector('#promoInput').value.trim().toUpperCase(), err = body.querySelector('#promoErr');
+    if (!code) return;
+    const btn = f.querySelector('button'); btn.disabled = true;
+    try {
+      const r = await cloudCall('app_check_promo', { p_code: code, p_plan: payPlan });
+      if (r && r.ok) { payPromo = { code: r.code, percent: r.percent, plan: r.plan }; openPaySheet(false, payPlan); toast(`${r.percent}% off applied`, 'ok'); }
+      else err.textContent = ({ expired: 'That promo code has ended.', used_up: 'That promo code has been fully used.', plan: `That code only works for ${r.plan === 'pro' ? 'Pro' : 'Basic'}.` })[r?.reason] || 'That promo code isn’t valid.';
+    } catch (ex) { err.textContent = 'Couldn’t check the code. Check your internet and try again.'; }
+    finally { btn.disabled = false; }
+  };
+}
+const promoPct = () => payPromo?.percent || 0;
+function pendingPay(email = activeEmail) { const t = +ls.get(CK.pending + hash(email || '')); return t && Date.now() - t < 7 * DAY ? t : 0; }
+async function sendPayToCloud(ref) {
+  const r = await cloudCall('app_pay_request', { p: { email: activeEmail, name: state.profile.name || '', plan: payPlan, amount: effPrice(payPlan, promoPct()), ref, promo: payPromo?.code || '', device: deviceId() } });
+  if (r && (r.ok || r.reason === 'too_many')) { ls.set(CK.pending + hash(activeEmail), String(Date.now())); return true; }
+  return false;
+}
+function paySentSheet() {
+  openSheet('Sent to your coach', `
+    <div class="sent-ok">${ic('check')}</div>
+    <p style="text-align:center;font-size:15px;margin-bottom:6px"><b>Your coach has your payment details.</b></p>
+    <p class="muted" style="text-align:center;font-size:13.5px;margin-bottom:18px">They’ll check it in GCash and confirm. Your app switches on by itself, usually within a day. Just open it again. You can also enter a code if your coach sends one.</p>
+    <div class="sheet-actions"><button class="btn btn-secondary" type="button" data-code>Enter a code</button><button class="btn btn-primary" type="button" data-done>Done</button></div>`, b => {
+    b.querySelector('[data-done]').onclick = closeSheet;
+    b.querySelector('[data-code]').onclick = () => openPaySheet(true, payPlan);
+  });
+}
+
+/* ============================================================================
    BOOT
    ============================================================================ */
 function renderAll() { updateAvatar(); renderHome(); renderLibrary(); renderPrograms(); renderWeek(); renderFood(); renderProgress(); }
@@ -3446,9 +3710,16 @@ $('gateTrialDays').textContent = `${CONFIG.trialDays} days free`;
 $('gatePrice').textContent = fromPrice();
 $('suSubmit').textContent = `Start ${CONFIG.trialDays}-day free trial`;
 applyTheme(document.documentElement.dataset.theme);
+renderSignupState();
+if (cloudOn()) document.querySelector('.gate-step[data-step="signup"] .fine-print').lastChild.textContent = ' One free trial per email. Your workout logs stay on this phone. Your coach sees your name, email, membership and when you use the app.';
 enforce();
 if (activeEmail) { renderAll(); page((location.hash || '#home').slice(1)); }
 setInterval(enforce, 60e3);
+if (cloudOn()) {
+  cloudPing(true);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) cloudPing(); });
+  setInterval(() => { if (!document.hidden) cloudPing(); }, 3 * 60e3);
+}
 if (activeEmail) syncRemindersSoon();
 document.addEventListener('visibilitychange', () => { if (!document.hidden && activeEmail) scheduleLocalReminder(); });
 document.addEventListener('visibilitychange', () => { if (!document.hidden) { enforce(); if (activeEmail && currentPage === 'home') renderHome(); } });
