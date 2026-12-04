@@ -486,6 +486,21 @@ p{margin:0}
 .fact{padding:12px;border-radius:12px;background:var(--surface);border:1px solid var(--line);min-width:0}
 .fact span{display:block;font-size:11px;font-weight:600;color:var(--muted);margin-bottom:3px}
 .fact b{font-size:13.5px;font-weight:600;overflow-wrap:anywhere}
+.demo{position:relative;width:100%;aspect-ratio:16/9;border-radius:16px;overflow:hidden;background:#000;margin-bottom:6px}
+.demo.tall{aspect-ratio:9/16;max-height:62vh;width:auto;margin-left:auto;margin-right:auto}
+.demo iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.demo-play{position:absolute;inset:0;width:100%;border:0;padding:0;cursor:pointer;background:#111 center/cover no-repeat;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;color:#fff}
+.demo-play::before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.15),rgba(0,0,0,.55))}
+.demo-btn{position:relative;width:64px;height:64px;border-radius:50%;background:var(--red);display:flex;align-items:center;justify-content:center;box-shadow:0 8px 24px rgba(0,0,0,.35)}
+.demo-btn .ic{width:28px;height:28px;fill:#fff;stroke:#fff}
+.demo-cap{position:relative;font-weight:800;font-size:14px;letter-spacing:.02em;text-shadow:0 1px 6px rgba(0,0,0,.6)}
+.demo-link{display:block;text-align:center;font-size:12px;color:var(--muted);margin:0 0 14px;text-decoration:underline}
+.howto{padding:14px 16px;border-radius:14px;background:var(--surface-2);border:1px solid var(--line);margin-bottom:12px}
+.howto strong{display:block;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin-bottom:8px}
+.howto ol{margin:0;padding-left:20px;display:grid;gap:7px;font-size:14px;line-height:1.5}
+.howto li::marker{font-weight:800;color:var(--red)}
+.howto-avoid{display:flex;gap:8px;align-items:flex-start;margin:12px 0 0;padding-top:10px;border-top:1px solid var(--line);font-size:13px;line-height:1.45;color:var(--muted)}
+.howto-avoid .ic{flex:0 0 auto;margin-top:2px;color:var(--amber, #d97706)}
 .cue{padding:14px 16px;border-radius:14px;background:var(--red-soft);border:1px solid var(--red-line);font-size:14px;line-height:1.5;margin-bottom:14px}
 .cue strong{display:block;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--red);margin-bottom:4px}
 .prose{display:grid;gap:10px;font-size:13.5px;color:var(--ink-2);line-height:1.55;margin-bottom:18px}
@@ -1196,7 +1211,7 @@ const moreExercises=[
 {id:'seatedshoulder',name:'Seated Shoulder Press',group:'Gym',muscle:'Shoulders · Triceps',gear:'Dumbbells or shoulder press machine',level:'Beginner–Intermediate',cue:'Keep ribs stacked over hips and press without forcing the elbows or shoulders into discomfort.',video:VIDEO('NAWh2zC5_6Q'),videoLabel:'Seated shoulder press Short'},
 {id:'cablelatraise',name:'Cable Lateral Raise',group:'Gym',muscle:'Side delts',gear:'Cable machine · Single handle',level:'Intermediate',cue:'Lead with the elbow, keep the torso still, and stop around shoulder height if comfortable.',video:VIDEO('5NvNBPEAgSA'),videoLabel:'Cable lateral raise Short'},
 {id:'cablerdelt',name:'Cable Rear-Delt Fly',group:'Gym',muscle:'Rear delts · Upper back',gear:'Cable machine · Handles',level:'Intermediate',cue:'Use a light load, keep a soft elbow bend, and move from the shoulder rather than the lower back.',video:VIDEO('t1mWymYjy9o'),videoLabel:'Cable rear-delt fly Short'},
-{id:'benchlaterals',name:'Bench-Supported Lateral Raise',group:'Gym',muscle:'Side delts',gear:'Dumbbell · Incline bench',level:'Intermediate',cue:'Support your body on the bench and raise with control; avoid shrugging.',video:VIDEO('iY7YM6tKtE'),videoLabel:'Bench lateral raise Short'},
+{id:'benchlaterals',name:'Bench-Supported Lateral Raise',group:'Gym',muscle:'Side delts',gear:'Dumbbell · Incline bench',level:'Intermediate',cue:'Support your body on the bench and raise with control; avoid shrugging.',video:'https://www.youtube.com/watch?v=e8K9KPGcwr8',videoLabel:'Prone incline lateral raise'},
 {id:'cablepulldown',name:'Cable Pulldown',group:'Gym',muscle:'Lats · Biceps',gear:'Cable machine · Pulldown bar',level:'Beginner–Intermediate',cue:'Start with shoulders controlled, pull toward the upper chest, and avoid leaning or swinging excessively.',video:VIDEO('m2uFJ5Omb-U'),videoLabel:'Cable pulldown Short'},
 {id:'widecablerow',name:'Seated Cable Row',group:'Gym',muscle:'Mid-back · Lats · Biceps',gear:'Cable row machine',level:'Beginner–Intermediate',cue:'Keep your torso steady and draw elbows back; avoid turning the row into a body swing.',video:VIDEO('aEaTydst_lY'),videoLabel:'Seated cable row Short'},
 {id:'cablefacepull',name:'Cable Face Pull',group:'Gym',muscle:'Rear delts · Upper back',gear:'Cable machine · Rope',level:'Intermediate',cue:'Set the cable around face height and pull toward the face with elbows comfortably out. Use a controlled return.',video:'https://www.youtube.com/watch?v=ljgqer1ZpXg',videoLabel:'Face pull form tutorial'},
@@ -1304,6 +1319,21 @@ const arnoldExtraExercises=[
 {id:'arnoldohtriceps',name:'Overhead Cable Triceps Extension',group:'Gym',muscle:'Triceps',gear:'Cable machine · Rope attachment',level:'Beginner–Intermediate',cue:'Keep upper arms steady, brace your trunk, and extend without arching the lower back.',video:'',videoLabel:'Coach demo pending'}
 ];
 exercises.push(...arnoldExtraExercises.filter(x=>!exercises.some(e=>e.id===x.id)));
+// Demo videos for exercises that had none (found by title on YouTube: form tutorials)
+const WATCH=(id)=>`https://www.youtube.com/watch?v=${id}`;
+const EXTRA_DEMOS={
+hacksquat:WATCH('hglQExHCM9Q'),machinechestpress:VIDEO('JsQd_KYl4w8'),preachercurl2:WATCH('e7X6G07KnPI'),hipabduction2:WATCH('5O_Y9l__iao'),
+hipadduction2:WATCH('ScqpbvOZWe8'),reversepecdeck:WATCH('Y7ZKBP5bMwg'),straightarm:WATCH('o6LIKji8TCk'),dbstepup:WATCH('9ZknEYboBOQ'),
+dbreversefly:WATCH('JoCRRZ3zRtI'),dbpullover:WATCH('QZlxP3evaOY'),bandrow2:WATCH('ysAjxPSFC7M'),bandchest:WATCH('j3ccNPK-P4U'),
+bandpullapart2:WATCH('54d4TFnM2Z8'),bandclamshell2:WATCH('hQupQ9mJZFw'),pikepushup2:WATCH('vz6Ilp2z0aE'),chinup2:VIDEO('ykPUIEj4-W0'),
+invertedrow2:WATCH('sHeLHRd_nCs'),birddog2:WATCH('Y_NGGmPH8zA'),hollowhold2:WATCH('TNHSgs_orU0'),reversecrunch2:WATCH('nYcE7-Dhpzk'),
+bicyclecrunch2:WATCH('VaL7XWK3MVE'),standingcalf2:WATCH('KRJIKsY02nE'),bodyweightstepup:WATCH('L3QlEL8n7A0'),firehydrant2:WATCH('W2PNcNCfIF4'),
+donkeykick2:WATCH('bGgayVSKmC4'),catcow2:WATCH('5KYLaU6Lg2E'),openbook2:WATCH('rDviWORCWEw'),hip9090:WATCH('n1_ackKRYjE'),
+worldgreatest:WATCH('-CiWQ2IvY34'),wallslide2:WATCH('9ZBOvVO9JFs'),cablekickback2:WATCH('bVrmtCI00Ys'),arnoldbacksquat:WATCH('_vNjV8teHW0'),
+arnoldinclinedb:WATCH('OC7Qs_SAO2E'),arnoldinclinebar:WATCH('2jFFCy8JBU8'),arnoldpecdeck:WATCH('ze4JaQCcGLg'),arnoldtbar:WATCH('j3Igk5nyZE4'),
+arnoldezcurl:WATCH('7lZ78fo-yUA'),arnoldlegext:WATCH('ECt7bZ9zc4c'),arnoldohtriceps:WATCH('AUsSlsBu5eg'),
+};
+exercises.forEach(x=>{if(!x.video&&EXTRA_DEMOS[x.id])x.video=EXTRA_DEMOS[x.id];});
 
 exercises.forEach(x=>{if(!x.level){if(/Copenhagen|Pull-Up|Sumo Deadlift/i.test(x.name))x.level='Advanced';else if(/Romanian|Deadlift|Split Squat|Lateral Raise|Overhead Press|Pallof/i.test(x.name))x.level='Intermediate';else if(x.group==='Bodyweight'||x.group==='Mobility')x.level='Beginner';else x.level='Beginner–Intermediate';}});
 
@@ -1444,6 +1474,141 @@ const splitPrograms=[{id:"arnold",name:"Arnold Split",frequency:6,level:"Advance
 {id:"upperlower",name:"Upper / Lower Split",frequency:4,level:"Beginner–Intermediate",focus:"Two upper-body and two lower-body sessions with recovery between repeats.",schedule:"Mon · Tue · Thu · Fri (example)",days:[{title:"Upper A · Strength Focus",offset:0,items:[["Barbell Bench Press","3 × 6–10"],["Lat Pulldown","3 × 8–12"],["Seated Shoulder Press","3 × 8–10"],["Seated Cable Row","3 × 8–12"],["EZ-Bar Curl","2 × 10–12"],["Rope Triceps Pushdown","2 × 10–15"]]},{title:"Lower A · Quad & Glute Focus",offset:1,items:[["Barbell Back Squat","3 × 6–10"],["Romanian Deadlift","3 × 8–10"],["Leg Extension","2 × 12–15"],["Lying Hamstring Curl","2 × 10–12"],["Standing Calf Raise","3 × 12–20"]]},{title:"Upper B · Hypertrophy Focus",offset:3,items:[["Incline Dumbbell Bench Press","3 × 8–12"],["Chest-Supported Row","3 × 8–12"],["Dumbbell Arnold Press","2 × 8–12"],["Cable Rear-Delt Fly","2 × 12–15"],["Preacher Curl","2 × 10–15"],["Overhead Cable Triceps Extension","2 × 10–15"]]},{title:"Lower B · Posterior Focus",offset:4,items:[["Hack Squat","3 × 8–10"],["Barbell Hip Thrust","3 × 8–12"],["Seated Leg Curl","3 × 10–12"],["Bulgarian Split Squat","2 × 8–10 / leg"],["Seated Calf Raise","3 × 12–20"]]}]},
 {id:"anteriorposterior",name:"Anterior / Posterior Split",frequency:4,level:"Intermediate",focus:"Alternates front-side musculature with the posterior chain for balanced training.",schedule:"Mon · Tue · Thu · Fri (example)",days:[{title:"Anterior A · Front-Side Emphasis",offset:0,items:[["Barbell Bench Press","3 × 6–10"],["Seated Shoulder Press","3 × 8–10"],["Barbell Back Squat","3 × 6–10"],["Leg Extension","2 × 12–15"],["Rope Triceps Pushdown","2 × 10–15"],["Reverse Crunch","2 × 10–15"]]},{title:"Posterior A · Back-Side Emphasis",offset:1,items:[["Romanian Deadlift","3 × 8–10"],["Lat Pulldown","3 × 8–12"],["Barbell Bent-Over Row","3 × 8–10"],["Barbell Hip Thrust","3 × 8–12"],["Lying Hamstring Curl","2 × 10–12"],["Reverse Pec Deck Fly","2 × 12–15"]]},{title:"Anterior B · Chest, Quads & Delts",offset:3,items:[["Incline Dumbbell Bench Press","3 × 8–12"],["Machine Chest Press","3 × 8–12"],["Hack Squat","3 × 8–10"],["Cable Lateral Raise","2 × 12–15"],["Overhead Cable Triceps Extension","2 × 10–15"],["Toe Reach","2 × 12–15"]]},{title:"Posterior B · Hinge, Back & Glutes",offset:4,items:[["Sumo Deadlift","3 × 5–8"],["Chest-Supported Row","3 × 8–12"],["Seated Leg Curl","3 × 10–12"],["Dumbbell Reverse Fly","2 × 12–15"],["Standing Calf Raise","3 × 12–20"],["Pallof Press","2 × 10–12 / side"]]}]},
 {id:"bro",name:"Bro Split",frequency:5,level:"Intermediate",focus:"One primary muscle group per session with targeted accessory work.",schedule:"Mon–Fri training · Weekend recovery (example)",days:[{title:"Chest Day",offset:0,items:[["Barbell Bench Press","3 × 6–10"],["Incline Dumbbell Bench Press","3 × 8–12"],["Machine Chest Press","2 × 10–12"],["Cable Chest Fly","2 × 12–15"]]},{title:"Back Day",offset:1,items:[["Barbell Bent-Over Row","3 × 8–10"],["Wide-Grip Pull-Up","3 × 6–10"],["Seated Cable Row","3 × 10–12"],["Straight-Arm Cable Pulldown","2 × 12–15"]]},{title:"Shoulder Day",offset:2,items:[["Seated Shoulder Press","3 × 6–10"],["Dumbbell Lateral Raise","3 × 12–15"],["Reverse Pec Deck Fly","3 × 12–15"],["Cable Face Pull","2 × 12–15"]]},{title:"Leg Day",offset:3,items:[["Barbell Back Squat","3 × 6–10"],["Romanian Deadlift","3 × 8–10"],["45-Degree Leg Press","3 × 10–12"],["Lying Hamstring Curl","2 × 10–12"],["Standing Calf Raise","3 × 12–20"]]},{title:"Arms Day",offset:4,items:[["EZ-Bar Curl","3 × 8–12"],["Dumbbell Hammer Curl","2 × 10–12"],["Preacher Curl","2 × 10–12"],["Rope Triceps Pushdown","3 × 10–15"],["Overhead Cable Triceps Extension","2 × 10–15"]]}]}];
+
+/* Step-by-step guide for every exercise in the library: [setup, movement, finish, common mistake].
+   Plain-language coaching notes to go with each demo video. Works offline. */
+const HOWTO = {
+  squat: ['Stand with heels on a wedge or small plates, feet about hip-width, a dumbbell in each hand at your sides.', 'Brace, then sit straight down between your heels, letting your knees travel forward over your toes.', 'Go as deep as you can with a tall chest, then drive up through the whole foot.', 'Letting the heels lift off the wedge or the knees cave inward.'],
+  bench: ['Lie with eyes under the bar, feet flat, shoulder blades squeezed back. Grip a little wider than shoulder-width.', 'Unrack, then lower the bar with control to your lower chest, elbows about 45° from your body.', 'Press up and slightly back until the arms are straight. Use safeties or a spotter.', 'Bouncing the bar off the chest or lifting the hips off the bench.'],
+  rdl: ['Stand tall holding the bar at your thighs, feet hip-width, knees slightly bent.', 'Push your hips back and slide the bar down your thighs, keeping your back flat.', 'Stop when your hamstrings feel a strong stretch (usually around mid-shin), then squeeze your glutes to stand.', 'Rounding the back or turning it into a squat by bending the knees too much.'],
+  dbbench: ['Sit with dumbbells on your thighs, lie back and bring them over your chest. Feet flat, shoulder blades back.', 'Lower the dumbbells to the sides of your chest, elbows about 45° from your body, wrists stacked.', 'Press up until the arms are straight and the dumbbells nearly touch.', 'Flaring the elbows straight out or dropping the weights too fast.'],
+  dbpress: ['Kneel tall on a mat, glutes squeezed, dumbbell(s) at shoulder height, palms facing in or forward.', 'Brace your core and press straight overhead without leaning back.', 'Finish with the biceps near your ears, then lower slowly to the shoulders.', 'Arching the lower back to push the weight up.'],
+  dbrow: ['Put one knee and hand on a bench, back flat, dumbbell hanging under the shoulder.', 'Pull the dumbbell toward your hip, driving the elbow back close to your side.', 'Pause, squeeze your back, then lower until the arm is straight.', 'Twisting the torso or yanking the weight with momentum.'],
+  latpull: ['Sit with thighs under the pads and grip the bar a little wider than your shoulders.', 'Lean back slightly, pull your shoulders down, then pull the bar to your upper chest.', 'Squeeze your back, then let the bar rise slowly until your arms are straight.', 'Swinging your body or pulling the bar behind the neck.'],
+  laterals: ['Stand tall with light dumbbells at your sides, elbows slightly bent.', 'Raise the dumbbells out to the sides, leading with your elbows.', 'Stop at shoulder height, pause, then lower slowly.', 'Shrugging the shoulders or swinging the weights up.'],
+  seatedrow: ['Sit with feet on the platform, knees soft, chest tall, arms straight holding the handle.', 'Pull the handle toward your lower ribs, driving the elbows back.', 'Squeeze your shoulder blades together, then return slowly until your arms are straight.', 'Rocking your torso back and forth to move the weight.'],
+  hamcurl: ['Lie face down with the pad just above your heels and knees just off the bench edge.', 'Keep your hips pressed down and curl your heels toward your glutes.', 'Pause at the top, then lower slowly to almost straight.', 'Lifting the hips or letting the weight drop.'],
+  split: ['Stand in a long split stance with the front foot on the floor and the back foot elevated on a low step.', 'Lower straight down until the back knee nearly touches the floor, front foot flat.', 'Push through the front foot to stand back up. Finish all reps, then switch legs.', 'Pushing off the back foot or letting the front knee cave in.'],
+  sumo: ['Take a wide stance, toes turned out, bar over mid-foot. Grip inside your knees.', 'Brace, push your knees out, and drive the floor away while keeping the bar close.', 'Stand tall with hips locked, then lower the bar the same way.', 'Letting the hips shoot up first or rounding the back.'],
+  goblet: ['Hold a dumbbell or kettlebell at your chest, feet a little wider than hip-width.', 'Sit down between your knees, keeping your chest tall and elbows inside the knees.', 'Go as deep as is comfortable, then drive up through the whole foot.', 'Heels lifting or the weight drifting away from your chest.'],
+  homepress: ['Sit with dumbbells on your thighs, lie back on a stable bench and bring them over your chest.', 'Lower the dumbbells to the sides of your chest, elbows about 45° from your body.', 'Press up until the arms are straight.', 'Using a wobbly surface or flaring the elbows straight out.'],
+  homerow: ['Put one hand on a chair or bench, feet staggered, back flat, dumbbell hanging down.', 'Pull the dumbbell toward your hip, elbow close to your side.', 'Pause, then lower until the arm is straight.', 'Twisting your body to lift the weight.'],
+  homerdl: ['Stand tall with dumbbells in front of your thighs, knees slightly bent.', 'Push your hips back and slide the dumbbells down your legs, back flat.', 'Stop at a strong hamstring stretch, then squeeze your glutes to stand.', 'Rounding the back or letting the weights drift away from your legs.'],
+  bandwalk: ['Place a mini band around your legs (above the knees or ankles) and sit into a quarter squat.', 'Step sideways with control, keeping tension on the band.', 'Take 10–15 steps one way, then come back the other way.', 'Standing up tall or letting the feet snap together.'],
+  homebridge: ['Sit with your upper back against a bench, feet flat, knees bent at 90° at the top. Optional dumbbell on hips.', 'Tuck your chin and ribs, then drive through your heels to lift the hips.', 'Squeeze your glutes at the top for a second, then lower a few inches and repeat.', 'Arching the lower back instead of using the glutes.'],
+  dbdead: ['Stand with dumbbells beside your feet, feet hip-width.', 'Hinge and bend the knees to grip them, back flat, chest up.', 'Brace and push the floor away to stand tall, then lower the same way.', 'Rounding the back or jerking the weights up.'],
+  pushup: ['Hands slightly wider than shoulders, body in a straight line from head to heels.', 'Lower your chest toward the floor, elbows about 45° from your body.', 'Push the floor away to straighten your arms. Elevate your hands to make it easier.', 'Sagging hips or flaring the elbows straight out.'],
+  bwsquat: ['Stand with feet about shoulder-width, toes slightly out.', 'Sit your hips back and down, knees following your toes, chest tall.', 'Go as low as is comfortable, then stand up through the whole foot.', 'Knees caving in or heels lifting.'],
+  lunge: ['Stand tall with feet hip-width.', 'Step one foot back and lower until both knees are about 90°.', 'Push through the front foot to return. Alternate legs or finish one side first.', 'Letting the front knee cave in or leaning far forward.'],
+  bwside: ['Lie on your side with your elbow under your shoulder and legs stacked (or bottom knee bent to make it easier).', 'Lift your hips so your body forms a straight line.', 'Hold, breathing steadily, then switch sides.', 'Letting the hips sag or roll forward.'],
+  bwtoe: ['Lie on your back with legs pointed up toward the ceiling.', 'Reach your hands toward your toes, lifting your shoulder blades off the floor.', 'Lower your upper back slowly and repeat.', 'Pulling on your neck or swinging the arms.'],
+  bwraise: ['Lie on your back, hands by your sides, legs straight up or slightly bent.', 'Lower your legs slowly only as far as your lower back stays down, then raise them back up.', 'At the top, lift your hips slightly off the floor toward the ceiling, then lower with control.', 'Letting the lower back arch off the floor.'],
+  copenhagen: ['Lie on your side with your top leg on a bench (knee on the bench is easier, foot on the bench is harder).', 'Lift your hips so your body is in a straight line, supported by your forearm.', 'Hold, then lower and switch sides.', 'Starting with the long version too soon or letting the hips drop.'],
+  curtsy: ['Stand tall with feet hip-width.', 'Step one foot diagonally behind the other and lower into a lunge.', 'Push through the front foot to return, then switch sides.', 'Letting the front knee collapse inward.'],
+  slrdl: ['Stand on one leg with a soft knee, holding a dumbbell (optional) in the opposite hand.', 'Hinge at the hip, reaching the weight down as the free leg extends behind you.', 'Keep your hips level, then squeeze the glute to stand. Use a wall for balance if needed.', 'Rotating the hips open or rounding the back.'],
+  revcore: ['Stand side-on to a cable or band, holding the handle at your chest with both hands.', 'Press your hands straight out in front of your chest, resisting the pull to twist.', 'Hold for a breath, bring the hands back to your chest, then switch sides.', 'Letting the torso rotate toward the anchor.'],
+  inclinehammer: ['Sit back on an incline bench, arms hanging straight down, palms facing each other.', 'Curl the dumbbells up without moving your elbows forward.', 'Squeeze at the top, then lower all the way down slowly.', 'Swinging the elbows forward to finish the rep.'],
+  dbskullcrusher: ['Lie on a bench holding dumbbells over your chest, palms facing each other.', 'Bend only at the elbows to lower the dumbbells beside your head.', 'Straighten your arms to return to the top.', 'Letting the elbows flare out or the upper arms swing.'],
+  seatedshoulder: ['Sit with your back supported, dumbbells or handles at shoulder height.', 'Press straight overhead until the arms are nearly straight.', 'Lower with control back to shoulder height.', 'Arching the lower back off the pad.'],
+  cablelatraise: ['Stand side-on to a low pulley, holding the handle with the far hand across your body.', 'Raise the arm out to the side, leading with the elbow.', 'Stop at shoulder height, then lower slowly. Switch sides.', 'Leaning away from the machine or shrugging.'],
+  cablerdelt: ['Set the pulleys at shoulder height and cross the cables, holding opposite handles.', 'With soft elbows, pull your arms out and back into a wide "T".', 'Pause, then return slowly.', 'Squeezing with the traps or bending the elbows too much.'],
+  benchlaterals: ['Lie chest-down on an incline bench (or lean your side on it), dumbbell hanging down.', 'Raise the dumbbell out to the side with a soft elbow.', 'Stop at shoulder height, then lower slowly.', 'Swinging the weight or shrugging toward your ear.'],
+  cablepulldown: ['Sit with thighs secure and grip the bar a little wider than shoulders.', 'Pull your shoulders down, then bring the bar to your upper chest.', 'Return slowly until your arms are straight.', 'Leaning way back or using momentum.'],
+  widecablerow: ['Sit tall, feet on the platform, holding the handle with straight arms.', 'Pull the handle to your lower ribs, elbows driving back.', 'Squeeze your back, then return slowly.', 'Rocking the torso to move the weight.'],
+  cablefacepull: ['Set a rope at face height and hold it with palms facing in.', 'Pull the rope toward your face, spreading the ends apart and elbows high.', 'Pause with hands beside your ears, then return slowly.', 'Using too much weight and leaning back.'],
+  barbellhipthrust: ['Sit with your upper back on a bench, padded bar over your hips, feet flat.', 'Tuck your chin and ribs, then drive through your heels to lift the hips until your body is flat.', 'Squeeze your glutes at the top, then lower with control.', 'Over-arching the lower back at the top.'],
+  bulgarian: ['Stand in front of a bench with dumbbells, one foot laces-down on the bench behind you.', 'Lower straight down until the back knee nearly touches the floor.', 'Drive through the front foot to stand. Finish the set, then switch legs.', 'Standing too close to the bench or pushing off the back leg.'],
+  sumosquat: ['Stand wide with toes turned out, holding a weight between your legs.', 'Sit straight down, pushing your knees out over your toes.', 'Go as deep as is comfortable, then stand up and squeeze your glutes.', 'Letting the knees fall inward.'],
+  gobletvariation: ['Hold the weight at your chest, feet a little wider than hip-width.', 'Squat down with a tall chest, pausing briefly at the bottom.', 'Drive up through the whole foot.', 'Rounding forward or letting the heels lift.'],
+  lateralgoblet: ['Hold a weight at your chest and stand with feet very wide.', 'Shift your hips to one side, bending that knee while the other leg stays straight.', 'Push back to the middle, then go to the other side.', 'Letting the bent knee cave inward or the heel lift.'],
+  homesplit: ['Stand in a long split stance holding dumbbells (use a chair for balance if needed).', 'Lower straight down until the back knee nearly touches the floor.', 'Push through the front foot to rise. Finish the set, then switch legs.', 'Leaning far forward or pushing off the back foot.'],
+  homebulgarian: ['Stand in front of a sturdy chair, one foot laces-down on the seat behind you.', 'Lower straight down until the back knee nearly touches the floor.', 'Push through the front foot to stand. Finish the set, then switch legs.', 'Using an unstable chair or letting the front knee collapse in.'],
+  dbshoulderhome: ['Sit tall on a stable chair, dumbbells at shoulder height.', 'Press straight overhead without leaning back.', 'Lower slowly back to the shoulders.', 'Arching your lower back to finish the press.'],
+  homehipthrust: ['Sit with your upper back on a sofa or bench, dumbbell on your hips, feet flat.', 'Tuck your chin and drive through your heels to lift the hips.', 'Squeeze your glutes at the top, then lower with control.', 'Pushing through the toes or over-arching the back.'],
+  deadbug: ['Lie on your back with arms up and knees bent at 90° over your hips.', 'Press your lower back into the floor, then slowly lower the opposite arm and leg.', 'Return to the middle and switch sides.', 'Letting the lower back lift off the floor.'],
+  inclinepushup: ['Place hands on a stable bench or counter, body in a straight line.', 'Lower your chest to the edge with elbows about 45° from your body.', 'Push back up. The lower the surface, the harder it gets.', 'Sagging hips or using a surface that can slide.'],
+  closepushup: ['Get into a push-up with hands under your shoulders.', 'Lower your chest with elbows tucked close to your sides.', 'Press back up until the arms are straight.', 'Elbows flaring out or hips sagging.'],
+  bodybulgarian: ['Stand in front of a chair or bench, one foot laces-down on it behind you.', 'Lower straight down until the back knee nearly touches the floor.', 'Push through the front foot to stand, then switch legs.', 'Standing too close or letting the front knee cave in.'],
+  bodysplit: ['Stand in a long split stance, back heel lifted.', 'Lower straight down until both knees are about 90°.', 'Push up through the front foot. Finish the set, then switch legs.', 'Leaning forward or letting the front knee cave in.'],
+  bicepcurl: ['Stand tall with dumbbells at your sides, palms forward.', 'Curl the weights up, keeping your elbows by your sides.', 'Squeeze at the top, then lower slowly.', 'Swinging your body to lift the weights.'],
+  sumobody: ['Stand wide with toes turned out.', 'Sit straight down, pushing the knees out over the toes.', 'Stand up and squeeze your glutes at the top.', 'Knees caving inward.'],
+  hipmobility: ['Start seated or lying on a mat as shown in the demo.', 'Move slowly into each stretch for the glutes and hips, breathing deeply.', 'Hold each position for 20–30 seconds per side.', 'Bouncing or forcing into pain.'],
+  hamcurlvariation: ['Adjust the machine so your knees line up with its pivot and the pad sits just above your heels.', 'Curl your heels toward your glutes, keeping your hips down.', 'Pause, then return slowly to almost straight.', 'Lifting the hips or letting the weight slam.'],
+  dbcurlhome: ['Stand tall with dumbbells at your sides.', 'Curl one dumbbell up, keeping the elbow by your side, then lower it.', 'Alternate arms each rep.', 'Swinging the body or moving the elbow forward.'],
+  hammerhome: ['Stand tall with dumbbells at your sides, palms facing each other.', 'Curl the dumbbells up, keeping your palms facing in.', 'Lower slowly to straight arms.', 'Swinging or letting the elbows drift forward.'],
+  tricepext: ['Hold one dumbbell overhead with both hands, standing or seated tall.', 'Bend at the elbows to lower the dumbbell behind your head.', 'Straighten your arms back overhead.', 'Flaring the elbows wide or arching the back.'],
+  shouldermobility: ['Stand or kneel tall.', 'Follow the demo through slow arm circles and reaches, staying in a pain-free range.', 'Do 5–10 slow reps of each movement.', 'Rushing or pushing into pinching pain.'],
+  barbellrow: ['Hold the bar, hinge forward until your torso is about 45°, back flat, knees soft.', 'Pull the bar to your lower ribs, elbows driving back.', 'Squeeze, then lower until the arms are straight.', 'Standing up as you row or rounding the back.'],
+  dbrowalt: ['Support yourself on a bench, back flat, dumbbell hanging down.', 'Pull the dumbbell toward your hip.', 'Lower slowly until the arm is straight.', 'Twisting the torso to lift.'],
+  seatedrowlat: ['Sit tall holding the handle, arms straight.', 'Pull the handle toward your hips, elbows close to your sides.', 'Squeeze your lats, then return slowly.', 'Leaning back to move the weight.'],
+  seatedlegcurl: ['Sit with knees lined up with the machine pivot and the pad behind your lower calves. Lower the thigh pad.', 'Curl your heels down and back as far as you can.', 'Pause, then return slowly.', 'Lifting off the seat or letting the weight snap back.'],
+  cablefly: ['Set the handles at chest height and step forward into a staggered stance.', 'With soft elbows, bring the handles together in a wide hugging arc.', 'Squeeze your chest, then open slowly to a comfortable stretch.', 'Bending the elbows into a press.'],
+  frontraise: ['Stand tall with dumbbells in front of your thighs.', 'Raise the weights forward to shoulder height with soft elbows.', 'Lower slowly.', 'Swinging or leaning back.'],
+  dblatt: ['Stand tall with light dumbbells at your sides.', 'Raise them out to the sides, leading with the elbows.', 'Stop at shoulder height, then lower slowly.', 'Shrugging or swinging.'],
+  pullup: ['Hang from the bar with an overhand grip, slightly wider than shoulders.', 'Pull your shoulders down, then pull your chest toward the bar.', 'Get your chin over the bar, then lower all the way slowly.', 'Kicking the legs or doing half reps.'],
+  wallseat: ['Lean your back against a wall and walk your feet out.', 'Slide down until your knees are about 90°, knees over ankles.', 'Hold, breathing steadily.', 'Resting hands on your thighs or letting knees cave in.'],
+  plank: ['Forearms on the floor, elbows under shoulders, legs straight.', 'Lift your body into a straight line from head to heels.', 'Squeeze your glutes and abs and hold, breathing steadily.', 'Hips sagging or piking up high.'],
+  bodylungealt: ['Stand tall with feet hip-width.', 'Step one foot forward and lower until both knees are about 90°.', 'Push back to the start and switch legs.', 'Front knee caving in or heel lifting.'],
+  bodysquatalt: ['Stand with feet about shoulder-width.', 'Squat down with a tall chest, following the demo variation.', 'Stand up through the whole foot.', 'Knees caving in or heels lifting.'],
+  bodybridge: ['Lie on your back, knees bent, feet flat and hip-width.', 'Drive through your heels to lift the hips until your body is straight from knees to shoulders.', 'Squeeze your glutes at the top, then lower slowly.', 'Arching the lower back instead of using the glutes.'],
+  dbsquat: ['Hold dumbbells at your shoulders or sides, feet shoulder-width.', 'Sit down and back, chest tall, knees following the toes.', 'Go as low as is comfortable, then stand up.', 'Rounding forward or heels lifting.'],
+  dbrdlhome: ['Stand tall with dumbbells in front of your thighs, knees soft.', 'Push your hips back and slide the weights down your legs.', 'Stop at a strong hamstring stretch, then stand by squeezing your glutes.', 'Rounding the back.'],
+  anklemobility: ['Kneel facing a wall with your front foot a few inches away.', 'Push your knee forward over your toes toward the wall, heel down.', 'Hold briefly, then return. Do 10 reps per side.', 'Letting the heel lift.'],
+  legwarmup: ['Stand with space around you.', 'Follow the demo through leg swings, squats and lunges at an easy pace.', 'Take 3–5 minutes before training legs.', 'Going fast or deep before you are warm.'],
+  hipflow: ['Sit or kneel on a mat.', 'Move slowly through each hip position in the demo, breathing deeply.', 'Spend about 30 seconds in each position per side.', 'Forcing the range or holding your breath.'],
+  widepullup: ['Hang from the bar with hands wider than your shoulders.', 'Pull your shoulders down, then pull your chest up toward the bar.', 'Lower all the way slowly.', 'Kipping or doing half reps.'],
+  bulgarianalt: ['Stand in front of a bench or chair, one foot on it behind you.', 'Lower straight down until the back knee nearly touches the floor.', 'Drive through the front foot to stand, then switch legs.', 'Pushing off the back foot.'],
+  legpress2: ['Sit with your back flat on the pad and feet shoulder-width on the platform.', 'Release the safeties and lower the platform until your knees are about 90°.', 'Press back up without locking your knees, then re-rack with the safeties.', 'Letting the lower back round off the pad at the bottom.'],
+  hacksquat: ['Stand with your back and shoulders against the pads, feet shoulder-width on the platform.', 'Release the safety and lower slowly, knees following the toes.', 'Go as deep as you can control, then drive up without locking your knees.', 'Hips lifting off the back pad or bouncing at the bottom.'],
+  machinechestpress: ['Set the seat so the handles line up with your mid-chest. Sit tall, shoulder blades back.', 'Press the handles forward until your arms are nearly straight.', 'Return slowly until you feel a light chest stretch.', 'Shrugging the shoulders forward or locking the elbows hard.'],
+  inclinedbfly: ['Lie on an incline bench with dumbbells over your chest, palms facing each other.', 'With soft elbows, open your arms in a wide arc until you feel a chest stretch.', 'Bring the dumbbells back together over your chest.', 'Going too heavy and turning it into a press.'],
+  chestsupportedrow2: ['Lie chest-down on the pad or an incline bench, arms hanging.', 'Row the handles or dumbbells toward your ribs.', 'Squeeze your back, then lower slowly.', 'Lifting your chest off the pad.'],
+  assistedpullup: ['Set the assist weight, kneel or stand on the pad and grip the bar.', 'Pull your chest toward the bar.', 'Lower slowly until your arms are straight. Less assist weight means harder.', 'Bouncing off the pad or doing half reps.'],
+  assisteddip: ['Set the assist weight and kneel on the pad holding the dip handles, arms straight.', 'Lower by bending your elbows until your upper arms are about parallel to the floor.', 'Press back up to straight arms.', 'Going too deep and straining the shoulders.'],
+  arnoldpress: ['Sit tall holding dumbbells in front of your shoulders, palms facing you.', 'Press up while rotating your palms to face forward.', 'Reverse the rotation as you lower back down.', 'Arching the back or rushing the twist.'],
+  legextension2: ['Adjust the seat so your knee lines up with the machine pivot. Use one leg.', 'Straighten the knee smoothly to lift the pad.', 'Pause at the top, then lower slowly. Switch legs.', 'Kicking the weight up or slamming it down.'],
+  seatedcalf: ['Sit with the balls of your feet on the platform and the pad on your lower thighs.', 'Lower your heels for a full stretch.', 'Push up onto your toes as high as you can, pause, then lower slowly.', 'Bouncing through short reps.'],
+  preachercurl2: ['Set the seat so your armpits rest at the top of the pad and the backs of your arms lie flat on it.', 'Curl the bar or handles up while keeping your elbows on the pad.', 'Lower slowly, stopping just before the elbows lock.', 'Lifting the elbows or dropping the weight fast.'],
+  ropedown2: ['Stand facing a high pulley holding a rope, elbows tucked at your sides.', 'Push the rope down until your arms are straight, spreading the ends at the bottom.', 'Let the rope rise slowly until your forearms are about parallel to the floor.', 'Letting the elbows drift forward or leaning over the rope.'],
+  hipabduction2: ['Sit with your back on the pad and the pads on the outside of your knees.', 'Push your knees apart with control.', 'Pause, then return slowly without letting the stack touch down.', 'Using momentum or going too heavy.'],
+  hipadduction2: ['Sit with your back on the pad and the pads on the inside of your knees, at a comfortable width.', 'Squeeze your legs together slowly.', 'Open back out with control without letting the stack touch down.', 'Starting too wide or letting the weight snap back.'],
+  reversepecdeck: ['Sit facing the pad, chest against it, handles at shoulder height.', 'With soft elbows, sweep your arms out and back into a "T".', 'Pause, then return slowly.', 'Shrugging or squeezing with the traps.'],
+  straightarm: ['Stand facing a high pulley, hinge slightly, arms straight holding the bar or rope.', 'Keep your arms straight and pull the bar down in an arc to your thighs.', 'Squeeze your lats, then let the bar rise slowly.', 'Bending the elbows and turning it into a pushdown.'],
+  dbstepup: ['Stand facing a stable step or bench with dumbbells at your sides.', 'Place one whole foot on the step and push through it to stand up tall.', 'Lower back down slowly with the same leg. Finish the set, then switch.', 'Pushing off the back foot or using a step that is too high.'],
+  dbreversefly: ['Hinge forward with a flat back, dumbbells hanging, palms facing each other.', 'With soft elbows, raise the dumbbells out to the sides.', 'Pause at shoulder height, then lower slowly.', 'Standing up as you lift or using momentum.'],
+  dbpullover: ['Lie across or along a bench holding one dumbbell over your chest with both hands.', 'With soft elbows, lower the dumbbell back over your head until you feel a stretch.', 'Pull it back over your chest.', 'Bending the elbows a lot or letting the hips rise.'],
+  bandrow2: ['Anchor the band at chest height and step back until it has tension.', 'Pull the handles to your ribs, squeezing your shoulder blades together.', 'Return slowly with control.', 'Leaning back or letting the band snap forward.'],
+  bandchest: ['Anchor the band behind you at chest height and step forward until it has tension.', 'Press the handles straight out in front of your chest.', 'Return slowly until your hands are beside your chest.', 'An unsafe anchor or letting the band pull you backward.'],
+  bandpullapart2: ['Hold a band in front of you at shoulder height, arms straight, hands shoulder-width.', 'Pull the band apart until it touches your chest, squeezing your shoulder blades.', 'Return slowly.', 'Shrugging or bending the elbows a lot.'],
+  bandclamshell2: ['Lie on your side, knees bent, band above your knees, hips stacked.', 'Keep your feet together and lift your top knee.', 'Pause, then lower slowly. Switch sides.', 'Rolling your hips backward to lift higher.'],
+  pikepushup2: ['Start in a push-up, then walk your feet in and lift your hips into an upside-down "V".', 'Bend your elbows to lower your head toward the floor between your hands.', 'Press back up to straight arms.', 'Flaring the elbows or letting the hips drop.'],
+  chinup2: ['Hang from the bar with palms facing you, shoulder-width.', 'Pull your shoulders down, then pull your chest toward the bar.', 'Chin over the bar, then lower all the way slowly.', 'Kicking or skipping the full hang at the bottom.'],
+  invertedrow2: ['Lie under a secure low bar or suspension straps, grip it, heels on the floor, body straight.', 'Pull your chest to the bar, squeezing your shoulder blades.', 'Lower slowly to straight arms. Bend your knees to make it easier.', 'Sagging hips or a bar that is not secure.'],
+  mountainclimber2: ['Start in a high plank, hands under your shoulders.', 'Drive one knee toward your chest, then switch legs quickly.', 'Keep your hips level and keep a steady pace.', 'Hips bouncing up and down.'],
+  birddog2: ['Start on hands and knees, hands under shoulders, knees under hips, back flat.', 'Reach one arm forward and the opposite leg back until both are straight.', 'Pause, return, then switch sides.', 'Arching the back or twisting the hips.'],
+  hollowhold2: ['Lie on your back and press your lower back into the floor.', 'Lift your shoulders and legs slightly, arms reaching forward or overhead.', 'Hold while keeping the lower back down. Bend your knees to make it easier.', 'Lower back lifting off the floor.'],
+  reversecrunch2: ['Lie on your back, knees bent and lifted, hands by your sides.', 'Curl your hips up off the floor, bringing your knees toward your chest.', 'Lower your hips slowly and repeat.', 'Swinging the legs instead of curling the hips.'],
+  bicyclecrunch2: ['Lie on your back, hands lightly behind your head, knees lifted.', 'Bring one elbow toward the opposite knee as the other leg extends.', 'Switch sides slowly and with control.', 'Pulling on your neck or rushing.'],
+  standingcalf2: ['Stand on a step edge or flat floor, holding a wall for balance.', 'Rise up onto your toes as high as you can.', 'Pause, then lower your heels slowly below the step.', 'Bouncing through quick, short reps.'],
+  bodyweightstepup: ['Stand facing a stable step or stair.', 'Place one whole foot on it and push through that leg to stand up.', 'Step down slowly. Finish the set, then switch legs.', 'Pushing off the back foot.'],
+  firehydrant2: ['Start on hands and knees, back flat.', 'Keeping the knee bent, lift one leg out to the side.', 'Pause, then lower slowly. Switch sides.', 'Leaning or rotating the torso.'],
+  donkeykick2: ['Start on hands and knees, back flat.', 'Keeping the knee bent at 90°, kick one foot up toward the ceiling.', 'Squeeze your glute, then lower slowly. Switch sides.', 'Arching the lower back.'],
+  catcow2: ['Start on hands and knees.', 'Breathe in and drop your belly, lifting your chest and tailbone (cow).', 'Breathe out and round your back, tucking your chin (cat). Repeat slowly.', 'Rushing the movement.'],
+  openbook2: ['Lie on your side, knees bent, arms straight out in front of you together.', 'Open your top arm across your body, rotating your upper back, eyes following the hand.', 'Return slowly. Keep your knees together. Switch sides.', 'Letting the knees lift or the hips roll back.'],
+  hip9090: ['Sit with both knees bent to about 90°, one leg in front, one to the side.', 'Sit tall and rotate both knees to the other side like windshield wipers.', 'Keep switching slowly, using your hands for balance if needed.', 'Rounding your back or forcing the range.'],
+  worldgreatest: ['From a push-up position, step one foot up beside the same-side hand.', 'Drop that elbow toward the inside of the foot, then rotate the arm up to the ceiling.', 'Return to plank and switch sides.', 'Rushing or letting the back knee crash down.'],
+  wallslide2: ['Stand with your back or forearms against a wall, arms in a "W" shape.', 'Slide your arms up the wall while keeping contact.', 'Slide back down slowly.', 'Arching the lower back or shrugging.'],
+  cablekickback2: ['Attach the ankle strap at a low pulley, face the machine and hold on, slight forward lean.', 'Kick the leg straight back, squeezing the glute.', 'Pause, then return slowly. Switch legs.', 'Arching the lower back to kick higher.'],
+  arnoldbacksquat: ['Set the bar at chest height, step under it so it sits on your upper back, and walk it out.', 'Brace, then sit down and back, knees following the toes.', 'Squat to about parallel or as deep as you control, then drive up. Use safeties.', 'Knees caving in or the chest falling forward.'],
+  arnoldinclinedb: ['Set the bench to about 30–45° and sit with dumbbells on your thighs. Lie back and press them up.', 'Lower the dumbbells to your upper chest, elbows about 45° from your body.', 'Press back up until the arms are straight.', 'Arching the back off the bench.'],
+  arnoldinclinebar: ['Lie on an incline bench (30–45°), grip a little wider than shoulders, feet flat.', 'Unrack and lower the bar slowly to your upper chest.', 'Press up until the arms are straight. Use safeties or a spotter.', 'Bouncing the bar or flaring the elbows straight out.'],
+  arnoldpecdeck: ['Set the seat so the handles line up with your chest. Back flat on the pad.', 'With soft elbows, bring the handles together in front of your chest.', 'Squeeze, then open slowly to a comfortable stretch.', 'Letting the shoulders roll forward.'],
+  arnoldtbar: ['Straddle the bar or stand on the platform, hinge forward with a flat back, holding the handles.', 'Pull the handles toward your lower chest, elbows driving back.', 'Squeeze your back, then lower slowly.', 'Rounding the back or jerking the weight.'],
+  arnoldezcurl: ['Stand tall holding the EZ-bar with an underhand grip on the angled part.', 'Curl the bar up with your elbows by your sides.', 'Squeeze at the top, then lower slowly.', 'Swinging your body to lift the bar.'],
+  arnoldlegext: ['Adjust the seat so your knees line up with the machine pivot and the pad sits on your lower shins.', 'Straighten your knees smoothly to lift the pad.', 'Pause at the top, then lower slowly.', 'Kicking the weight up or slamming it down.'],
+  arnoldohtriceps: ['Attach a rope to a low pulley, turn away and bring the rope behind your head, elbows up.', 'Straighten your arms overhead, keeping your elbows pointed forward.', 'Lower slowly behind your head for a stretch.', 'Elbows flaring out or arching the back.'],
+};
+const howToFor = x => (x && HOWTO[x.id]) || null;
 
 </script>
 <script>
@@ -2026,14 +2191,38 @@ function openExercise(id) {
       <div class="fact"><span>Equipment</span><b>${esc(x.gear)}</b></div>
       <div class="fact"><span>Type</span><b>${esc(typeLabel(x.movementType))}</b></div>
     </div>
-    <div class="cue"><strong>Coach cue</strong>${esc(x.cue)}</div>
+    ${guideHTML(x)}
     <div class="prose"><p><b>What it is.</b> ${esc(describeType(x))}</p><p><b>Starting guide.</b> ${esc(exercisePrescription(x.movementType))} Your coach may adjust this for your plan.</p></div>
-    <div class="sheet-actions ${x.video ? '' : 'one'}">
-      ${x.video ? `<a class="btn btn-secondary" href="${esc(x.video)}" target="_blank" rel="noopener">${ic('play')}Watch demo</a>` : ''}
+    <div class="sheet-actions one">
       <button class="btn btn-primary" type="button" onclick="addExercise('${esc(x.id)}');closeSheet()">${ic(replacingId ? 'swap' : 'plus')}${replacingId ? 'Use as swap' : 'Add to week'}</button>
-    </div>
-    ${x.video ? '' : '<p class="muted" style="font-size:12px;text-align:center;margin-top:10px">Video demo coming soon.</p>'}`);
+    </div>`);
 }
+/* ---------- demo + step-by-step guide (every exercise) ---------- */
+function ytId(u) { const m = String(u || '').match(/(?:shorts\/|[?&]v=|embed\/|youtu\.be\/)([\w-]{11})/); return m ? m[1] : null; }
+function demoHTML(x) {
+  const id = ytId(x.video);
+  if (!id) return `<a class="btn btn-secondary btn-block" href="https://www.youtube.com/results?search_query=${encodeURIComponent(x.name + ' exercise proper form')}" target="_blank" rel="noopener">${ic('play')}Find a demo on YouTube</a>`;
+  if (IS_ARTIFACT) return `<a class="btn btn-secondary btn-block" href="${esc(x.video)}" target="_blank" rel="noopener">${ic('play')}Watch demo</a>`;
+  const tall = /\/shorts\//.test(x.video);
+  return `<div class="demo ${tall ? 'tall' : ''}" data-yt="${esc(id)}"><button class="demo-play" type="button" aria-label="Play demo of ${esc(x.name)}" style="background-image:url('https://i.ytimg.com/vi/${esc(id)}/hqdefault.jpg')"><span class="demo-btn">${ic('play', 'ic-lg')}</span><span class="demo-cap">Play demo</span></button></div>
+    <a class="demo-link" href="${esc(x.video)}" target="_blank" rel="noopener">Video not playing? Open it in YouTube</a>`;
+}
+function guideHTML(x) {
+  const h = howToFor(x);
+  return `${demoHTML(x)}
+    ${h ? `<div class="howto"><strong>How to do it</strong><ol>${h.slice(0, 3).map(s => `<li>${esc(s)}</li>`).join('')}</ol><p class="howto-avoid">${ic('info', 'ic-sm')}<span><b>Avoid:</b> ${esc(h[3])}</span></p></div>` : ''}
+    ${x.cue ? `<div class="cue"><strong>Coach cue</strong>${esc(x.cue)}</div>` : ''}`;
+}
+// Guide for an exercise in a workout (no "add" button); custom exercises get a YouTube search
+function openDemo(item) {
+  const x = findExercise(item.exerciseId) || findExercise(item.name) || { name: item.name, video: item.video || '', cue: '' };
+  openSheet(x.name, guideHTML(x));
+}
+document.addEventListener('click', e => {
+  const b = e.target.closest('.demo-play'); if (!b) return;
+  const box = b.closest('.demo'), id = box && box.dataset.yt; if (!id) return;
+  box.innerHTML = `<iframe src="https://www.youtube-nocookie.com/embed/${encodeURIComponent(id)}?autoplay=1&playsinline=1&rel=0&modestbranding=1" title="Exercise demo" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>`;
+});
 function newLogItem(x, { sets = 3, reps = '8–12', date = defaultLogDate(), sessionLabel = '', sessionId = '' } = {}) {
   return { id: uid(), sessionId, exerciseId: x.id, name: x.name, group: x.group, muscle: x.muscle, movementType: x.movementType, video: x.video || '', date, sessionLabel, targetSets: sets, targetReps: reps, sets: Array.from({ length: sets }, () => ({ reps: '', weight: '' })), done: false, note: '' };
 }
@@ -2209,7 +2398,7 @@ function logHTML(x) {
       ${effortHTML(x)}
       <input class="input log-note" value="${esc(x.note || '')}" data-f="note" placeholder="Note for your coach (optional)">
       <div class="log-actions">
-        ${x.video ? `<a class="btn btn-secondary btn-xs" href="${esc(x.video)}" target="_blank" rel="noopener">${ic('play', 'ic-sm')}Demo</a>` : ''}
+        <button class="btn btn-secondary btn-xs" type="button" data-act="demo">${ic('play', 'ic-sm')}How to</button>
         <button class="btn btn-secondary btn-xs" type="button" data-act="swap">${ic('swap', 'ic-sm')}Replace</button>
         <select class="select" data-f="date" aria-label="Move to day">${days.map(d => { const k = dateKey(d); return `<option value="${k}" ${k === x.date ? 'selected' : ''}>${esc(fmtDay(d, { weekday: 'short', day: 'numeric' }))}</option>`; }).join('')}</select>
         <span class="spacer"></span>
@@ -2257,6 +2446,7 @@ $('sessionList').addEventListener('click', async e => {
   if (act === 'addset') { x.sets.push({ reps: '', weight: '' }); x.targetSets = x.sets.length; save(); renderWeek(); return; }
   if (act === 'delset') { if (x.sets.length > 1) { x.sets.splice(Number(actEl.dataset.i), 1); x.targetSets = x.sets.length; save(); renderWeek(); } return; }
   if (act === 'swap') { replaceEquip = 'any'; openReplaceSheet(x); return; }
+  if (act === 'demo') { openDemo(x); return; }
   if (act === 'effort') { x.effort = x.effort === actEl.dataset.v ? '' : actEl.dataset.v; save(); card.querySelectorAll('[data-act="effort"]').forEach(b => { const on = b.dataset.v === x.effort; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); }); return; }
   if (act === 'prog-use') { const pr = progressionFor(x); if (pr && pr.weight) { x.sets.forEach(s => { if (!String(s.weight).trim()) s.weight = String(pr.weight); }); x.progDecision = 'accepted'; save(); renderWeek(); toast(`Set to ${fmtW(pr.weight)}. Adjust any set if needed.`); } return; }
   if (act === 'prog-dismiss') { x.progDecision = 'dismissed'; save(); renderWeek(); return; }
@@ -2621,7 +2811,7 @@ function toast(msg, kind) {
    general food-composition references. Mixed dishes (mix:1) vary a lot by recipe and portion.
    PENDING REVIEW by a registered nutritionist-dietitian before they are treated as verified
    (see PRD §4.5 — DOST-FNRI data can replace these where licensing allows). */
-const FOOD_CATS = [['all', 'All'], ['rice', 'Rice & bread'], ['ulam', 'Ulam'], ['protein', 'Protein'], ['veg', 'Gulay'], ['fruit', 'Fruit'], ['dairy', 'Dairy'], ['snack', 'Snacks & drinks']];
+const FOOD_CATS = [['all', 'All'], ['rice', 'Rice, bread & noodles'], ['ulam', 'Ulam'], ['protein', 'Protein'], ['veg', 'Gulay'], ['fruit', 'Fruit'], ['dairy', 'Dairy'], ['fast', 'Fast food'], ['intl', 'Korean, Japanese & more'], ['merienda', 'Bakery & merienda'], ['snack', 'Snacks'], ['drink', 'Drinks']];
 const FOODS = [
   // Rice, bread, starches
   { id: 'rice', n: 'White rice (kanin)', a: 'kanin steamed rice', cat: 'rice', s: '1 cup cooked', g: 160, kcal: 205, p: 4.3, c: 45, f: 0.4 },
@@ -2700,10 +2890,296 @@ const FOODS = [
   { id: 'turon', n: 'Turon', a: 'banana lumpia', cat: 'snack', s: '1 piece', g: 90, kcal: 200, p: 1.5, c: 35, f: 7, mix: 1 },
   { id: 'fishball', n: 'Fishball with sauce', a: 'fish ball street food', cat: 'snack', s: '10 pieces', g: 100, kcal: 200, p: 8, c: 28, f: 6, mix: 1 },
   { id: 'chicharon', n: 'Chicharon', a: 'pork rinds', cat: 'snack', s: '1 small pack', g: 28, kcal: 152, p: 17, c: 0, f: 9 },
-  { id: 'softdrink', n: 'Softdrink (regular)', a: 'soda coke cola', cat: 'snack', s: '1 can (330 ml)', g: 330, kcal: 140, p: 0, c: 39, f: 0 },
-  { id: 'coffee3in1', n: '3-in-1 coffee', a: 'kape sachet', cat: 'snack', s: '1 sachet', g: 20, kcal: 90, p: 1, c: 16, f: 3 },
-  { id: 'blackcoffee', n: 'Black coffee', a: 'kape barako', cat: 'snack', s: '1 cup', g: 240, kcal: 2, p: 0.3, c: 0, f: 0 },
+  { id: 'softdrink', n: 'Softdrink (regular)', a: 'soda coke cola', cat: 'drink', s: '1 can (330 ml)', g: 330, kcal: 140, p: 0, c: 39, f: 0 },
+  { id: 'coffee3in1', n: '3-in-1 coffee', a: 'kape sachet', cat: 'drink', s: '1 sachet', g: 20, kcal: 90, p: 1, c: 16, f: 3 },
+  { id: 'blackcoffee', n: 'Black coffee', a: 'kape barako americano', cat: 'drink', s: '1 cup', g: 240, kcal: 2, p: 0.3, c: 0, f: 0 },
 ];
+/* More foods you can buy or order in the Philippines. Generic names; brand names are only search words
+   (values are typical servings, not official brand figures). PENDING REVIEW like the list above. */
+const MORE_FOODS = [
+  // Rice, bread, noodles
+  { id: 'javarice', n: 'Java rice', a: 'yellow rice', cat: 'rice', s: '1 cup', g: 170, kcal: 280, p: 5, c: 50, f: 6, mix: 1 },
+  { id: 'whitebread', n: 'White sliced bread', a: 'tasty loaf tinapay gardenia', cat: 'rice', s: '1 slice', g: 28, kcal: 75, p: 2.5, c: 14, f: 1 },
+  { id: 'potato', n: 'Potato, boiled', a: 'patatas', cat: 'rice', s: '1 medium', g: 150, kcal: 130, p: 3, c: 30, f: 0.2 },
+  { id: 'cassava', n: 'Cassava, boiled', a: 'kamoteng kahoy balinghoy', cat: 'rice', s: '1 cup', g: 140, kcal: 220, p: 2, c: 53, f: 0.4 },
+  { id: 'tortilla', n: 'Flour tortilla wrap', a: 'wrap tortilla', cat: 'rice', s: '1 piece (8")', g: 50, kcal: 150, p: 4, c: 25, f: 3.5 },
+  { id: 'cereal', n: 'Breakfast cereal (corn flakes type)', a: 'cornflakes koko krunch cereal', cat: 'rice', s: '1 cup', g: 30, kcal: 115, p: 2, c: 26, f: 0.5 },
+  { id: 'granola', n: 'Granola', a: 'granola muesli', cat: 'rice', s: '½ cup', g: 60, kcal: 270, p: 6, c: 38, f: 11 },
+  { id: 'instantcanton', n: 'Instant pancit canton', a: 'lucky me pancit canton instant noodles', cat: 'rice', s: '1 pack', g: 60, kcal: 300, p: 6, c: 40, f: 13 },
+  { id: 'instantnoodle', n: 'Instant noodle soup', a: 'lucky me nissin mami batchoy cup noodles', cat: 'rice', s: '1 pack', g: 55, kcal: 250, p: 5, c: 36, f: 9.5 },
+  { id: 'lomi', n: 'Lomi', a: 'lomi batangas noodle soup', cat: 'rice', s: '1 bowl', g: 400, kcal: 450, p: 20, c: 55, f: 16, mix: 1 },
+  { id: 'mami', n: 'Chicken mami', a: 'mami noodle soup', cat: 'rice', s: '1 bowl', g: 400, kcal: 320, p: 18, c: 40, f: 9, mix: 1 },
+  { id: 'batchoy', n: 'La Paz batchoy', a: 'batchoy noodle soup iloilo', cat: 'rice', s: '1 bowl', g: 400, kcal: 400, p: 22, c: 42, f: 15, mix: 1 },
+  { id: 'palabok', n: 'Pancit palabok', a: 'palabok luglug malabon', cat: 'rice', s: '1 plate', g: 250, kcal: 400, p: 15, c: 55, f: 13, mix: 1 },
+  { id: 'goto', n: 'Goto', a: 'beef tripe lugaw congee', cat: 'rice', s: '1 bowl', g: 350, kcal: 300, p: 14, c: 40, f: 9, mix: 1 },
+  { id: 'friedrice', n: 'Yang chow fried rice', a: 'chao fan fried rice chowking', cat: 'rice', s: '1 cup', g: 200, kcal: 350, p: 9, c: 50, f: 12, mix: 1 },
+
+  // More ulam
+  { id: 'bicolexpress', n: 'Bicol express', a: 'pork gata sili', cat: 'ulam', s: '1 serving', g: 150, kcal: 420, p: 18, c: 8, f: 35, mix: 1 },
+  { id: 'dinuguan', n: 'Dinuguan', a: 'pork blood stew chocolate meat', cat: 'ulam', s: '1 serving', g: 150, kcal: 300, p: 20, c: 6, f: 22, mix: 1 },
+  { id: 'kaldereta', n: 'Beef kaldereta', a: 'caldereta beef stew', cat: 'ulam', s: '1 serving', g: 200, kcal: 380, p: 25, c: 12, f: 26, mix: 1 },
+  { id: 'mechado', n: 'Beef mechado', a: 'mechado stew', cat: 'ulam', s: '1 serving', g: 200, kcal: 350, p: 24, c: 12, f: 22, mix: 1 },
+  { id: 'afritada', n: 'Chicken afritada', a: 'afritada tomato stew', cat: 'ulam', s: '1 serving', g: 200, kcal: 300, p: 24, c: 12, f: 17, mix: 1 },
+  { id: 'pochero', n: 'Pork pochero', a: 'puchero', cat: 'ulam', s: '1 bowl', g: 300, kcal: 320, p: 22, c: 20, f: 16, mix: 1 },
+  { id: 'bistek', n: 'Bistek tagalog', a: 'beefsteak toyo calamansi', cat: 'ulam', s: '1 serving', g: 150, kcal: 300, p: 26, c: 6, f: 19, mix: 1 },
+  { id: 'beefpares', n: 'Beef pares (no rice)', a: 'pares mami', cat: 'ulam', s: '1 bowl', g: 300, kcal: 450, p: 30, c: 20, f: 28, mix: 1 },
+  { id: 'chickencurry', n: 'Chicken curry (Pinoy style)', a: 'curry manok gata', cat: 'ulam', s: '1 serving', g: 200, kcal: 330, p: 24, c: 12, f: 21, mix: 1 },
+  { id: 'ginataangmanok', n: 'Ginataang manok', a: 'chicken coconut milk', cat: 'ulam', s: '1 serving', g: 200, kcal: 380, p: 24, c: 8, f: 28, mix: 1 },
+  { id: 'giniling', n: 'Pork giniling', a: 'picadillo ground pork', cat: 'ulam', s: '1 cup', g: 180, kcal: 330, p: 20, c: 10, f: 23, mix: 1 },
+  { id: 'embutido', n: 'Embutido', a: 'pork meatloaf', cat: 'ulam', s: '2 slices', g: 100, kcal: 260, p: 13, c: 10, f: 19, mix: 1 },
+  { id: 'crispypata', n: 'Crispy pata', a: 'fried pork knuckle', cat: 'ulam', s: '100 g', g: 100, kcal: 520, p: 22, c: 0, f: 47, mix: 1 },
+  { id: 'lechon', n: 'Lechon (roast pork)', a: 'litson baboy', cat: 'ulam', s: '100 g', g: 100, kcal: 450, p: 23, c: 0, f: 40, mix: 1 },
+  { id: 'inihawliempo', n: 'Inihaw na liempo', a: 'grilled pork belly', cat: 'ulam', s: '100 g', g: 100, kcal: 450, p: 20, c: 3, f: 40, mix: 1 },
+  { id: 'porkbbq', n: 'Pork barbecue', a: 'pork bbq stick inihaw', cat: 'ulam', s: '2 sticks', g: 120, kcal: 320, p: 22, c: 14, f: 19, mix: 1 },
+  { id: 'friedchickenhome', n: 'Fried chicken (homemade)', a: 'pritong manok', cat: 'ulam', s: '1 piece', g: 120, kcal: 300, p: 25, c: 6, f: 19, mix: 1 },
+  { id: 'butteredshrimp', n: 'Buttered garlic shrimp', a: 'hipon butter', cat: 'ulam', s: '1 serving', g: 150, kcal: 300, p: 26, c: 3, f: 20, mix: 1 },
+  { id: 'daingbangus', n: 'Daing na bangus, fried', a: 'milkfish fried', cat: 'ulam', s: '½ fish', g: 150, kcal: 320, p: 30, c: 0, f: 22, mix: 1 },
+  { id: 'relleno', n: 'Rellenong bangus', a: 'stuffed milkfish', cat: 'ulam', s: '1 slice', g: 150, kcal: 300, p: 22, c: 10, f: 19, mix: 1 },
+  { id: 'paksiw', n: 'Paksiw na isda', a: 'fish vinegar stew', cat: 'ulam', s: '1 serving', g: 150, kcal: 200, p: 24, c: 3, f: 10, mix: 1 },
+  { id: 'escabeche', n: 'Fish escabeche', a: 'sweet and sour fish', cat: 'ulam', s: '1 serving', g: 150, kcal: 280, p: 20, c: 18, f: 14, mix: 1 },
+  { id: 'sinigangbangus', n: 'Sinigang na bangus', a: 'milkfish sour soup', cat: 'ulam', s: '1 bowl', g: 350, kcal: 220, p: 22, c: 10, f: 10, mix: 1 },
+  { id: 'tinolangtahong', n: 'Tinolang tahong', a: 'mussel soup', cat: 'ulam', s: '1 bowl', g: 350, kcal: 180, p: 20, c: 10, f: 6, mix: 1 },
+  { id: 'adobongpusit', n: 'Adobong pusit', a: 'squid adobo', cat: 'ulam', s: '1 serving', g: 150, kcal: 250, p: 25, c: 6, f: 13, mix: 1 },
+  { id: 'lumpiasariwa', n: 'Lumpiang sariwa', a: 'fresh spring roll ubod', cat: 'ulam', s: '1 piece', g: 200, kcal: 250, p: 8, c: 30, f: 11, mix: 1 },
+
+  // More protein
+  { id: 'porkchop', n: 'Pork chop, fried', a: 'pork chop baboy', cat: 'protein', s: '100 g', g: 100, kcal: 290, p: 27, c: 0, f: 20 },
+  { id: 'porkloin', n: 'Pork tenderloin, lean', a: 'pork lomo', cat: 'protein', s: '100 g', g: 100, kcal: 145, p: 26, c: 0, f: 4 },
+  { id: 'groundbeef', n: 'Ground beef, cooked', a: 'giniling baka', cat: 'protein', s: '100 g', g: 100, kcal: 270, p: 26, c: 0, f: 18 },
+  { id: 'beeflean', n: 'Beef steak, lean', a: 'beef sirloin baka', cat: 'protein', s: '100 g', g: 100, kcal: 210, p: 30, c: 0, f: 10 },
+  { id: 'drumstick', n: 'Chicken drumstick, fried', a: 'manok pakpak hita', cat: 'protein', s: '1 piece', g: 75, kcal: 195, p: 16, c: 4, f: 12 },
+  { id: 'chickenliver', n: 'Chicken liver', a: 'atay manok', cat: 'protein', s: '100 g', g: 100, kcal: 170, p: 24, c: 1, f: 6.5 },
+  { id: 'salmon', n: 'Salmon, cooked', a: 'salmon fish', cat: 'protein', s: '100 g', g: 100, kcal: 210, p: 22, c: 0, f: 13 },
+  { id: 'squid', n: 'Squid, grilled', a: 'pusit inihaw', cat: 'protein', s: '100 g', g: 100, kcal: 150, p: 25, c: 3, f: 4 },
+  { id: 'crab', n: 'Crab meat, steamed', a: 'alimango alimasag', cat: 'protein', s: '100 g', g: 100, kcal: 100, p: 20, c: 0, f: 1.5 },
+  { id: 'tahong', n: 'Mussels (tahong), steamed', a: 'mussels', cat: 'protein', s: '100 g meat', g: 100, kcal: 170, p: 24, c: 7, f: 4.5 },
+  { id: 'tuyo', n: 'Tuyo, fried', a: 'dried fish daing', cat: 'protein', s: '3 pieces', g: 30, kcal: 120, p: 15, c: 0, f: 6.5 },
+  { id: 'tinapa', n: 'Tinapa (smoked fish)', a: 'smoked fish', cat: 'protein', s: '100 g', g: 100, kcal: 200, p: 25, c: 0, f: 11 },
+  { id: 'dilis', n: 'Dilis, fried', a: 'dried anchovies', cat: 'protein', s: '¼ cup', g: 20, kcal: 80, p: 11, c: 0, f: 4 },
+  { id: 'eggwhite', n: 'Egg white', a: 'egg white puti ng itlog', cat: 'protein', s: '1 large', g: 33, kcal: 17, p: 3.6, c: 0.2, f: 0.1 },
+  { id: 'saltedegg', n: 'Salted egg', a: 'itlog na maalat', cat: 'protein', s: '1 piece', g: 60, kcal: 110, p: 8, c: 1, f: 8 },
+  { id: 'balut', n: 'Balut', a: 'balut duck egg', cat: 'protein', s: '1 piece', g: 70, kcal: 190, p: 14, c: 2, f: 14 },
+  { id: 'luncheon', n: 'Luncheon meat', a: 'spam maling luncheon', cat: 'protein', s: '2 slices', g: 56, kcal: 180, p: 7, c: 2, f: 16 },
+  { id: 'skinless', n: 'Skinless longganisa', a: 'skinless sausage', cat: 'protein', s: '2 pieces', g: 80, kcal: 230, p: 10, c: 12, f: 15, mix: 1 },
+  { id: 'bacon', n: 'Bacon', a: 'bacon', cat: 'protein', s: '3 slices', g: 24, kcal: 130, p: 9, c: 0, f: 10 },
+  { id: 'ham', n: 'Ham slices', a: 'hamon sandwich ham', cat: 'protein', s: '2 slices', g: 50, kcal: 80, p: 9, c: 2, f: 4 },
+  { id: 'tunaoil', n: 'Tuna flakes in oil', a: 'century tuna flakes canned', cat: 'protein', s: '1 can (155 g)', g: 155, kcal: 290, p: 26, c: 3, f: 19 },
+  { id: 'beefloaf', n: 'Beef loaf (canned)', a: 'beef loaf canned', cat: 'protein', s: '½ can', g: 75, kcal: 150, p: 8, c: 8, f: 10 },
+  { id: 'vienna', n: 'Vienna sausage', a: 'vienna sausage canned', cat: 'protein', s: '4 pieces', g: 60, kcal: 150, p: 6, c: 2, f: 13 },
+  { id: 'nuggets', n: 'Chicken nuggets (frozen)', a: 'nuggets', cat: 'protein', s: '6 pieces', g: 100, kcal: 270, p: 14, c: 16, f: 17, mix: 1 },
+  { id: 'crabstick', n: 'Crab sticks (kani)', a: 'kani crabstick', cat: 'protein', s: '3 sticks', g: 60, kcal: 60, p: 5, c: 9, f: 0.5 },
+  { id: 'monggoplain', n: 'Mung beans (monggo), boiled', a: 'mongo beans', cat: 'protein', s: '1 cup', g: 200, kcal: 210, p: 14, c: 38, f: 0.8 },
+  { id: 'chickpeas', n: 'Chickpeas (garbanzos)', a: 'garbanzos', cat: 'protein', s: '1 cup', g: 160, kcal: 270, p: 15, c: 45, f: 4 },
+  { id: 'proteinbar', n: 'Protein bar', a: 'protein bar', cat: 'protein', s: '1 bar', g: 60, kcal: 220, p: 20, c: 22, f: 7 },
+
+  // More vegetables
+  { id: 'broccoli', n: 'Broccoli, steamed', a: 'brokoli', cat: 'veg', s: '1 cup', g: 90, kcal: 30, p: 2.5, c: 6, f: 0.3 },
+  { id: 'carrots', n: 'Carrots, boiled', a: 'karot', cat: 'veg', s: '1 cup', g: 130, kcal: 50, p: 1, c: 12, f: 0.3 },
+  { id: 'sitaw', n: 'String beans (sitaw), boiled', a: 'sitaw', cat: 'veg', s: '1 cup', g: 100, kcal: 45, p: 2.5, c: 9, f: 0.3 },
+  { id: 'okra', n: 'Okra, boiled', a: 'okra', cat: 'veg', s: '1 cup', g: 160, kcal: 35, p: 3, c: 7, f: 0.3 },
+  { id: 'talong', n: 'Eggplant (talong), grilled', a: 'talong inihaw', cat: 'veg', s: '1 cup', g: 100, kcal: 35, p: 1, c: 8, f: 0.2 },
+  { id: 'tortangtalong', n: 'Tortang talong', a: 'eggplant omelet', cat: 'veg', s: '1 piece', g: 120, kcal: 190, p: 8, c: 8, f: 14, mix: 1 },
+  { id: 'kalabasa', n: 'Squash (kalabasa), boiled', a: 'kalabasa', cat: 'veg', s: '1 cup', g: 200, kcal: 80, p: 2, c: 20, f: 0.2 },
+  { id: 'ginataanggulay', n: 'Ginataang kalabasa at sitaw', a: 'squash string beans coconut', cat: 'veg', s: '1 cup', g: 200, kcal: 200, p: 4, c: 16, f: 14, mix: 1 },
+  { id: 'laing', n: 'Laing', a: 'gabi leaves coconut', cat: 'veg', s: '1 cup', g: 150, kcal: 250, p: 5, c: 10, f: 22, mix: 1 },
+  { id: 'sayote', n: 'Ginisang sayote', a: 'chayote', cat: 'veg', s: '1 cup', g: 150, kcal: 80, p: 3, c: 8, f: 4, mix: 1 },
+  { id: 'repolyo', n: 'Ginisang repolyo', a: 'cabbage', cat: 'veg', s: '1 cup', g: 150, kcal: 90, p: 4, c: 8, f: 5, mix: 1 },
+  { id: 'malunggay', n: 'Malunggay leaves', a: 'moringa', cat: 'veg', s: '1 cup', g: 25, kcal: 16, p: 2, c: 2, f: 0.3 },
+  { id: 'kangkongsteamed', n: 'Kangkong, steamed', a: 'water spinach', cat: 'veg', s: '1 cup', g: 100, kcal: 20, p: 2.5, c: 3, f: 0.2 },
+  { id: 'cucumber', n: 'Cucumber (pipino)', a: 'pipino', cat: 'veg', s: '1 cup sliced', g: 120, kcal: 18, p: 0.8, c: 4, f: 0.1 },
+  { id: 'tomato', n: 'Tomato (kamatis)', a: 'kamatis', cat: 'veg', s: '1 medium', g: 120, kcal: 22, p: 1, c: 5, f: 0.2 },
+  { id: 'ensaladang', n: 'Ensaladang talong / kamatis', a: 'salad', cat: 'veg', s: '1 cup', g: 150, kcal: 60, p: 2, c: 10, f: 1, mix: 1 },
+  { id: 'greensalad', n: 'Green salad with dressing', a: 'lettuce salad', cat: 'veg', s: '1 bowl', g: 150, kcal: 150, p: 2, c: 8, f: 12, mix: 1 },
+  { id: 'atchara', n: 'Atchara', a: 'pickled papaya achara', cat: 'veg', s: '2 tbsp', g: 30, kcal: 30, p: 0.2, c: 7, f: 0 },
+
+  // More fruit
+  { id: 'pineapple', n: 'Pineapple (pinya)', a: 'pinya', cat: 'fruit', s: '1 cup', g: 165, kcal: 82, p: 0.9, c: 22, f: 0.2 },
+  { id: 'guava', n: 'Guava (bayabas)', a: 'bayabas', cat: 'fruit', s: '1 piece', g: 55, kcal: 37, p: 1.4, c: 8, f: 0.5 },
+  { id: 'orange', n: 'Orange / dalandan', a: 'dalandan kahel ponkan', cat: 'fruit', s: '1 medium', g: 130, kcal: 62, p: 1.2, c: 15, f: 0.2 },
+  { id: 'grapes', n: 'Grapes (ubas)', a: 'ubas', cat: 'fruit', s: '1 cup', g: 150, kcal: 104, p: 1, c: 27, f: 0.2 },
+  { id: 'lanzones', n: 'Lanzones', a: 'lansones', cat: 'fruit', s: '1 cup', g: 150, kcal: 86, p: 1, c: 22, f: 0.2 },
+  { id: 'rambutan', n: 'Rambutan', a: 'rambutan', cat: 'fruit', s: '5 pieces', g: 100, kcal: 82, p: 0.9, c: 21, f: 0.2 },
+  { id: 'chico', n: 'Chico', a: 'sapodilla', cat: 'fruit', s: '1 piece', g: 100, kcal: 83, p: 0.4, c: 20, f: 1.1 },
+  { id: 'atis', n: 'Atis', a: 'sugar apple', cat: 'fruit', s: '1 piece', g: 150, kcal: 140, p: 3, c: 35, f: 0.5 },
+  { id: 'mangosteen', n: 'Mangosteen', a: 'manggustin', cat: 'fruit', s: '5 pieces', g: 100, kcal: 73, p: 0.4, c: 18, f: 0.6 },
+  { id: 'durian', n: 'Durian', a: 'durian davao', cat: 'fruit', s: '100 g', g: 100, kcal: 147, p: 1.5, c: 27, f: 5.3 },
+  { id: 'langka', n: 'Jackfruit (langka), ripe', a: 'langka', cat: 'fruit', s: '1 cup', g: 165, kcal: 157, p: 2.8, c: 38, f: 1 },
+  { id: 'avocado', n: 'Avocado', a: 'abokado', cat: 'fruit', s: '½ fruit', g: 100, kcal: 160, p: 2, c: 9, f: 15 },
+  { id: 'bukomeat', n: 'Young coconut (buko) meat', a: 'buko coconut', cat: 'fruit', s: '1 cup', g: 100, kcal: 120, p: 1, c: 6, f: 10 },
+  { id: 'pomelo', n: 'Pomelo (suha)', a: 'suha', cat: 'fruit', s: '1 cup', g: 190, kcal: 72, p: 1.5, c: 18, f: 0.1 },
+  { id: 'strawberry', n: 'Strawberries', a: 'strawberry baguio', cat: 'fruit', s: '1 cup', g: 150, kcal: 48, p: 1, c: 11.5, f: 0.5 },
+  { id: 'pear', n: 'Pear (peras)', a: 'peras', cat: 'fruit', s: '1 medium', g: 180, kcal: 100, p: 0.6, c: 27, f: 0.2 },
+  { id: 'melon', n: 'Melon', a: 'cantaloupe', cat: 'fruit', s: '1 cup', g: 160, kcal: 55, p: 1.3, c: 13, f: 0.3 },
+  { id: 'driedmango', n: 'Dried mango', a: 'dried mangoes cebu', cat: 'fruit', s: '6 pieces', g: 40, kcal: 140, p: 0.5, c: 35, f: 0.3 },
+
+  // More dairy
+  { id: 'evap', n: 'Evaporated milk', a: 'evap alaska', cat: 'dairy', s: '2 tbsp', g: 30, kcal: 40, p: 2, c: 3, f: 2.3 },
+  { id: 'condensed', n: 'Condensed milk', a: 'condensada', cat: 'dairy', s: '1 tbsp', g: 20, kcal: 65, p: 1.6, c: 11, f: 1.7 },
+  { id: 'powdermilk', n: 'Powdered milk (full cream)', a: 'bear brand nido birch tree powdered', cat: 'dairy', s: '1 glass (32 g powder)', g: 32, kcal: 160, p: 8, c: 12, f: 8.5 },
+  { id: 'yogurtflavored', n: 'Flavored yogurt', a: 'yoghurt fruit', cat: 'dairy', s: '1 cup (125 g)', g: 125, kcal: 120, p: 4, c: 20, f: 2.5 },
+  { id: 'cheddar', n: 'Cheddar / quick-melt cheese', a: 'eden keso cheese', cat: 'dairy', s: '30 g', g: 30, kcal: 110, p: 6, c: 2, f: 9 },
+  { id: 'kesongputi', n: 'Kesong puti', a: 'white cheese carabao', cat: 'dairy', s: '50 g', g: 50, kcal: 75, p: 6, c: 1.5, f: 5 },
+  { id: 'butter', n: 'Butter / margarine', a: 'butter margarine star', cat: 'dairy', s: '1 tbsp', g: 14, kcal: 100, p: 0.1, c: 0, f: 11 },
+
+  // Fast food (generic; brand names are search words only)
+  { id: 'ff-chicken', n: 'Fried chicken, fast-food (1 pc)', a: 'chickenjoy jollibee mcdo mcdonalds kfc chicken', cat: 'fast', s: '1 piece', g: 120, kcal: 320, p: 24, c: 10, f: 20, mix: 1 },
+  { id: 'ff-chickenmeal', n: 'Fried chicken with rice (1 pc meal)', a: 'chickenjoy c1 meal mcdo chicken rice kfc', cat: 'fast', s: '1 meal', g: 300, kcal: 580, p: 28, c: 62, f: 24, mix: 1 },
+  { id: 'ff-burgersteak', n: 'Burger steak with rice', a: 'jollibee burger steak', cat: 'fast', s: '1 meal', g: 250, kcal: 450, p: 17, c: 58, f: 17, mix: 1 },
+  { id: 'ff-spaghetti', n: 'Sweet-style spaghetti, fast-food', a: 'jolly spaghetti mcspaghetti', cat: 'fast', s: '1 serving', g: 250, kcal: 400, p: 14, c: 58, f: 12, mix: 1 },
+  { id: 'ff-cheeseburger', n: 'Cheeseburger, regular', a: 'yumburger mcdo cheeseburger burger', cat: 'fast', s: '1 piece', g: 120, kcal: 300, p: 15, c: 33, f: 12, mix: 1 },
+  { id: 'ff-bigburger', n: 'Double / large burger', a: 'big mac champ quarter pounder whopper', cat: 'fast', s: '1 piece', g: 220, kcal: 540, p: 26, c: 45, f: 28, mix: 1 },
+  { id: 'ff-chickensandwich', n: 'Crispy chicken sandwich', a: 'mcchicken chicken burger', cat: 'fast', s: '1 piece', g: 180, kcal: 450, p: 20, c: 45, f: 21, mix: 1 },
+  { id: 'ff-fishsandwich', n: 'Fish fillet sandwich', a: 'filet o fish', cat: 'fast', s: '1 piece', g: 140, kcal: 380, p: 15, c: 38, f: 18, mix: 1 },
+  { id: 'ff-friesm', n: 'French fries, medium', a: 'fries mcdo jollibee', cat: 'fast', s: '1 medium', g: 115, kcal: 340, p: 4, c: 44, f: 16 },
+  { id: 'ff-friesl', n: 'French fries, large', a: 'fries large', cat: 'fast', s: '1 large', g: 150, kcal: 450, p: 5, c: 58, f: 22 },
+  { id: 'ff-nuggets', n: 'Chicken nuggets, fast-food', a: 'mcnuggets nuggets', cat: 'fast', s: '6 pieces', g: 100, kcal: 270, p: 14, c: 16, f: 17, mix: 1 },
+  { id: 'ff-breakfast', n: 'Rice breakfast meal (longganisa/tapa, egg)', a: 'longsilog tapsilog breakfast meal mcdo jollibee', cat: 'fast', s: '1 meal', g: 300, kcal: 600, p: 25, c: 60, f: 28, mix: 1 },
+  { id: 'ff-hotcakes', n: 'Pancakes with syrup and butter', a: 'hotcakes pancake breakfast', cat: 'fast', s: '3 pieces', g: 220, kcal: 520, p: 9, c: 90, f: 14, mix: 1 },
+  { id: 'ff-eggmuffin', n: 'Egg muffin sandwich', a: 'egg mcmuffin breakfast sandwich', cat: 'fast', s: '1 piece', g: 140, kcal: 300, p: 17, c: 30, f: 12, mix: 1 },
+  { id: 'ff-hashbrown', n: 'Hash brown', a: 'hashbrown', cat: 'fast', s: '1 piece', g: 55, kcal: 150, p: 1.5, c: 15, f: 9 },
+  { id: 'ff-pie', n: 'Fried fruit pie', a: 'peach mango pie apple pie tuna pie', cat: 'fast', s: '1 piece', g: 80, kcal: 250, p: 2, c: 32, f: 13 },
+  { id: 'ff-sundae', n: 'Soft-serve sundae', a: 'sundae ice cream mcflurry', cat: 'fast', s: '1 cup', g: 150, kcal: 280, p: 6, c: 45, f: 8 },
+  { id: 'ff-float', n: 'Soda float', a: 'coke float mcfloat', cat: 'fast', s: '1 medium', g: 400, kcal: 230, p: 2, c: 42, f: 6 },
+  { id: 'ff-inasalmeal', n: 'Chicken inasal meal with rice', a: 'mang inasal pm1 chicken inasal', cat: 'fast', s: '1 meal (1 pc + rice)', g: 320, kcal: 560, p: 36, c: 55, f: 20, mix: 1 },
+  { id: 'ff-siomai', n: 'Pork siomai, steamed', a: 'siomai chowking siomai house', cat: 'fast', s: '4 pieces', g: 100, kcal: 230, p: 11, c: 14, f: 14, mix: 1 },
+  { id: 'ff-siopao', n: 'Siopao (asado or bola-bola)', a: 'siopao asado bola', cat: 'fast', s: '1 piece', g: 120, kcal: 300, p: 10, c: 48, f: 7, mix: 1 },
+  { id: 'ff-pizza', n: 'Pizza, regular crust', a: 'greenwich shakeys pizza hut yellow cab', cat: 'fast', s: '1 slice', g: 110, kcal: 290, p: 12, c: 33, f: 12, mix: 1 },
+  { id: 'ff-pizzathin', n: 'Pizza, thin crust', a: 'shakeys thin crust pizza', cat: 'fast', s: '1 slice', g: 80, kcal: 210, p: 9, c: 22, f: 10, mix: 1 },
+  { id: 'ff-lasagna', n: 'Baked lasagna', a: 'greenwich lasagna', cat: 'fast', s: '1 serving', g: 250, kcal: 420, p: 20, c: 35, f: 22, mix: 1 },
+  { id: 'ff-carbonara', n: 'Creamy carbonara', a: 'carbonara pasta', cat: 'fast', s: '1 serving', g: 250, kcal: 520, p: 16, c: 55, f: 26, mix: 1 },
+  { id: 'ff-shawarma', n: 'Shawarma wrap', a: 'shawarma', cat: 'fast', s: '1 wrap', g: 250, kcal: 500, p: 25, c: 45, f: 24, mix: 1 },
+  { id: 'ff-shawarmarice', n: 'Shawarma rice', a: 'shawarma rice', cat: 'fast', s: '1 serving', g: 350, kcal: 650, p: 28, c: 75, f: 26, mix: 1 },
+  { id: 'ff-wings', n: 'Chicken wings, sauced', a: 'buffalo wings bonchon', cat: 'fast', s: '6 pieces', g: 180, kcal: 500, p: 40, c: 8, f: 34, mix: 1 },
+  { id: 'ff-koreanchicken', n: 'Korean fried chicken', a: 'bonchon korean chicken soy garlic', cat: 'fast', s: '2 pieces', g: 150, kcal: 450, p: 27, c: 22, f: 28, mix: 1 },
+  { id: 'ff-ricebowl', n: 'Chicken rice bowl (teriyaki style)', a: 'rice bowl teriyaki', cat: 'fast', s: '1 bowl', g: 350, kcal: 550, p: 28, c: 75, f: 14, mix: 1 },
+
+  // International
+  { id: 'samgyup', n: 'Samgyupsal (grilled pork belly)', a: 'samgyeopsal unli samgyup korean bbq', cat: 'intl', s: '100 g', g: 100, kcal: 500, p: 17, c: 0, f: 48 },
+  { id: 'bulgogi', n: 'Beef bulgogi', a: 'korean beef', cat: 'intl', s: '1 serving', g: 150, kcal: 300, p: 26, c: 12, f: 16, mix: 1 },
+  { id: 'kimchi', n: 'Kimchi', a: 'korean kimchi', cat: 'intl', s: '½ cup', g: 75, kcal: 15, p: 1, c: 2.5, f: 0.4 },
+  { id: 'bibimbap', n: 'Bibimbap', a: 'korean rice bowl', cat: 'intl', s: '1 bowl', g: 450, kcal: 560, p: 24, c: 80, f: 15, mix: 1 },
+  { id: 'tteokbokki', n: 'Tteokbokki', a: 'rice cake spicy korean', cat: 'intl', s: '1 cup', g: 200, kcal: 380, p: 8, c: 75, f: 4, mix: 1 },
+  { id: 'kimbap', n: 'Kimbap', a: 'gimbap korean roll', cat: 'intl', s: '8 pieces', g: 200, kcal: 320, p: 10, c: 55, f: 7, mix: 1 },
+  { id: 'ramyeon', n: 'Korean instant ramyeon', a: 'shin ramyun buldak samyang', cat: 'intl', s: '1 pack', g: 120, kcal: 500, p: 10, c: 80, f: 16 },
+  { id: 'japchae', n: 'Japchae', a: 'korean glass noodles', cat: 'intl', s: '1 cup', g: 150, kcal: 250, p: 6, c: 40, f: 7, mix: 1 },
+  { id: 'corndog', n: 'Korean corn dog', a: 'corndog', cat: 'intl', s: '1 piece', g: 150, kcal: 400, p: 10, c: 45, f: 20, mix: 1 },
+  { id: 'maki', n: 'California maki', a: 'sushi maki roll', cat: 'intl', s: '8 pieces', g: 250, kcal: 360, p: 9, c: 60, f: 9, mix: 1 },
+  { id: 'nigiri', n: 'Salmon nigiri', a: 'sushi salmon', cat: 'intl', s: '2 pieces', g: 70, kcal: 120, p: 6, c: 16, f: 3 },
+  { id: 'sashimi', n: 'Salmon sashimi', a: 'sashimi raw salmon', cat: 'intl', s: '100 g', g: 100, kcal: 208, p: 20, c: 0, f: 13 },
+  { id: 'ramen', n: 'Ramen (tonkotsu)', a: 'ramen japanese noodle soup', cat: 'intl', s: '1 bowl', g: 600, kcal: 700, p: 30, c: 80, f: 28, mix: 1 },
+  { id: 'katsudon', n: 'Katsudon', a: 'pork cutlet rice bowl', cat: 'intl', s: '1 bowl', g: 450, kcal: 800, p: 32, c: 95, f: 30, mix: 1 },
+  { id: 'tonkatsu', n: 'Tonkatsu (no rice)', a: 'breaded pork cutlet', cat: 'intl', s: '1 cutlet', g: 150, kcal: 420, p: 26, c: 18, f: 27, mix: 1 },
+  { id: 'gyudon', n: 'Gyudon (beef bowl)', a: 'beef rice bowl yoshinoya', cat: 'intl', s: '1 bowl', g: 400, kcal: 650, p: 25, c: 90, f: 20, mix: 1 },
+  { id: 'teriyaki', n: 'Chicken teriyaki (no rice)', a: 'teriyaki chicken', cat: 'intl', s: '1 serving', g: 150, kcal: 280, p: 28, c: 12, f: 13, mix: 1 },
+  { id: 'gyoza', n: 'Gyoza / dumplings', a: 'gyoza potsticker dumpling', cat: 'intl', s: '5 pieces', g: 100, kcal: 230, p: 9, c: 22, f: 12, mix: 1 },
+  { id: 'tempura', n: 'Shrimp tempura', a: 'ebi tempura', cat: 'intl', s: '4 pieces', g: 100, kcal: 250, p: 12, c: 18, f: 14, mix: 1 },
+  { id: 'onigiri', n: 'Onigiri (rice ball)', a: 'onigiri 7-eleven ministop rice ball', cat: 'intl', s: '1 piece', g: 110, kcal: 180, p: 4, c: 38, f: 1.5, mix: 1 },
+  { id: 'miso', n: 'Miso soup', a: 'miso', cat: 'intl', s: '1 bowl', g: 240, kcal: 40, p: 3, c: 5, f: 1.3 },
+  { id: 'takoyaki', n: 'Takoyaki', a: 'octopus balls', cat: 'intl', s: '6 pieces', g: 150, kcal: 300, p: 10, c: 35, f: 13, mix: 1 },
+  { id: 'udon', n: 'Udon noodle soup', a: 'udon', cat: 'intl', s: '1 bowl', g: 500, kcal: 400, p: 15, c: 70, f: 5, mix: 1 },
+  { id: 'sweetsour', n: 'Sweet and sour pork', a: 'chinese sweet sour', cat: 'intl', s: '1 serving', g: 150, kcal: 370, p: 17, c: 30, f: 20, mix: 1 },
+  { id: 'beefbroccoli', n: 'Beef with broccoli', a: 'chinese beef brocolli', cat: 'intl', s: '1 cup', g: 200, kcal: 280, p: 22, c: 12, f: 16, mix: 1 },
+  { id: 'hakaw', n: 'Hakaw (shrimp dumplings)', a: 'dimsum har gow', cat: 'intl', s: '4 pieces', g: 100, kcal: 180, p: 8, c: 22, f: 6, mix: 1 },
+  { id: 'pho', n: 'Beef pho', a: 'vietnamese noodle soup', cat: 'intl', s: '1 bowl', g: 600, kcal: 450, p: 30, c: 55, f: 10, mix: 1 },
+  { id: 'padthai', n: 'Pad thai', a: 'thai noodles', cat: 'intl', s: '1 plate', g: 300, kcal: 550, p: 20, c: 70, f: 20, mix: 1 },
+  { id: 'tikka', n: 'Chicken tikka masala', a: 'indian curry', cat: 'intl', s: '1 cup', g: 240, kcal: 380, p: 28, c: 12, f: 24, mix: 1 },
+  { id: 'naan', n: 'Naan bread', a: 'naan indian bread', cat: 'intl', s: '1 piece', g: 90, kcal: 260, p: 8, c: 45, f: 5 },
+  { id: 'caesar', n: 'Caesar salad', a: 'salad', cat: 'intl', s: '1 bowl', g: 200, kcal: 360, p: 10, c: 14, f: 30, mix: 1 },
+  { id: 'chickensalad', n: 'Grilled chicken salad', a: 'salad chicken', cat: 'intl', s: '1 bowl', g: 300, kcal: 300, p: 30, c: 12, f: 15, mix: 1 },
+  { id: 'steak', n: 'Steak (sirloin/ribeye)', a: 'steak beef', cat: 'intl', s: '200 g', g: 200, kcal: 500, p: 52, c: 0, f: 32 },
+  { id: 'mashed', n: 'Mashed potato', a: 'mashed potatoes gravy', cat: 'intl', s: '1 cup', g: 210, kcal: 210, p: 4, c: 35, f: 7, mix: 1 },
+  { id: 'bakedmac', n: 'Baked macaroni', a: 'baked mac', cat: 'intl', s: '1 serving', g: 250, kcal: 420, p: 17, c: 45, f: 19, mix: 1 },
+  { id: 'aglioolio', n: 'Aglio olio', a: 'pasta garlic oil', cat: 'intl', s: '1 plate', g: 250, kcal: 450, p: 12, c: 60, f: 18, mix: 1 },
+  { id: 'bolognese', n: 'Pasta with meat sauce', a: 'bolognese spaghetti', cat: 'intl', s: '1 plate', g: 300, kcal: 450, p: 20, c: 65, f: 12, mix: 1 },
+  { id: 'clubhouse', n: 'Clubhouse sandwich', a: 'club sandwich', cat: 'intl', s: '1 sandwich', g: 250, kcal: 590, p: 30, c: 50, f: 30, mix: 1 },
+  { id: 'tunasandwich', n: 'Tuna sandwich', a: 'tuna sandwich', cat: 'intl', s: '1 piece', g: 150, kcal: 330, p: 16, c: 32, f: 15, mix: 1 },
+  { id: 'eggsandwich', n: 'Egg sandwich', a: 'egg sandwich', cat: 'intl', s: '1 piece', g: 130, kcal: 300, p: 11, c: 28, f: 16, mix: 1 },
+  { id: 'burritobowl', n: 'Burrito / burrito bowl', a: 'burrito mexican', cat: 'intl', s: '1 serving', g: 450, kcal: 650, p: 40, c: 75, f: 20, mix: 1 },
+  { id: 'tacos', n: 'Tacos', a: 'taco mexican', cat: 'intl', s: '2 pieces', g: 200, kcal: 400, p: 20, c: 30, f: 22, mix: 1 },
+  { id: 'hotdogsandwich', n: 'Hotdog sandwich', a: 'hotdog bun', cat: 'intl', s: '1 piece', g: 120, kcal: 300, p: 10, c: 25, f: 17, mix: 1 },
+  { id: 'waffle', n: 'Waffle', a: 'waffle', cat: 'intl', s: '1 piece', g: 75, kcal: 220, p: 6, c: 25, f: 11 },
+
+  // Bakery & merienda
+  { id: 'spanishbread', n: 'Spanish bread', a: 'tinapay bakery', cat: 'merienda', s: '1 piece', g: 50, kcal: 180, p: 4, c: 28, f: 6 },
+  { id: 'ensaymada', n: 'Ensaymada', a: 'ensaimada', cat: 'merienda', s: '1 piece', g: 80, kcal: 330, p: 7, c: 40, f: 16 },
+  { id: 'monay', n: 'Monay', a: 'tinapay', cat: 'merienda', s: '1 piece', g: 60, kcal: 190, p: 5, c: 35, f: 3 },
+  { id: 'pandecoco', n: 'Pan de coco', a: 'coconut bread', cat: 'merienda', s: '1 piece', g: 60, kcal: 210, p: 4, c: 35, f: 6 },
+  { id: 'ubepandesal', n: 'Ube cheese pandesal', a: 'ube pandesal', cat: 'merienda', s: '1 piece', g: 50, kcal: 170, p: 5, c: 27, f: 5 },
+  { id: 'cheesebread', n: 'Cheese bread / cheese roll', a: 'tinapay keso', cat: 'merienda', s: '1 piece', g: 50, kcal: 190, p: 4, c: 27, f: 7 },
+  { id: 'hopia', n: 'Hopia', a: 'hopia mongo ube baboy', cat: 'merienda', s: '1 piece', g: 50, kcal: 190, p: 4, c: 30, f: 6 },
+  { id: 'mamon', n: 'Mamon', a: 'sponge cake goldilocks', cat: 'merienda', s: '1 piece', g: 45, kcal: 160, p: 3, c: 22, f: 7 },
+  { id: 'puto', n: 'Puto', a: 'puto cheese rice cake', cat: 'merienda', s: '2 pieces', g: 60, kcal: 150, p: 3, c: 32, f: 1 },
+  { id: 'kutsinta', n: 'Kutsinta', a: 'cuchinta', cat: 'merienda', s: '2 pieces', g: 80, kcal: 150, p: 1, c: 36, f: 0.3 },
+  { id: 'bibingka', n: 'Bibingka', a: 'rice cake christmas', cat: 'merienda', s: '1 piece', g: 150, kcal: 400, p: 8, c: 60, f: 14, mix: 1 },
+  { id: 'putobumbong', n: 'Puto bumbong', a: 'purple rice christmas', cat: 'merienda', s: '1 serving', g: 120, kcal: 300, p: 4, c: 58, f: 6, mix: 1 },
+  { id: 'suman', n: 'Suman', a: 'suman sa ibos latik', cat: 'merienda', s: '1 piece', g: 100, kcal: 200, p: 3, c: 42, f: 2 },
+  { id: 'biko', n: 'Biko', a: 'sticky rice cake latik', cat: 'merienda', s: '1 slice', g: 100, kcal: 280, p: 3, c: 55, f: 6 },
+  { id: 'palitaw', n: 'Palitaw', a: 'rice cake coconut', cat: 'merienda', s: '3 pieces', g: 90, kcal: 210, p: 2, c: 40, f: 5 },
+  { id: 'maja', n: 'Maja blanca', a: 'coconut pudding', cat: 'merienda', s: '1 slice', g: 100, kcal: 200, p: 2, c: 32, f: 8 },
+  { id: 'lecheflan', n: 'Leche flan', a: 'flan caramel custard', cat: 'merienda', s: '1 slice', g: 80, kcal: 240, p: 6, c: 32, f: 10 },
+  { id: 'halohalo', n: 'Halo-halo', a: 'halo halo dessert', cat: 'merienda', s: '1 glass', g: 400, kcal: 450, p: 8, c: 85, f: 10, mix: 1 },
+  { id: 'ubehalaya', n: 'Ube halaya', a: 'ube jam', cat: 'merienda', s: '2 tbsp', g: 50, kcal: 140, p: 2, c: 25, f: 4 },
+  { id: 'bukopie', n: 'Buko pie', a: 'coconut pie', cat: 'merienda', s: '1 slice', g: 100, kcal: 320, p: 4, c: 40, f: 16 },
+  { id: 'eggpie', n: 'Egg pie', a: 'custard pie', cat: 'merienda', s: '1 slice', g: 100, kcal: 280, p: 7, c: 33, f: 13 },
+  { id: 'champorado', n: 'Champorado', a: 'chocolate rice porridge tablea', cat: 'merienda', s: '1 bowl', g: 250, kcal: 300, p: 6, c: 58, f: 5, mix: 1 },
+  { id: 'ginataan', n: 'Ginataang bilo-bilo', a: 'ginataan halo halo coconut', cat: 'merienda', s: '1 cup', g: 250, kcal: 350, p: 4, c: 55, f: 13, mix: 1 },
+  { id: 'kamotecue', n: 'Kamote cue', a: 'camote cue', cat: 'merienda', s: '1 stick', g: 120, kcal: 260, p: 2, c: 50, f: 6, mix: 1 },
+  { id: 'maruya', n: 'Maruya', a: 'banana fritter', cat: 'merienda', s: '1 piece', g: 80, kcal: 200, p: 2, c: 30, f: 8, mix: 1 },
+  { id: 'cassavacake', n: 'Cassava cake', a: 'kakanin', cat: 'merienda', s: '1 slice', g: 100, kcal: 260, p: 3, c: 42, f: 9 },
+  { id: 'polvoron', n: 'Polvoron', a: 'polvoron', cat: 'merienda', s: '2 pieces', g: 30, kcal: 150, p: 3, c: 18, f: 7 },
+  { id: 'empanada', n: 'Empanada', a: 'ilocos empanada', cat: 'merienda', s: '1 piece', g: 100, kcal: 300, p: 9, c: 30, f: 16, mix: 1 },
+  { id: 'donut', n: 'Donut, glazed', a: 'dunkin krispy kreme doughnut', cat: 'merienda', s: '1 piece', g: 60, kcal: 240, p: 3, c: 27, f: 13 },
+  { id: 'cake', n: 'Chocolate cake', a: 'cake red ribbon goldilocks', cat: 'merienda', s: '1 slice', g: 100, kcal: 370, p: 4, c: 50, f: 17 },
+  { id: 'brownie', n: 'Brownie', a: 'brownies', cat: 'merienda', s: '1 piece', g: 50, kcal: 220, p: 3, c: 28, f: 11 },
+  { id: 'croissant', n: 'Croissant', a: 'croissant', cat: 'merienda', s: '1 piece', g: 60, kcal: 250, p: 5, c: 26, f: 14 },
+  { id: 'muffin', n: 'Muffin', a: 'blueberry chocolate muffin', cat: 'merienda', s: '1 piece', g: 110, kcal: 380, p: 5, c: 55, f: 16 },
+  { id: 'bananabread', n: 'Banana bread', a: 'banana loaf', cat: 'merienda', s: '1 slice', g: 70, kcal: 230, p: 3, c: 35, f: 8 },
+  { id: 'cinnamonroll', n: 'Cinnamon roll', a: 'cinnabon', cat: 'merienda', s: '1 piece', g: 120, kcal: 450, p: 7, c: 63, f: 18 },
+
+  // Snacks
+  { id: 'crackers', n: 'Crackers, plain', a: 'skyflakes fita crackers biskwit', cat: 'snack', s: '1 pack', g: 25, kcal: 110, p: 2.5, c: 17, f: 3.5 },
+  { id: 'potatochips', n: 'Potato chips', a: 'piattos lays chips', cat: 'snack', s: '1 small pack', g: 30, kcal: 160, p: 2, c: 15, f: 10 },
+  { id: 'cornchips', n: 'Corn / flavored chips', a: 'chippy nova clover v-cut', cat: 'snack', s: '1 small pack', g: 30, kcal: 150, p: 2, c: 18, f: 8 },
+  { id: 'chocobar', n: 'Chocolate bar', a: 'cadbury kitkat snickers chocolate', cat: 'snack', s: '1 bar', g: 45, kcal: 230, p: 3, c: 26, f: 13 },
+  { id: 'cookies', n: 'Sandwich cookies', a: 'oreo cream-o cookies', cat: 'snack', s: '3 cookies', g: 30, kcal: 150, p: 2, c: 20, f: 7 },
+  { id: 'wafer', n: 'Wafer', a: 'rebisco wafer', cat: 'snack', s: '1 pack', g: 30, kcal: 150, p: 1.5, c: 20, f: 7 },
+  { id: 'icecream', n: 'Ice cream', a: 'selecta magnolia sorbetes dirty ice cream', cat: 'snack', s: '½ cup', g: 66, kcal: 140, p: 2.5, c: 16, f: 7 },
+  { id: 'popcorn', n: 'Popcorn, buttered', a: 'popcorn sine', cat: 'snack', s: '3 cups', g: 35, kcal: 180, p: 2, c: 18, f: 11 },
+  { id: 'mixednuts', n: 'Mixed nuts', a: 'nuts cashew kasoy almonds', cat: 'snack', s: '¼ cup', g: 35, kcal: 200, p: 6, c: 7, f: 18 },
+  { id: 'granolabar', n: 'Granola bar', a: 'cereal bar', cat: 'snack', s: '1 bar', g: 35, kcal: 150, p: 3, c: 22, f: 6 },
+  { id: 'kropek', n: 'Kropek (fish crackers)', a: 'fish crackers', cat: 'snack', s: '1 cup', g: 30, kcal: 150, p: 2, c: 20, f: 7 },
+  { id: 'bananachips', n: 'Banana chips', a: 'banana chips', cat: 'snack', s: '½ cup', g: 40, kcal: 210, p: 1, c: 24, f: 13 },
+  { id: 'kikiam', n: 'Kikiam / squid balls', a: 'squidball street food', cat: 'snack', s: '10 pieces', g: 100, kcal: 210, p: 8, c: 25, f: 8, mix: 1 },
+  { id: 'kwekkwek', n: 'Kwek-kwek / tokneneng', a: 'quail egg orange batter', cat: 'snack', s: '5 pieces', g: 100, kcal: 250, p: 8, c: 18, f: 16, mix: 1 },
+  { id: 'isaw', n: 'Isaw (grilled intestines)', a: 'isaw manok street food', cat: 'snack', s: '3 sticks', g: 60, kcal: 150, p: 12, c: 6, f: 9, mix: 1 },
+  { id: 'calamares', n: 'Calamares', a: 'fried squid rings', cat: 'snack', s: '1 serving', g: 100, kcal: 300, p: 14, c: 20, f: 18, mix: 1 },
+  { id: 'okoy', n: 'Okoy', a: 'shrimp fritter ukoy', cat: 'snack', s: '1 piece', g: 80, kcal: 200, p: 6, c: 18, f: 12, mix: 1 },
+  { id: 'cornincup', n: 'Corn in a cup', a: 'corn butter cheese', cat: 'snack', s: '1 cup', g: 150, kcal: 200, p: 4, c: 30, f: 8, mix: 1 },
+  { id: 'cheesesticks', n: 'Cheese sticks', a: 'cheese lumpia', cat: 'snack', s: '5 pieces', g: 100, kcal: 300, p: 8, c: 28, f: 18, mix: 1 },
+
+  // Drinks
+  { id: 'milktea', n: 'Milk tea with pearls', a: 'boba milktea macao gong cha chatime', cat: 'drink', s: '1 large (500 ml)', g: 500, kcal: 400, p: 3, c: 70, f: 12, mix: 1 },
+  { id: 'frappe', n: 'Iced blended coffee (frappe)', a: 'starbucks frappuccino frappe', cat: 'drink', s: '1 grande (470 ml)', g: 470, kcal: 380, p: 5, c: 60, f: 14, mix: 1 },
+  { id: 'latte', n: 'Café latte', a: 'latte starbucks coffee', cat: 'drink', s: '1 grande (470 ml)', g: 470, kcal: 190, p: 12, c: 18, f: 7 },
+  { id: 'icedtea', n: 'Bottled iced tea', a: 'c2 nestea iced tea', cat: 'drink', s: '1 bottle (500 ml)', g: 500, kcal: 160, p: 0, c: 40, f: 0 },
+  { id: 'juicedrink', n: 'Juice drink pouch', a: 'zesto tropicana juice drink', cat: 'drink', s: '1 pouch (200 ml)', g: 200, kcal: 90, p: 0, c: 22, f: 0 },
+  { id: 'oj', n: 'Orange juice, 100%', a: 'juice', cat: 'drink', s: '1 cup (240 ml)', g: 240, kcal: 110, p: 2, c: 26, f: 0.5 },
+  { id: 'bukojuice', n: 'Buko juice', a: 'coconut water', cat: 'drink', s: '1 cup (240 ml)', g: 240, kcal: 60, p: 0.7, c: 14, f: 0.5 },
+  { id: 'calamansijuice', n: 'Calamansi juice, sweetened', a: 'kalamansi', cat: 'drink', s: '1 glass (240 ml)', g: 240, kcal: 100, p: 0.2, c: 26, f: 0 },
+  { id: 'sagogulaman', n: "Sago't gulaman", a: 'sago gulaman palamig', cat: 'drink', s: '1 cup (300 ml)', g: 300, kcal: 180, p: 0, c: 45, f: 0 },
+  { id: 'maltdrink', n: 'Chocolate malt drink (with water)', a: 'milo ovaltine', cat: 'drink', s: '1 sachet', g: 24, kcal: 100, p: 2, c: 17, f: 2.5 },
+  { id: 'chocomilk', n: 'Chocolate milk drink', a: 'chuckie choco milk', cat: 'drink', s: '1 pack (250 ml)', g: 250, kcal: 180, p: 7, c: 28, f: 4.5 },
+  { id: 'yakult', n: 'Probiotic drink', a: 'yakult', cat: 'drink', s: '1 bottle (80 ml)', g: 80, kcal: 50, p: 1, c: 11, f: 0 },
+  { id: 'sportsdrink', n: 'Sports drink', a: 'gatorade pocari sweat', cat: 'drink', s: '1 bottle (500 ml)', g: 500, kcal: 130, p: 0, c: 34, f: 0 },
+  { id: 'energydrink', n: 'Energy drink', a: 'cobra sting extra joss', cat: 'drink', s: '1 bottle (350 ml)', g: 350, kcal: 165, p: 0, c: 40, f: 0 },
+  { id: 'soymilk', n: 'Soy milk', a: 'soya milk', cat: 'drink', s: '1 cup (240 ml)', g: 240, kcal: 100, p: 7, c: 8, f: 4 },
+  { id: 'fruitshake', n: 'Fruit shake (mango, etc.)', a: 'mango shake smoothie', cat: 'drink', s: '1 glass (400 ml)', g: 400, kcal: 300, p: 3, c: 65, f: 3, mix: 1 },
+  { id: 'hotchoco', n: 'Hot chocolate (tablea)', a: 'sikwate tsokolate', cat: 'drink', s: '1 cup', g: 240, kcal: 200, p: 6, c: 28, f: 8, mix: 1 },
+  { id: 'dietsoda', n: 'Diet / zero-sugar soda', a: 'coke zero diet', cat: 'drink', s: '1 can (330 ml)', g: 330, kcal: 1, p: 0, c: 0, f: 0 },
+  { id: 'beer', n: 'Beer, regular', a: 'san miguel pale pilsen red horse alak', cat: 'drink', s: '1 bottle (330 ml)', g: 330, kcal: 145, p: 1.5, c: 12, f: 0 },
+];
+FOODS.push(...MORE_FOODS);
+
 /* Budget-friendly, higher-protein meal ideas built only from the list above: [foodId, servings]. */
 const MEAL_IDEAS = [
   { n: 'Lighter tapsilog', d: 'Tapa, 1 cup rice and a boiled egg instead of fried.', items: [['tapa', 1], ['rice', 1], ['egg', 1]] },
@@ -3501,7 +3977,7 @@ function openTrainingProfile(fromPlan) {
    Workout and meal contents never leave the device (only dates and counts).
    ============================================================================ */
 var CLOUD = { url: 'https://pqdujrzjegfsejvuamzh.supabase.co', key: 'sb_publishable_SkGpFHUV-ZpVZ05bmhCaQQ_3e08N2Yp' };
-const APP_VERSION = '2.11';
+const APP_VERSION = '2.12';
 var CK = { device: 'carleli_device_v1', cfg: 'carleli_cloud_cfg_v1', status: 'carleli_cloud_status_v1_', ann: 'carleli_ann_seen_v1', grant: 'carleli_grant_applied_v1_', pending: 'carleli_pay_pending_v1_', history: 'carleli_cloud_history_v1' };
 const BASE_PRICES = { basic: CONFIG.plans.basic.price, pro: CONFIG.plans.pro.price };
 const BASE_TRIAL = CONFIG.trialDays;
