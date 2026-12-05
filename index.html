@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-Ly3AK4GBsnuc0yultlnMydXs71J/k2b+HF9JyNwGzHE=' 'sha256-2LkJDDOT/9zXiEqXlPh7erlp4lmFfhrbnCxtqyL0VRA=' 'sha256-fyYcMZZckiAc2/UtTOuCfUMnd64vVP+ufvrXJrNdM/k=' 'sha256-TpATrG5pWb+fQcouTX5KYHGNE78XiPSgrQqUvcaYe0g='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https://i.ytimg.com; connect-src 'self' https://pqdujrzjegfsejvuamzh.supabase.co; frame-src https://www.youtube-nocookie.com https://www.youtube.com; media-src 'self' blob: data:; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-Ly3AK4GBsnuc0yultlnMydXs71J/k2b+HF9JyNwGzHE=' 'sha256-2SFXSOzt4R0rX9LUOV0PpPxBsXAw+n/P+Sn7PZhiW2w=' 'sha256-fyYcMZZckiAc2/UtTOuCfUMnd64vVP+ufvrXJrNdM/k=' 'sha256-Yjyvd5D7mmWKMVnJ/0UtM2LX/YApkDmN50HNsIiEZxw='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https://i.ytimg.com; connect-src 'self' https://pqdujrzjegfsejvuamzh.supabase.co; frame-src https://www.youtube-nocookie.com https://www.youtube.com; media-src 'self' blob: data:; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="theme-color" content="#0a0a0c">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -1162,16 +1162,23 @@ function codeSignature(secret, email, ymd, plan) {
   return s;
 }
 function makeAccessCode(secret, email, untilDate, plan) { const ymd = ymdOf(untilDate); return `${plan === 'pro' ? 'PRO' : 'CRL'}-${ymd}-${codeSignature(secret, email, ymd, plan)}`; }
-/* Returns {ok:true, plan:'basic'|'pro', until:Date(end of that day)} or {ok:false, error:'format'|'mismatch'} */
-function checkAccessCode(secret, email, input) {
+/* Reads a typed code WITHOUT checking it (no secret needed: the client app uses this, then asks the
+   database to check the code). Returns {ok:true, plan, ymd, sig, until:Date(end of that day), code} or {ok:false, error:'format'} */
+function parseAccessCode(input) {
   const m = String(input || '').toUpperCase().replace(/[\s_]/g, '').match(/^(CRL|PRO|PR0)-?([0-9OI]{6})-?([A-Z2-9]{6})$/);
   if (!m) return { ok: false, error: 'format' };
   const plan = m[1] === 'CRL' ? 'basic' : 'pro', ymd = m[2].replace(/O/g, '0').replace(/I/g, '1'), sig = m[3];
   const yy = +ymd.slice(0, 2), mm = +ymd.slice(2, 4), dd = +ymd.slice(4, 6);
   const until = new Date(2000 + yy, mm - 1, dd, 23, 59, 59);
   if (mm < 1 || mm > 12 || until.getDate() !== dd) return { ok: false, error: 'format' };
-  if (codeSignature(secret, email, ymd, plan) !== sig) return { ok: false, error: 'mismatch' };
-  return { ok: true, plan, until, code: `${plan === 'pro' ? 'PRO' : 'CRL'}-${ymd}-${sig}` };
+  return { ok: true, plan, ymd, sig, until, code: `${plan === 'pro' ? 'PRO' : 'CRL'}-${ymd}-${sig}` };
+}
+/* Coach tools only (they hold the secret). Returns {ok:true, plan, until, code} or {ok:false, error:'format'|'mismatch'} */
+function checkAccessCode(secret, email, input) {
+  const r = parseAccessCode(input);
+  if (!r.ok) return r;
+  if (codeSignature(secret, email, r.ymd, r.plan) !== r.sig) return { ok: false, error: 'mismatch' };
+  return { ok: true, plan: r.plan, until: r.until, code: r.code };
 }
 
 </script>
@@ -1649,9 +1656,7 @@ const CONFIG = {
   // e.g. 'https://carleli-meal-photo.yourname.workers.dev'. Leave empty to hide the feature.
   photoApiUrl: '',
 
-  // Secret used to create and check monthly access codes. It MUST be identical in
-  // coach/access-codes.html. Change it only if you also change it there.
-  accessSecret: '2oY6iOQA1tCJCIQ-xn5yPRca',
+  // Access codes are checked by the coach's database (see control/codes.sql): no code secret in the app.
 };
 /* ========================================================================== */
 
@@ -1801,8 +1806,8 @@ const fmtCompact = n => n >= 10000 ? (n / 1000).toFixed(n >= 100000 ? 0 : 1).rep
    ----------------------------------------------------------------------------
    Records are signed so casual edits are detected, trials are remembered per
    email (one trial per email on a device), and winding the device clock back
-   is detected. NOTE: without a server this is a deterrent, not real security —
-   see README.md for how to add server-side verification.
+   is detected. With the Control Center connected, codes are checked by the
+   database and each check-in confirms the membership (control/codes.sql).
    ============================================================================ */
 function hash(s) { let h = 2166136261; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return (h >>> 0).toString(36); }
 const SALT = 'carleli.v2.membership';
@@ -1823,7 +1828,8 @@ function activateUntil(paidUntil, source, code, plan = 'basic') {
   const s = readSub(activeEmail) || {}, now = Date.now(), cur = s.plan || 'basic';
   const samePlan = s.status === 'active' && !s.tampered && cur === plan && now < (s.paidUntil || 0);
   const keep = samePlan && s.paidUntil > paidUntil ? s.paidUntil : paidUntil; // a same-plan code never shortens access
-  const rec = { status: 'active', trialStart: s.trialStart || now, trialEnd: s.trialEnd || now, activatedAt: (s.status === 'active' && s.activatedAt) || now, paidUntil: keep, code: code || s.code || '', source, lastSeen: now };
+  const kept = keep !== paidUntil;  // the older, longer code still backs this membership
+  const rec = { status: 'active', trialStart: s.trialStart || now, trialEnd: s.trialEnd || now, activatedAt: (s.status === 'active' && s.activatedAt) || now, paidUntil: keep, code: (kept ? s.code : code) || s.code || '', source: kept ? s.source : source, lastSeen: now };
   if (plan === 'pro') rec.plan = 'pro';
   rec.appliedAt = now;   // not signed: lets the coach's "end access" find memberships applied before it
   writeSub(activeEmail, rec);
@@ -1919,17 +1925,35 @@ async function notifyCoachPaid(ref) {
   const body = [`Hi ${state.profile.coach || CONFIG.coachName},`, '', `I've paid for CARLELI ${planOf(payPlan).name} (${priceLabel(payPlan)})${CONFIG.gcashQr ? ' via GCash' : ''}.`, '', `Name: ${state.profile.name || '—'}`, `App email: ${activeEmail}`, `Paid on: ${fmtDate(Date.now())}`, `Plan: ${planOf(payPlan).name}`, `Amount: ${priceText(payPlan, promoPct())}`].concat(payPromo ? [`Promo code: ${payPromo.code}`] : []).concat([`Reference no.: ${ref || '(see attached receipt)'}`, `Current access ends: ${ends ? fmtDate(ends) : 'already ended'}`, '', 'Please send my access code. Thank you!']).join('\n');
   sendEmail(subject, body, { title: 'Payment notice', after: { label: 'Enter access code', run: () => openPaySheet(true, payPlan) } });
 }
-function redeemCode(input) {
-  const err = $('codeErr'), field = $('codeInput');
-  const r = checkAccessCode(CONFIG.accessSecret, activeEmail, input);
+// Codes are checked by the coach's database, not on the phone: the app holds no code secret,
+// so nobody can make their own codes from it. Activating a code needs internet once.
+let redeeming = false;
+async function redeemCode(input) {
+  const err = $('codeErr'), field = $('codeInput'), btn = document.querySelector('[data-codeform] button[type="submit"]');
   const fail = msg => { if (err) err.textContent = msg; if (field) { field.classList.add('invalid'); field.focus(); } };
-  if (!r.ok) return fail(r.error === 'format' ? 'That doesn’t look like an access code. It should look like CRL-270102-K7PQ2M (Basic) or PRO-270102-K7PQ2M (Pro).' : `That code wasn’t made for ${activeEmail}. Check the code, or ask your coach to make one for this email.`);
+  if (err) err.textContent = ''; field?.classList.remove('invalid');
+  const r = parseAccessCode(input);
+  if (!r.ok) return fail('That doesn’t look like an access code. It should look like CRL-270102-K7PQ2M (Basic) or PRO-270102-K7PQ2M (Pro).');
   if (r.until.getTime() <= Date.now()) return fail(`That code expired on ${fmtDate(r.until)}. Ask your coach for this month’s code.`);
   if ((cloudStatus()?.revoked || []).includes(r.code)) return fail('That code was cancelled by your coach. Ask them for a new one.');
-  const until = activateUntil(r.until.getTime(), 'code', r.code, r.plan);
+  if (!cloudOn()) return fail('Access codes can only be activated in the CARLELI app at solamocarl-cmd.github.io/carleli.');
+  if (redeeming) return;
+  redeeming = true; if (btn) { btn.disabled = true; btn.textContent = 'Checking…'; }
+  let res = null;
+  try { res = await cloudCall('app_redeem', { p: { device: deviceId(), email: activeEmail, code: r.code } }, 15000); } catch (e) { res = null; }
+  redeeming = false; if (btn) { btn.disabled = false; btn.textContent = 'Activate'; }
+  if (!res) return fail('Couldn’t check your code. Connect to the internet and try again. Your coach can also switch your membership on from their app.');
+  if (!res.ok) return fail(({
+    mismatch: `That code wasn’t made for ${activeEmail}. Check the code, or ask your coach to make one for this email.`,
+    expired: `That code expired on ${fmtDate(r.until)}. Ask your coach for this month’s code.`,
+    revoked: 'That code was cancelled by your coach. Ask them for a new one.',
+    busy: 'Too many tries. Wait an hour and try again, or ask your coach to switch your membership on.',
+  })[res.error] || 'That doesn’t look like an access code. It should look like CRL-270102-K7PQ2M (Basic) or PRO-270102-K7PQ2M (Pro).');
+  const plan = res.plan === 'pro' ? 'pro' : 'basic';
+  const until = activateUntil(r.until.getTime(), 'code', r.code, plan);
   closeSheet(); enforce(); if (activeEmail) renderHome();
-  toast(`${planOf(r.plan).name} active until ${fmtDate(until)}`, 'ok');
-  ls.del(CK.pending + hash(activeEmail)); cloudEvent('redeem', { code: r.code, plan: r.plan }); cloudPing(true);
+  toast(`${planOf(plan).name} active until ${fmtDate(until)}`, 'ok');
+  ls.del(CK.pending + hash(activeEmail)); cloudPing(true);
 }
 async function copyText(text, el) {
   try { await navigator.clipboard.writeText(text); return true; }
@@ -3982,7 +4006,7 @@ function openTrainingProfile(fromPlan) {
    Workout and meal contents never leave the device (only dates and counts).
    ============================================================================ */
 var CLOUD = { url: 'https://pqdujrzjegfsejvuamzh.supabase.co', key: 'sb_publishable_SkGpFHUV-ZpVZ05bmhCaQQ_3e08N2Yp' };
-const APP_VERSION = '2.14';
+const APP_VERSION = '2.15';
 var CK = { device: 'carleli_device_v1', cfg: 'carleli_cloud_cfg_v1', status: 'carleli_cloud_status_v1_', ann: 'carleli_ann_seen_v1', grant: 'carleli_grant_applied_v1_', pending: 'carleli_pay_pending_v1_', history: 'carleli_cloud_history_v1' };
 const BASE_PRICES = { basic: CONFIG.plans.basic.price, pro: CONFIG.plans.pro.price };
 const BASE_TRIAL = CONFIG.trialDays;
@@ -4047,7 +4071,11 @@ function applyClient(cl) {
   ls.set(CK.status + hash(email), JSON.stringify({ blocked: !!cl.blocked, reason: cl.block_reason || '', revoked: cl.revoked || [], cutoff: cl.cutoff || 0, at: Date.now() }));
   let changed = false;
   const s = readSub(email), now = Date.now();
-  if (s && !s.tampered) {
+  if (s && !s.tampered && cl.unverified && s.status === 'active' && s.paidUntil > now) {
+    // the database has no code or approval behind this membership (the phone's record was edited)
+    writeSub(email, { ...s, paidUntil: now - 1000, lastSeen: now }); changed = true;
+    setTimeout(() => toast('Your coach couldn’t confirm this membership. Enter your access code or message your coach.', 'warn'), 400);
+  } else if (s && !s.tampered) {
     const cut = cl.cutoff || 0;
     if (s.status === 'active' && s.paidUntil > now && (((cl.revoked || []).includes(s.code)) || (cut && (s.appliedAt || s.activatedAt || 0) < cut))) {
       writeSub(email, { ...s, paidUntil: now - 1000, lastSeen: now }); changed = true;
@@ -4083,6 +4111,7 @@ function cloudPing(force) {
     status: a.state === 'active' ? 'active' : a.state === 'trialing' ? 'trialing' : a.state === 'expired' ? 'expired' : 'none',
     plan: s.status === 'active' ? (s.plan === 'pro' ? 'pro' : 'basic') : null,
     paid_until: msText(s.paidUntil), trial_ends: msText(s.trialEnd), canceled: !!s.canceledAt,
+    code: a.state === 'active' ? String(s.code || '') : '',   // lets the database confirm the membership is real
   } : null;
   const p = { device: deviceId(), email: activeEmail || null, installed: isStandalone(), platform: platformName(), version: APP_VERSION, sub };
   if (activeEmail) {

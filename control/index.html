@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-rZvmim/6YoCbClKiMhZlpsovNkxVpsMAeiUrZf5L1Ok=' 'sha256-2LkJDDOT/9zXiEqXlPh7erlp4lmFfhrbnCxtqyL0VRA=' 'sha256-6kOJAXjx/5I97VVHFxX+jxLyDI68NTTU6F17LftGOSM='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self' https://pqdujrzjegfsejvuamzh.supabase.co; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-rZvmim/6YoCbClKiMhZlpsovNkxVpsMAeiUrZf5L1Ok=' 'sha256-2SFXSOzt4R0rX9LUOV0PpPxBsXAw+n/P+Sn7PZhiW2w=' 'sha256-6kOJAXjx/5I97VVHFxX+jxLyDI68NTTU6F17LftGOSM='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self' https://pqdujrzjegfsejvuamzh.supabase.co; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <style id="antiFrame">html{visibility:hidden}</style>
 <script>if (window.self === window.top) document.getElementById('antiFrame').remove(); else window.top.location = window.self.location.href;</script>
@@ -364,16 +364,23 @@ function codeSignature(secret, email, ymd, plan) {
   return s;
 }
 function makeAccessCode(secret, email, untilDate, plan) { const ymd = ymdOf(untilDate); return `${plan === 'pro' ? 'PRO' : 'CRL'}-${ymd}-${codeSignature(secret, email, ymd, plan)}`; }
-/* Returns {ok:true, plan:'basic'|'pro', until:Date(end of that day)} or {ok:false, error:'format'|'mismatch'} */
-function checkAccessCode(secret, email, input) {
+/* Reads a typed code WITHOUT checking it (no secret needed: the client app uses this, then asks the
+   database to check the code). Returns {ok:true, plan, ymd, sig, until:Date(end of that day), code} or {ok:false, error:'format'} */
+function parseAccessCode(input) {
   const m = String(input || '').toUpperCase().replace(/[\s_]/g, '').match(/^(CRL|PRO|PR0)-?([0-9OI]{6})-?([A-Z2-9]{6})$/);
   if (!m) return { ok: false, error: 'format' };
   const plan = m[1] === 'CRL' ? 'basic' : 'pro', ymd = m[2].replace(/O/g, '0').replace(/I/g, '1'), sig = m[3];
   const yy = +ymd.slice(0, 2), mm = +ymd.slice(2, 4), dd = +ymd.slice(4, 6);
   const until = new Date(2000 + yy, mm - 1, dd, 23, 59, 59);
   if (mm < 1 || mm > 12 || until.getDate() !== dd) return { ok: false, error: 'format' };
-  if (codeSignature(secret, email, ymd, plan) !== sig) return { ok: false, error: 'mismatch' };
-  return { ok: true, plan, until, code: `${plan === 'pro' ? 'PRO' : 'CRL'}-${ymd}-${sig}` };
+  return { ok: true, plan, ymd, sig, until, code: `${plan === 'pro' ? 'PRO' : 'CRL'}-${ymd}-${sig}` };
+}
+/* Coach tools only (they hold the secret). Returns {ok:true, plan, until, code} or {ok:false, error:'format'|'mismatch'} */
+function checkAccessCode(secret, email, input) {
+  const r = parseAccessCode(input);
+  if (!r.ok) return r;
+  if (codeSignature(secret, email, r.ymd, r.plan) !== r.sig) return { ok: false, error: 'mismatch' };
+  return { ok: true, plan: r.plan, until: r.until, code: r.code };
 }
 
 </script>
