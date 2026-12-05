@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-Ly3AK4GBsnuc0yultlnMydXs71J/k2b+HF9JyNwGzHE=' 'sha256-2SFXSOzt4R0rX9LUOV0PpPxBsXAw+n/P+Sn7PZhiW2w=' 'sha256-fyYcMZZckiAc2/UtTOuCfUMnd64vVP+ufvrXJrNdM/k=' 'sha256-Yjyvd5D7mmWKMVnJ/0UtM2LX/YApkDmN50HNsIiEZxw='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https://i.ytimg.com; connect-src 'self' https://pqdujrzjegfsejvuamzh.supabase.co; frame-src https://www.youtube-nocookie.com https://www.youtube.com; media-src 'self' blob: data:; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-Ly3AK4GBsnuc0yultlnMydXs71J/k2b+HF9JyNwGzHE=' 'sha256-2SFXSOzt4R0rX9LUOV0PpPxBsXAw+n/P+Sn7PZhiW2w=' 'sha256-fyYcMZZckiAc2/UtTOuCfUMnd64vVP+ufvrXJrNdM/k=' 'sha256-40KP5/WGoCsE55+ioHalZrZR5qED8SuQ14yzVdDETUo='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https://i.ytimg.com; connect-src 'self' https://pqdujrzjegfsejvuamzh.supabase.co; frame-src https://www.youtube-nocookie.com https://www.youtube.com; media-src 'self' blob: data:; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="theme-color" content="#0a0a0c">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -854,6 +854,37 @@ button.list-row:hover{background:var(--surface-2)}
 .sent-ok .ic{width:30px;height:30px;stroke-width:2.4}
 .gate.cloud-lock{z-index:120}
 
+/* ==========================================================================
+   Rest timer (after each exercise marked done)
+   ========================================================================== */
+.rest{--p:100;position:fixed;left:50%;bottom:calc(var(--nav-h) + env(safe-area-inset-bottom) + 10px);z-index:45;width:min(calc(100vw - 24px),480px);display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:10px 14px;padding:14px;border-radius:22px;background:var(--surface);border:1px solid var(--line-2);box-shadow:var(--shadow-lg);transform:translate(-50%,24px);opacity:0;pointer-events:none;transition:transform .35s var(--ease),opacity .25s,border-color .3s}
+.rest.show{transform:translate(-50%,0);opacity:1;pointer-events:auto}
+@media(min-width:900px){.rest{bottom:20px}}
+body.resting main.main{padding-bottom:calc(var(--nav-h) + 190px + env(safe-area-inset-bottom))}
+.rest-ring{position:relative;width:64px;height:64px;display:grid;place-items:center}
+.rest-ring svg{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg)}
+.rest-ring circle{fill:none;stroke-width:4}
+.rest-ring .trk{stroke:var(--surface-3)}
+.rest-ring .arc{stroke:var(--red);stroke-linecap:round;stroke-dasharray:100;stroke-dashoffset:calc(100 - var(--p));transition:stroke-dashoffset .25s linear,stroke .3s}
+.rest-ring b{position:relative;font-size:17px;font-weight:800;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+.rest-info{min-width:0;display:grid;gap:2px}
+.rest-info .eyebrow{color:var(--red)}
+.rest-info strong{font-size:15px;font-weight:700;line-height:1.3;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.rest-x{width:36px;height:36px;align-self:start;border-radius:11px;display:grid;place-items:center;color:var(--muted);background:var(--surface-2);border:1px solid var(--line)}
+.rest-btns{grid-column:1/-1;display:grid;grid-template-columns:1fr 1.4fr 1fr;gap:8px}
+.rest-btn{height:44px;border-radius:13px;background:var(--surface-2);border:1px solid var(--line-2);font-size:14px;font-weight:700;font-variant-numeric:tabular-nums;color:var(--ink);display:inline-flex;align-items:center;justify-content:center;gap:7px;transition:background .2s,transform .15s}
+.rest-btn.rest-go{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.rest-btn:active,.rest-x:active{transform:scale(.95)}
+.rest.paused .rest-ring .arc{stroke:var(--muted)}
+.rest.paused .rest-info .eyebrow{color:var(--muted)}
+.rest.last10 .rest-ring b{color:var(--red)}
+.rest.last10 .rest-ring{animation:restPulse 1s ease-in-out infinite}
+.rest.over{border-color:var(--green)}
+.rest.over .rest-ring .arc{stroke:var(--green);stroke-dashoffset:0}
+.rest.over .rest-ring b,.rest.over .rest-info .eyebrow{color:var(--green)}
+.rest.over .rest-ring{animation:restPulse .6s ease-in-out 4}
+@keyframes restPulse{50%{transform:scale(1.07)}}
+
 </style>
 </head>
 <body>
@@ -1624,6 +1655,9 @@ const howToFor = x => (x && HOWTO[x.id]) || null;
 
 </script>
 <script>
+/* lz-string 1.5.0 · (c) 2013 pieroxy · MIT License · https://github.com/pieroxy/lz-string */
+var LZString=function(){var r=String.fromCharCode,o="ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/=",n="ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+-$",e={};function t(r,o){if(!e[r]){e[r]={};for(var n=0;n<r.length;n++)e[r][r.charAt(n)]=n}return e[r][o]}var i={compressToBase64:function(r){if(null==r)return"";var n=i._compress(r,6,function(r){return o.charAt(r)});switch(n.length%4){default:case 0:return n;case 1:return n+"===";case 2:return n+"==";case 3:return n+"="}},decompressFromBase64:function(r){return null==r?"":""==r?null:i._decompress(r.length,32,function(n){return t(o,r.charAt(n))})},compressToUTF16:function(o){return null==o?"":i._compress(o,15,function(o){return r(o+32)})+" "},decompressFromUTF16:function(r){return null==r?"":""==r?null:i._decompress(r.length,16384,function(o){return r.charCodeAt(o)-32})},compressToUint8Array:function(r){for(var o=i.compress(r),n=new Uint8Array(2*o.length),e=0,t=o.length;e<t;e++){var s=o.charCodeAt(e);n[2*e]=s>>>8,n[2*e+1]=s%256}return n},decompressFromUint8Array:function(o){if(null==o)return i.decompress(o);for(var n=new Array(o.length/2),e=0,t=n.length;e<t;e++)n[e]=256*o[2*e]+o[2*e+1];var s=[];return n.forEach(function(o){s.push(r(o))}),i.decompress(s.join(""))},compressToEncodedURIComponent:function(r){return null==r?"":i._compress(r,6,function(r){return n.charAt(r)})},decompressFromEncodedURIComponent:function(r){return null==r?"":""==r?null:(r=r.replace(/ /g,"+"),i._decompress(r.length,32,function(o){return t(n,r.charAt(o))}))},compress:function(o){return i._compress(o,16,function(o){return r(o)})},_compress:function(r,o,n){if(null==r)return"";var e,t,i,s={},u={},a="",p="",c="",l=2,f=3,h=2,d=[],m=0,v=0;for(i=0;i<r.length;i+=1)if(a=r.charAt(i),Object.prototype.hasOwnProperty.call(s,a)||(s[a]=f++,u[a]=!0),p=c+a,Object.prototype.hasOwnProperty.call(s,p))c=p;else{if(Object.prototype.hasOwnProperty.call(u,c)){if(c.charCodeAt(0)<256){for(e=0;e<h;e++)m<<=1,v==o-1?(v=0,d.push(n(m)),m=0):v++;for(t=c.charCodeAt(0),e=0;e<8;e++)m=m<<1|1&t,v==o-1?(v=0,d.push(n(m)),m=0):v++,t>>=1}else{for(t=1,e=0;e<h;e++)m=m<<1|t,v==o-1?(v=0,d.push(n(m)),m=0):v++,t=0;for(t=c.charCodeAt(0),e=0;e<16;e++)m=m<<1|1&t,v==o-1?(v=0,d.push(n(m)),m=0):v++,t>>=1}0==--l&&(l=Math.pow(2,h),h++),delete u[c]}else for(t=s[c],e=0;e<h;e++)m=m<<1|1&t,v==o-1?(v=0,d.push(n(m)),m=0):v++,t>>=1;0==--l&&(l=Math.pow(2,h),h++),s[p]=f++,c=String(a)}if(""!==c){if(Object.prototype.hasOwnProperty.call(u,c)){if(c.charCodeAt(0)<256){for(e=0;e<h;e++)m<<=1,v==o-1?(v=0,d.push(n(m)),m=0):v++;for(t=c.charCodeAt(0),e=0;e<8;e++)m=m<<1|1&t,v==o-1?(v=0,d.push(n(m)),m=0):v++,t>>=1}else{for(t=1,e=0;e<h;e++)m=m<<1|t,v==o-1?(v=0,d.push(n(m)),m=0):v++,t=0;for(t=c.charCodeAt(0),e=0;e<16;e++)m=m<<1|1&t,v==o-1?(v=0,d.push(n(m)),m=0):v++,t>>=1}0==--l&&(l=Math.pow(2,h),h++),delete u[c]}else for(t=s[c],e=0;e<h;e++)m=m<<1|1&t,v==o-1?(v=0,d.push(n(m)),m=0):v++,t>>=1;0==--l&&(l=Math.pow(2,h),h++)}for(t=2,e=0;e<h;e++)m=m<<1|1&t,v==o-1?(v=0,d.push(n(m)),m=0):v++,t>>=1;for(;;){if(m<<=1,v==o-1){d.push(n(m));break}v++}return d.join("")},decompress:function(r){return null==r?"":""==r?null:i._decompress(r.length,32768,function(o){return r.charCodeAt(o)})},_decompress:function(o,n,e){var t,i,s,u,a,p,c,l=[],f=4,h=4,d=3,m="",v=[],g={val:e(0),position:n,index:1};for(t=0;t<3;t+=1)l[t]=t;for(s=0,a=Math.pow(2,2),p=1;p!=a;)u=g.val&g.position,g.position>>=1,0==g.position&&(g.position=n,g.val=e(g.index++)),s|=(u>0?1:0)*p,p<<=1;switch(s){case 0:for(s=0,a=Math.pow(2,8),p=1;p!=a;)u=g.val&g.position,g.position>>=1,0==g.position&&(g.position=n,g.val=e(g.index++)),s|=(u>0?1:0)*p,p<<=1;c=r(s);break;case 1:for(s=0,a=Math.pow(2,16),p=1;p!=a;)u=g.val&g.position,g.position>>=1,0==g.position&&(g.position=n,g.val=e(g.index++)),s|=(u>0?1:0)*p,p<<=1;c=r(s);break;case 2:return""}for(l[3]=c,i=c,v.push(c);;){if(g.index>o)return"";for(s=0,a=Math.pow(2,d),p=1;p!=a;)u=g.val&g.position,g.position>>=1,0==g.position&&(g.position=n,g.val=e(g.index++)),s|=(u>0?1:0)*p,p<<=1;switch(c=s){case 0:for(s=0,a=Math.pow(2,8),p=1;p!=a;)u=g.val&g.position,g.position>>=1,0==g.position&&(g.position=n,g.val=e(g.index++)),s|=(u>0?1:0)*p,p<<=1;l[h++]=r(s),c=h-1,f--;break;case 1:for(s=0,a=Math.pow(2,16),p=1;p!=a;)u=g.val&g.position,g.position>>=1,0==g.position&&(g.position=n,g.val=e(g.index++)),s|=(u>0?1:0)*p,p<<=1;l[h++]=r(s),c=h-1,f--;break;case 2:return v.join("")}if(0==f&&(f=Math.pow(2,d),d++),l[c])m=l[c];else{if(c!==h)return null;m=i+i.charAt(0)}v.push(m),l[h++]=i+m.charAt(0),i=m,0==--f&&(f=Math.pow(2,d),d++)}}};return i}();"function"==typeof define&&define.amd?define(function(){return LZString}):"undefined"!=typeof module&&null!=module?module.exports=LZString:"undefined"!=typeof angular&&null!=angular&&angular.module("LZString",[]).factory("LZString",function(){return LZString});
+
 'use strict';
 /* ============================================================================
    CARLELI CLIENT HUB v2
@@ -1713,6 +1747,7 @@ const ICONS = {
   lock: '<rect x="4.5" y="10.5" width="15" height="10" rx="2.5"/><path d="M8 10.5v-3a4 4 0 0 1 8 0v3"/>',
   shield: '<path d="M12 3 4.5 6v5.5c0 4.5 3.2 8.4 7.5 9.5 4.3-1.1 7.5-5 7.5-9.5V6z"/><path d="m9 12 2 2 4-4"/>',
   clock: '<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>',
+  pause: '<path class="ic-fill" d="M7 5.5A1.5 1.5 0 0 1 8.5 4h1A1.5 1.5 0 0 1 11 5.5v13a1.5 1.5 0 0 1-1.5 1.5h-1A1.5 1.5 0 0 1 7 18.5zM13 5.5A1.5 1.5 0 0 1 14.5 4h1A1.5 1.5 0 0 1 17 5.5v13a1.5 1.5 0 0 1-1.5 1.5h-1A1.5 1.5 0 0 1 13 18.5z"/>',
   help: '<circle cx="12" cy="12" r="8.5"/><path d="M9.6 9.5a2.5 2.5 0 1 1 3.4 2.3c-.6.3-1 .9-1 1.6v.4M12 16.8v.2"/>',
   logout: '<path d="M14.5 4h3.5a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3.5"/><path d="m10 16.5-4.5-4.5L10 7.5M5.5 12H16"/>',
   info: '<circle cx="12" cy="12" r="8.5"/><path d="M12 11v5M12 7.8v.2"/>',
@@ -1756,6 +1791,80 @@ const todayKey = () => dateKey(new Date());
 const weekDates = monday => Array.from({ length: 7 }, (_, i) => addDays(monday, i));
 const fmtDate = ts => new Date(ts).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' });
 
+/* ------------------------------------------- old logs: compressed yearly archive
+   A phone gives this app about 5 MB, and daily training + meal logging uses about 1.2 MB a year.
+   Saving one big record on every tap also gets slow. So when an account's saved data passes
+   1.5 MB, logs older than 6 months move into one compressed bundle per year (about 10× smaller),
+   written in the background and checked before anything is removed. Everything is still loaded
+   and works the same; only how it is stored changes. Light users never reach this. */
+const ARCHIVE_AT = 1.5 * 1048576, ARCHIVE_AGE_DAYS = 182;
+const archKey = (email, y) => `carleli_archive_v1_${encodeURIComponent(String(email || '').toLowerCase())}_${y}`;
+const archYearOf = k => String(k).slice(0, 4);
+const emptyArch = email => ({ email: email || '', weeks: new Set(), days: new Set(), dirty: new Set() });
+let arch = emptyArch(''), archTimer = 0;
+function archYears(email) {
+  const pre = archKey(email, ''), ys = [];
+  try { for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (k && k.startsWith(pre) && /^\d{4}$/.test(k.slice(pre.length))) ys.push(k.slice(pre.length)); } } catch (e) {}
+  return ys;
+}
+function loadArchive(email, st) {
+  arch = emptyArch(email);
+  if (!email || typeof LZString === 'undefined') return st;
+  for (const y of archYears(email)) {
+    let d = null; try { d = JSON.parse(LZString.decompressFromUTF16(ls.get(archKey(email, y)) || '') || 'null'); } catch (e) { d = null; }
+    if (!d) continue;
+    Object.entries(d.weeks || {}).forEach(([k, v]) => { if (!st.weeks[k]) st.weeks[k] = v; arch.weeks.add(k); });   // the main record wins if both have it
+    const days = d.days || {};
+    if (Object.keys(days).length) {
+      if (!st.food || typeof st.food !== 'object') st.food = { setup: null, days: {} };
+      if (!st.food.days) st.food.days = {};
+      Object.entries(days).forEach(([k, v]) => { if (!st.food.days[k]) st.food.days[k] = v; arch.days.add(k); });
+    }
+  }
+  return st;
+}
+function dropArchive(email) { archYears(email).forEach(y => ls.del(archKey(email, y))); arch = emptyArch(email); }
+// an archived week or food day was edited (rare): rewrite that year's bundle
+function noteArchiveEdits() {
+  if (!arch.weeks.size && !arch.days.size) return;
+  try { const wk = dateKey(selectedWeek); if (arch.weeks.has(wk)) arch.dirty.add(archYearOf(wk)); } catch (e) {}
+  try { if (arch.days.has(foodDay)) arch.dirty.add(archYearOf(foodDay)); } catch (e) {}
+  if (arch.dirty.size) scheduleArchive();
+}
+function scheduleArchive() {
+  if (archTimer) return;
+  const run = () => { archTimer = 0; try { runArchive(); } catch (e) {} };
+  archTimer = setTimeout(() => (window.requestIdleCallback ? requestIdleCallback(run, { timeout: 8000 }) : run()), 4000);
+}
+function runArchive(force) {
+  if (!activeEmail || arch.email !== activeEmail || typeof LZString === 'undefined') return false;
+  const email = activeEmail, cutKey = dateKey(new Date(Date.now() - ARCHIVE_AGE_DAYS * DAY));
+  const days = state.food?.days || {}, years = new Set(arch.dirty);
+  const big = force || (ls.get(storageKey(email)) || '').length > ARCHIVE_AT;
+  const newW = big ? Object.keys(state.weeks).filter(k => k < cutKey && !arch.weeks.has(k)) : [];
+  const newD = big ? Object.keys(days).filter(k => k < cutKey && !arch.days.has(k)) : [];
+  newW.concat(newD).forEach(k => years.add(archYearOf(k)));
+  let changed = false;
+  for (const y of years) {
+    const wk = [...arch.weeks, ...newW].filter(k => archYearOf(k) === y && state.weeks[k]?.items?.length);
+    const dy = [...arch.days, ...newD].filter(k => archYearOf(k) === y && days[k]);
+    const key = archKey(email, y);
+    if (!wk.length && !dy.length) { ls.del(key); }
+    else {
+      const payload = JSON.stringify({ v: 1, weeks: Object.fromEntries(wk.map(k => [k, state.weeks[k]])), days: Object.fromEntries(dy.map(k => [k, days[k]])) });
+      const packed = LZString.compressToUTF16(payload);
+      // only drop data from the main record once the bundle is saved AND reads back identical
+      if (!ls.set(key, packed) || LZString.decompressFromUTF16(ls.get(key) || '') !== payload) { ls.del(key); continue; }
+    }
+    [...arch.weeks].filter(k => archYearOf(k) === y).forEach(k => arch.weeks.delete(k));
+    [...arch.days].filter(k => archYearOf(k) === y).forEach(k => arch.days.delete(k));
+    wk.forEach(k => arch.weeks.add(k)); dy.forEach(k => arch.days.add(k));
+    arch.dirty.delete(y); changed = true;
+  }
+  if (changed) save();
+  return changed;
+}
+
 /* ---------------------------------------------------------------- state */
 let activeEmail = (ls.get(K.active) || '').toLowerCase();
 let state = loadState();
@@ -1777,13 +1886,22 @@ function parseStored(raw) {
     return { ...base, ...d, profile: { ...base.profile, ...(d.profile || {}) }, weeks: d.weeks && typeof d.weeks === 'object' ? d.weeks : {} };
   } catch (e) { return null; }
 }
-function loadState() { return (activeEmail && parseStored(ls.get(storageKey(activeEmail)))) || defaultState(); }
+function loadState() { const st = (activeEmail && parseStored(ls.get(storageKey(activeEmail)))) || defaultState(); return activeEmail ? loadArchive(activeEmail, st) : (arch = emptyArch(''), st); }
 function accountExists(email) { return !!ls.get(storageKey(email)) || !!ls.get(K.sub + hash(email)); }
 function save() {
   if (!activeEmail) return;
   state.profile.email = activeEmail;
   Object.keys(state.weeks).forEach(k => { if (!state.weeks[k]?.items?.length) delete state.weeks[k]; });
-  if (!ls.set(storageKey(activeEmail), JSON.stringify(state))) toast('Storage is full — download a backup from your account', 'warn');
+  let out = state;
+  if (arch.email !== activeEmail) arch = emptyArch(activeEmail);
+  if (arch.weeks.size || arch.days.size) {   // archived years live in their own compressed bundles
+    noteArchiveEdits();
+    out = { ...state, weeks: Object.fromEntries(Object.entries(state.weeks).filter(([k]) => !arch.weeks.has(k))) };
+    if (state.food?.days) out.food = { ...state.food, days: Object.fromEntries(Object.entries(state.food.days).filter(([k]) => !arch.days.has(k))) };
+  }
+  const json = JSON.stringify(out);
+  if (!ls.set(storageKey(activeEmail), json)) { toast('Storage is full — download a backup from your account', 'warn'); scheduleArchive(); }
+  else if (json.length > ARCHIVE_AT) scheduleArchive();
   syncRemindersSoon();
 }
 const unit = () => state.profile.unit || 'kg';
@@ -1796,6 +1914,7 @@ function defaultLogDate() {
   return isCurrentWeek() ? todayKey() : keyWeek();
 }
 const setLogged = s => String(s.reps ?? '').trim() !== '';
+const autoDoneAt = new Map();   // exercise id → when logging every set completed it
 const loggedSets = items => items.reduce((n, x) => n + (x.sets || []).filter(setLogged).length, 0);
 const volumeOf = items => items.reduce((a, x) => a + (x.sets || []).reduce((b, s) => b + (Number(s.weight) || 0) * (Number(s.reps) || 0), 0), 0);
 const fmtNum = n => Math.round(n).toLocaleString();
@@ -2063,7 +2182,7 @@ $('signupForm').addEventListener('submit', e => {
   if (legacy && !ls.get(K.legacyMigrated) && (!legacy.profile.email || legacy.profile.email.toLowerCase() === email)) { next = legacy; ls.set(K.legacyMigrated, '1'); }
   next = next || defaultState();
   next.profile = { ...next.profile, name, email, goal: $('suGoal').value, unit: signupUnit, coach: next.profile.coach || CONFIG.coachName };
-  activeEmail = email; ls.set(K.active, email); state = next; save();
+  activeEmail = email; ls.set(K.active, email); state = next; arch = emptyArch(email); save();
   startTrial(email); // re-uses the original dates if this email already had a trial here
   $('signupForm').reset(); $('suEmailErr').textContent = '';
   afterSignIn();
@@ -2082,7 +2201,7 @@ $('signinForm').addEventListener('submit', e => {
 function login(email) { activeEmail = email; ls.set(K.active, email); state = loadState(); afterSignIn(); }
 function afterSignIn() { selectedWeek = getMonday(new Date()); dayFilter = null; replacingId = null; openLogs.clear(); payPromo = null; gateStep('welcome'); enforce(); renderAll(); page('home'); cloudPing(true); }
 function logout(skipConfirm) {
-  const go = () => { save(); activeEmail = ''; ls.del(K.active); state = defaultState(); closeSheet(); enforce(); gateStep('welcome'); };
+  const go = () => { save(); stopRest(); activeEmail = ''; ls.del(K.active); state = defaultState(); closeSheet(); enforce(); gateStep('welcome'); };
   if (skipConfirm) return go();
   confirmDialog({ title: 'Sign out?', text: 'Your training data stays saved on this device. Sign back in with the same email to continue.', ok: 'Sign out', danger: true }).then(ok => ok && go());
 }
@@ -2462,7 +2581,7 @@ $('sessionList').addEventListener('change', e => {
   const f = e.target.dataset.f, card = e.target.closest('[data-id]'); if (!card) return;
   const x = findLog(card.dataset.id); if (!x) return;
   if (f === 'date') { x.date = e.target.value; save(); renderWeek(); toast(`Moved to ${fmtDay(parseKey(x.date), { weekday: 'long' })}`); return; }
-  if (f === 'reps' && !x.done && x.sets.every(setLogged)) { x.done = true; save(); openLogs.delete(x.id); setTimeout(() => { renderWeek(); toast(`${x.name} complete`, 'ok'); }, 150); }
+  if (f === 'reps' && !x.done && x.sets.every(setLogged)) { x.done = true; autoDoneAt.set(x.id, Date.now()); save(); openLogs.delete(x.id); setTimeout(() => { renderWeek(); toast(`${x.name} complete`, 'ok'); afterExerciseDone(x); }, 150); }
   else save();
 });
 $('sessionList').addEventListener('click', async e => {
@@ -2471,7 +2590,9 @@ $('sessionList').addEventListener('click', async e => {
   const card = actEl.closest('[data-id]'), x = card && findLog(card.dataset.id); if (!x) return;
   const act = actEl.dataset.act;
   if (act === 'toggle') { if (e.target.closest('input,select,a,button:not([data-act="toggle"])')) return; openLogs.has(x.id) ? openLogs.delete(x.id) : openLogs.add(x.id); card.classList.toggle('open'); return; }
-  if (act === 'done') { e.stopPropagation(); x.done = !x.done; if (x.done) openLogs.delete(x.id); save(); renderWeek(); if (x.done) toast(`${x.name} complete`, 'ok'); return; }
+  // typing the last rep and tapping ✓ right away: the box closing already completed it, so the tap must not undo it
+  if (act === 'done' && x.done && Date.now() - (autoDoneAt.get(x.id) || 0) < 1000) { e.stopPropagation(); return; }
+  if (act === 'done') { e.stopPropagation(); x.done = !x.done; if (x.done) openLogs.delete(x.id); save(); renderWeek(); if (x.done) { toast(`${x.name} complete`, 'ok'); afterExerciseDone(x); } return; }
   if (act === 'addset') { x.sets.push({ reps: '', weight: '' }); x.targetSets = x.sets.length; save(); renderWeek(); return; }
   if (act === 'delset') { if (x.sets.length > 1) { x.sets.splice(Number(actEl.dataset.i), 1); x.targetSets = x.sets.length; save(); renderWeek(); } return; }
   if (act === 'swap') { replaceEquip = 'any'; openReplaceSheet(x); return; }
@@ -2593,6 +2714,7 @@ $('restoreFile').onchange = e => {
     const weeks = Object.keys(d.weeks).filter(k => d.weeks[k]?.items?.length).length;
     if (!(await confirmDialog({ title: 'Restore backup?', text: `This replaces the training data on this account with the backup (${weeks} week${weeks === 1 ? '' : 's'} of logs). Your membership isn't affected.`, ok: 'Restore', danger: true }))) return;
     const prof = state.profile; state = parseStored(JSON.stringify(d)); state.profile.email = activeEmail; state.profile.name = state.profile.name || prof.name;
+    dropArchive(activeEmail);   // the backup replaces everything, including archived years
     save(); closeSheet(); renderAll(); toast('Backup restored', 'ok');
   };
   r.readAsText(file);
@@ -3990,6 +4112,117 @@ function openTrainingProfile(fromPlan) {
 }
 
 /* ============================================================================
+   REST TIMER · starts at 1:30 every time an exercise is marked done
+   ----------------------------------------------------------------------------
+   Shows what's next, counts down with a ring, −15 / +15 / pause / skip, keeps
+   the screen awake while resting, and beeps + vibrates when rest is over.
+   It uses the end time (not a counter), so it stays right if the phone locks
+   or the app is switched away, and it survives reopening the app.
+   ============================================================================ */
+const REST_SECONDS = 90;
+const REST_KEY = 'carleli_rest_v1';
+let rest = null, restTick = 0, restWake = null, restAudio = null;
+function afterExerciseDone(x) {
+  if (!x || !x.done) return;
+  const group = peekWeek(keyWeek()).filter(i => groupKey(i) === groupKey(x));
+  const next = group.find(i => !i.done && !i.skipped);
+  if (!next) { stopRest(); if (group.length > 1) setTimeout(() => toast('Workout complete. Great job!', 'ok'), 900); return; }
+  startRest(REST_SECONDS, next.name);
+}
+function startRest(sec, nextName) {
+  rest = { end: Date.now() + sec * 1000, total: sec * 1000, left: 0, paused: false, next: nextName || '', done: false };
+  saveRest(); unlockAudio(); keepAwake(true); drawRest(true);
+  clearInterval(restTick); restTick = setInterval(updateRest, 250);
+}
+function stopRest() { rest = null; clearInterval(restTick); restTick = 0; ls.del(REST_KEY); keepAwake(false); document.body.classList.remove('resting'); const el = $('restTimer'); if (el) { el.classList.remove('show'); setTimeout(() => { if (!rest) el.remove(); }, 300); } }
+function saveRest() { if (rest) ls.set(REST_KEY, JSON.stringify(rest)); }
+const restLeft = () => !rest ? 0 : rest.paused ? rest.left : Math.max(0, rest.end - Date.now());
+const mmss = ms => { const t = Math.ceil(ms / 1000); return `${Math.floor(t / 60)}:${String(t % 60).padStart(2, '0')}`; };
+function drawRest(fresh) {
+  let el = $('restTimer');
+  if (!el) {
+    el = document.createElement('div'); el.id = 'restTimer'; el.className = 'rest'; el.setAttribute('role', 'timer');
+    el.innerHTML = `<div class="rest-ring"><svg viewBox="0 0 44 44" aria-hidden="true"><circle class="trk" cx="22" cy="22" r="19"/><circle class="arc" cx="22" cy="22" r="19" pathLength="100"/></svg><b id="restTime">1:30</b></div>
+      <div class="rest-info"><span class="eyebrow" id="restLabel">Rest</span><strong id="restNext"></strong></div>
+      <button type="button" class="rest-x" data-rest="skip" aria-label="Skip rest">${ic('x', 'ic-sm')}</button>
+      <div class="rest-btns"><button type="button" class="rest-btn" data-rest="-15" aria-label="15 seconds less">−15s</button><button type="button" class="rest-btn rest-go" data-rest="pause" aria-label="Pause">${ic('pause', 'ic-sm')}<span>Pause</span></button><button type="button" class="rest-btn" data-rest="15" aria-label="15 seconds more">+15s</button></div>`;
+    el.addEventListener('click', e => { const b = e.target.closest('[data-rest]'); if (b) restAction(b.dataset.rest); });
+    document.body.appendChild(el);
+  }
+  if (fresh) requestAnimationFrame(() => el.classList.add('show'));
+  document.body.classList.add('resting');
+  updateRest();
+}
+function restAction(a) {
+  if (!rest) return;
+  if (a === 'skip') return stopRest();
+  if (rest.done) { stopRest(); return; }
+  if (a === 'pause') {
+    if (rest.paused) { rest.end = Date.now() + rest.left; rest.paused = false; keepAwake(true); }
+    else { rest.left = restLeft(); rest.paused = true; keepAwake(false); }
+  } else {
+    const d = +a * 1000, left = Math.max(5000, restLeft() + d);
+    if (rest.paused) rest.left = left; else rest.end = Date.now() + left;
+    rest.total = Math.max(rest.total, left);
+  }
+  saveRest(); updateRest();
+}
+function updateRest() {
+  const el = $('restTimer'); if (!rest || !el) return;
+  const left = restLeft();
+  if (!rest.done && !rest.paused && left <= 0) return restOver();
+  $('restTime').textContent = rest.done ? 'Go' : mmss(left);
+  $('restLabel').textContent = rest.done ? 'Rest over' : rest.paused ? 'Rest · paused' : 'Rest';
+  $('restNext').textContent = rest.done ? (rest.next ? `Time for ${rest.next}` : 'Next set') : rest.next ? `Up next: ${rest.next}` : 'Next set';
+  el.style.setProperty('--p', rest.done ? 0 : Math.max(0, Math.min(100, left / rest.total * 100)).toFixed(2));
+  el.classList.toggle('paused', !!rest.paused); el.classList.toggle('over', !!rest.done); el.classList.toggle('last10', !rest.done && !rest.paused && left <= 10000);
+  const pb = el.querySelector('[data-rest="pause"]');
+  if (pb && pb.dataset.state !== String(!!rest.paused)) { pb.dataset.state = String(!!rest.paused); pb.innerHTML = ic(rest.paused ? 'play' : 'pause', 'ic-sm') + `<span>${rest.paused ? 'Resume' : 'Pause'}</span>`; pb.setAttribute('aria-label', rest.paused ? 'Resume' : 'Pause'); }
+}
+function restOver() {
+  rest.done = true; saveRest(); keepAwake(false); updateRest();
+  try { navigator.vibrate?.([250, 120, 250, 120, 400]); } catch (e) {}
+  beep();
+  toast(rest.next ? `Rest over. Time for ${rest.next}!` : 'Rest over. Next set!', 'ok');
+  clearInterval(restTick); restTick = 0;
+  setTimeout(() => { if (rest && rest.done) stopRest(); }, 6000);
+}
+// sound needs a tap first on phones: pressing "done" unlocks it
+function unlockAudio() {
+  try { const A = window.AudioContext || window.webkitAudioContext; if (!A) return; restAudio = restAudio || new A(); if (restAudio.state === 'suspended') restAudio.resume(); } catch (e) { restAudio = null; }
+}
+function beep() {
+  try {
+    if (!restAudio) return;
+    const t0 = restAudio.currentTime;
+    [0, 0.28, 0.56].forEach((d, i) => {
+      const o = restAudio.createOscillator(), g = restAudio.createGain();
+      o.type = 'sine'; o.frequency.value = i === 2 ? 1175 : 880;
+      g.gain.setValueAtTime(0.0001, t0 + d); g.gain.exponentialRampToValueAtTime(0.35, t0 + d + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, t0 + d + (i === 2 ? 0.45 : 0.2));
+      o.connect(g).connect(restAudio.destination); o.start(t0 + d); o.stop(t0 + d + 0.5);
+    });
+  } catch (e) {}
+}
+// keep the screen on while resting, so the countdown stays visible
+async function keepAwake(on) {
+  try {
+    if (on && !restWake && navigator.wakeLock) { restWake = await navigator.wakeLock.request('screen'); restWake.addEventListener?.('release', () => { restWake = null; }); }
+    else if (!on && restWake) { const w = restWake; restWake = null; await w.release(); }
+  } catch (e) { restWake = null; }
+}
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden || !rest) return;
+  if (!rest.done && !rest.paused) keepAwake(true);
+  updateRest(); if (!restTick && !rest.done) restTick = setInterval(updateRest, 250);
+});
+// reopening the app mid-rest picks the countdown back up
+function resumeRest() {
+  let r = null; try { r = JSON.parse(ls.get(REST_KEY) || 'null'); } catch (e) {}
+  if (!r || r.done || (!r.paused && r.end <= Date.now() - 60e3)) { ls.del(REST_KEY); return; }
+  rest = r; drawRest(true); if (!rest.done) restTick = setInterval(updateRest, 250);
+}
+
+/* ============================================================================
    CLOUD · link to the coach's Control Center (Supabase)
    ----------------------------------------------------------------------------
    Optional. When CLOUD.url/key are empty (or in the claude.ai copy) the app
@@ -4006,8 +4239,8 @@ function openTrainingProfile(fromPlan) {
    Workout and meal contents never leave the device (only dates and counts).
    ============================================================================ */
 var CLOUD = { url: 'https://pqdujrzjegfsejvuamzh.supabase.co', key: 'sb_publishable_SkGpFHUV-ZpVZ05bmhCaQQ_3e08N2Yp' };
-const APP_VERSION = '2.15';
-var CK = { device: 'carleli_device_v1', cfg: 'carleli_cloud_cfg_v1', status: 'carleli_cloud_status_v1_', ann: 'carleli_ann_seen_v1', grant: 'carleli_grant_applied_v1_', pending: 'carleli_pay_pending_v1_', history: 'carleli_cloud_history_v1' };
+const APP_VERSION = '2.16';
+var CK = { device: 'carleli_device_v1', cfg: 'carleli_cloud_cfg_v1', cfgHash: 'carleli_cloud_cfg_hash_v1', status: 'carleli_cloud_status_v1_', ann: 'carleli_ann_seen_v1', grant: 'carleli_grant_applied_v1_', pending: 'carleli_pay_pending_v1_', history: 'carleli_cloud_history_v1' };
 const BASE_PRICES = { basic: CONFIG.plans.basic.price, pro: CONFIG.plans.pro.price };
 const BASE_TRIAL = CONFIG.trialDays;
 var remote = null;
@@ -4104,7 +4337,10 @@ let pingAt = 0, pinging = null;
 function cloudPing(force) {
   if (!cloudOn()) return Promise.resolve();
   if (pinging) return pinging;
-  if (!force && Date.now() - pingAt < 60e3) return Promise.resolve();
+  // check-ins are spaced out to keep the database's data use low with many clients; while a client is
+  // waiting for the coach to approve a payment they're quicker, so the app unlocks soon after approval
+  const waiting = !!(activeEmail && pendingPay());
+  if (!force && Date.now() - pingAt < (waiting ? 60e3 : 5 * 60e3)) return Promise.resolve();
   pingAt = Date.now();
   const a = access(), s = a.sub || {};
   const sub = activeEmail ? {
@@ -4114,6 +4350,7 @@ function cloudPing(force) {
     code: a.state === 'active' ? String(s.code || '') : '',   // lets the database confirm the membership is real
   } : null;
   const p = { device: deviceId(), email: activeEmail || null, installed: isStandalone(), platform: platformName(), version: APP_VERSION, sub };
+  if (ls.get(CK.cfg) && ls.get(CK.cfgHash)) p.cfg = ls.get(CK.cfgHash);   // settings are only re-sent when they changed
   if (activeEmail) {
     const u = usedDays(state);
     Object.assign(p, { name: state.profile.name || '', goal: state.profile.goal || '', level: state.profile.train?.level || '', workout_days: String(u.workoutDays), last_active: u.lastWorkout });
@@ -4122,6 +4359,7 @@ function cloudPing(force) {
   pinging = cloudCall('app_ping', { p }).then(r => {
     if (!r) return;
     if (r.config) { ls.set(CK.cfg, JSON.stringify(r.config)); applyConfig(r.config, true); }
+    if (r.cfg) ls.set(CK.cfgHash, r.config || ls.get(CK.cfg) ? r.cfg : '');
     if (r.client && p.email === activeEmail) changed = applyClient(r.client);
     cloudLock();
     sendHistory();
@@ -4298,12 +4536,12 @@ applyTheme(document.documentElement.dataset.theme);
 renderSignupState();
 if (cloudOn()) document.querySelector('.gate-step[data-step="signup"] .fine-print').lastChild.textContent = ' One free trial per email. Your workout logs stay on this phone. Your coach sees your name, email, membership, and which days you use the app and work out (not what you log).';
 enforce();
-if (activeEmail) { renderAll(); page((location.hash || '#home').slice(1)); }
+if (activeEmail) { renderAll(); page((location.hash || '#home').slice(1)); resumeRest(); }
 setInterval(enforce, 60e3);
 if (cloudOn()) {
   cloudPing(true);
   document.addEventListener('visibilitychange', () => { if (!document.hidden) cloudPing(); });
-  setInterval(() => { if (!document.hidden) cloudPing(); }, 3 * 60e3);
+  setInterval(() => { if (!document.hidden) cloudPing(); }, 60e3);   // cloudPing spaces the real check-ins (5 min, or 1 min while a payment waits)
 }
 if (activeEmail) syncRemindersSoon();
 document.addEventListener('visibilitychange', () => { if (!document.hidden && activeEmail) scheduleLocalReminder(); });
