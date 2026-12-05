@@ -4,6 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-rZvmim/6YoCbClKiMhZlpsovNkxVpsMAeiUrZf5L1Ok=' 'sha256-2LkJDDOT/9zXiEqXlPh7erlp4lmFfhrbnCxtqyL0VRA=' 'sha256-6kOJAXjx/5I97VVHFxX+jxLyDI68NTTU6F17LftGOSM='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self' https://pqdujrzjegfsejvuamzh.supabase.co; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<style id="antiFrame">html{visibility:hidden}</style>
+<script>if (window.self === window.top) document.getElementById('antiFrame').remove(); else window.top.location = window.self.location.href;</script>
 <meta name="theme-color" content="#0a0a0c">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="CARLELI Control">
@@ -89,6 +93,10 @@ textarea.input{height:auto;padding:11px 13px;resize:vertical;min-height:80px}
 .login-card{width:100%;max-width:400px}
 .login-card h1{font-size:26px;margin:18px 0 4px;letter-spacing:-.03em}
 .login-card .lead{color:var(--muted);font-size:14px;margin-bottom:22px}
+.code-input{font-size:26px;letter-spacing:.35em;text-align:center;font-family:ui-monospace,Menlo,monospace}
+.qr{display:block;width:200px;height:200px;margin:6px auto 12px;background:#fff;border-radius:12px;padding:10px}
+.secret{font-family:ui-monospace,Menlo,monospace;font-size:13px;word-break:break-all;text-align:center;color:var(--ink-2);margin-bottom:12px}
+.mfa-on{color:var(--green);font-weight:700}
 
 /* shell */
 .top{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:12px;padding:calc(10px + env(safe-area-inset-top)) 16px 10px;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
@@ -268,11 +276,18 @@ button.item:hover{background:var(--surface-2)}
       <div class="field"><label for="cUrl">Project URL</label><input class="input" id="cUrl" placeholder="https://xxxx.supabase.co" autocomplete="off" spellcheck="false"></div>
       <div class="field"><label for="cKey">Publishable key</label><input class="input" id="cKey" placeholder="sb_publishable_…" autocomplete="off" spellcheck="false"></div>
     </div>
-    <div class="field"><label for="lEmail">Coach email</label><input class="input" id="lEmail" type="email" autocomplete="username" inputmode="email"></div>
-    <div class="field"><label for="lPass">Password</label><input class="input" id="lPass" type="password" autocomplete="current-password"></div>
+    <div id="pwFields">
+      <div class="field"><label for="lEmail">Coach email</label><input class="input" id="lEmail" type="email" autocomplete="username" inputmode="email"></div>
+      <div class="field"><label for="lPass">Password</label><input class="input" id="lPass" type="password" autocomplete="current-password"></div>
+    </div>
+    <div id="mfaFields" hidden>
+      <div class="banner-note">2-step login is on. Open your authenticator app and enter the 6-digit code for <b>CARLELI Control</b>.</div>
+      <div class="field"><label for="lCode">6-digit code</label><input class="input code-input" id="lCode" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]*" placeholder="123456"></div>
+    </div>
     <div class="err" id="lErr" role="alert"></div>
     <button class="btn btn-primary btn-block" type="submit" id="lBtn">Sign in</button>
     <button class="btn btn-ghost btn-block" type="button" id="connEdit" style="margin-top:6px">Change database connection</button>
+    <button class="btn btn-ghost btn-block" type="button" id="mfaCancel" style="margin-top:6px" hidden>Use a different login</button>
   </form>
 </section>
 
@@ -428,9 +443,27 @@ async function authCall(grant, body) {
   const r = await fetch(c.url.replace(/\/$/, '') + '/auth/v1/token?grant_type=' + grant, { method: 'POST', headers: { apikey: c.key, 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
   const j = await r.json().catch(() => ({}));
   if (!r.ok) throw new Error(j.msg || j.error_description || j.message || 'Sign-in failed');
-  session = { access_token: j.access_token, refresh_token: j.refresh_token, expires_at: j.expires_at || Math.floor(Date.now() / 1000) + (j.expires_in || 3600), email: j.user?.email || body.email || session?.email };
+  return setSession(j, body.email);
+}
+function setSession(j, email) {
+  session = { access_token: j.access_token, refresh_token: j.refresh_token, expires_at: j.expires_at || Math.floor(Date.now() / 1000) + (j.expires_in || 3600), email: j.user?.email || email || session?.email };
   store.set('session', session);
   return session;
+}
+/* Supabase Auth calls made with the signed-in session (2-step login). */
+async function authApi(path, { method = 'GET', body } = {}) {
+  const c = conn();
+  if (session && session.expires_at * 1000 - Date.now() < 60e3) await refreshSession();
+  const r = await fetch(c.url.replace(/\/$/, '') + '/auth/v1' + path, { method, headers: { apikey: c.key, 'Content-Type': 'application/json', Authorization: 'Bearer ' + session.access_token }, body: body === undefined ? undefined : JSON.stringify(body) });
+  const txt = await r.text(); let j = {}; try { j = txt ? JSON.parse(txt) : {}; } catch (e) {}
+  if (!r.ok) throw new ApiError(j.msg || j.message || j.error_description || 'Request failed (' + r.status + ')', r.status);
+  return j;
+}
+const jwtAal = () => { try { return JSON.parse(atob(session.access_token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/'))).aal || 'aal1'; } catch (e) { return 'aal1'; } };
+const totpFactor = (u, status = 'verified') => (u?.factors || []).find(f => f.factor_type === 'totp' && f.status === status);
+async function mfaVerify(factorId, code) {
+  const ch = await authApi(`/factors/${factorId}/challenge`, { method: 'POST', body: {} });
+  setSession(await authApi(`/factors/${factorId}/verify`, { method: 'POST', body: { challenge_id: ch.id, code } }));
 }
 function refreshSession() {
   if (!refreshing) refreshing = authCall('refresh_token', { refresh_token: session.refresh_token }).finally(() => { refreshing = null; });
@@ -457,18 +490,65 @@ const q = encodeURIComponent;
 function setSync(on) { $('sync').classList.toggle('off', !on); $('syncTxt').textContent = on ? 'Live' : 'Offline'; }
 
 /* ------------------------------------------------------------------ login */
+let mfaPending = null;   // the 2-step factor waiting for a code
 function showLogin(msg) {
+  mfaPending = null;
   $('app').hidden = true; $('login').hidden = false;
   const c = conn(); $('connFields').hidden = !!c; $('connEdit').hidden = !c || conn() === BAKED;
   if (c && c !== BAKED) { $('cUrl').value = c.url; $('cKey').value = c.key; }
+  $('pwFields').hidden = false; $('mfaFields').hidden = true; $('mfaCancel').hidden = true; $('lBtn').textContent = 'Sign in';
   $('lEmail').value = session?.email || store.get('lastEmail') || '';
   $('lErr').textContent = msg || '';
 }
-function signedOut(msg) { session = null; store.set('session', null); showLogin(msg); throw new ApiError(msg || 'Signed out', 401); }
+function showMfa(factor, msg) {
+  mfaPending = factor;
+  $('app').hidden = true; $('login').hidden = false;
+  $('connFields').hidden = true; $('connEdit').hidden = true; $('pwFields').hidden = true;
+  $('mfaFields').hidden = false; $('mfaCancel').hidden = false; $('lBtn').textContent = 'Verify';
+  $('lCode').value = ''; $('lErr').textContent = msg || '';
+  setTimeout(() => $('lCode').focus(), 50);
+}
+function wipe() {
+  Object.assign(D, { stats: null, clients: [], payments: [], codes: [], promos: [], settings: null, secret: '' });
+  ['p-home', 'p-clients', 'p-payments', 'p-pricing', 'p-access'].forEach(id => { $(id).innerHTML = ''; });
+  clearInterval(start.t); closeSheet();
+}
+function signedOut(msg) { session = null; store.set('session', null); wipe(); showLogin(msg); throw new ApiError(msg || 'Signed out', 401); }
+/* Sign out everywhere this session is used: the server forgets the login too. */
+async function logout(msg) {
+  const s0 = session; session = null; store.set('session', null); wipe(); showLogin(msg);
+  if (s0) { try { await fetch(conn().url.replace(/\/$/, '') + '/auth/v1/logout', { method: 'POST', headers: { apikey: conn().key, Authorization: 'Bearer ' + s0.access_token } }); } catch (e) {} }
+}
 $('connEdit').onclick = () => { $('connFields').hidden = false; $('connEdit').hidden = true; };
+$('mfaCancel').onclick = () => logout('');
+$('lCode').oninput = e => { e.target.value = e.target.value.replace(/\D/g, '').slice(0, 6); if (e.target.value.length === 6) $('loginForm').requestSubmit(); };
+
+/* Too many wrong tries: wait before trying again (doubles each time, up to 15 minutes). */
+const lockLeft = () => Math.max(0, ((store.get('lock') || {}).until || 0) - Date.now());
+function noteFail() {
+  const l = store.get('lock') || { n: 0, until: 0 }; l.n++;
+  if (l.n >= 5) l.until = Date.now() + Math.min(15 * 60e3, 30e3 * 2 ** (l.n - 5));
+  store.set('lock', l);
+}
+async function finishLogin() {
+  const admin = await rpc('is_admin');
+  if (admin !== true) { await logout(''); $('lErr').textContent = 'This login works, but it isn’t set as the coach admin. Run the setup SQL again (it adds you as admin).'; return; }
+  store.set('lock', null); markActive(); $('lPass').value = ''; $('lCode').value = '';
+  start();
+}
 $('loginForm').onsubmit = async e => {
   e.preventDefault();
   const err = m => { $('lErr').textContent = m; };
+  if (lockLeft()) return err(`Too many wrong tries. Wait ${Math.ceil(lockLeft() / 1000)} seconds, then try again.`);
+  if (mfaPending) {
+    const code = $('lCode').value.trim();
+    if (!/^\d{6}$/.test(code)) return err('Enter the 6-digit code from your authenticator app.');
+    $('lBtn').disabled = true; $('lBtn').textContent = 'Checking…'; err('');
+    try { await mfaVerify(mfaPending.id, code); mfaPending = null; await finishLogin(); }
+    catch (ex) { noteFail(); err(/invalid|expired|code/i.test(ex.message) ? 'That code didn’t work. Use the newest code in your app.' : ex.message); $('lCode').value = ''; }
+    finally { $('lBtn').disabled = false; if (mfaPending) $('lBtn').textContent = 'Verify'; }
+    return;
+  }
   if (!$('connFields').hidden) {
     let url = $('cUrl').value.trim().replace(/\/+$/, ''), key = $('cKey').value.trim();
     if (!/^https:\/\/[a-z0-9-]+\.supabase\.(co|in)$/i.test(url) && !/^http:\/\/localhost:\d+$/.test(url)) return err('The Project URL looks like https://abcdxyz.supabase.co');
@@ -481,15 +561,25 @@ $('loginForm').onsubmit = async e => {
   $('lBtn').disabled = true; $('lBtn').textContent = 'Signing in…'; err('');
   try {
     await authCall('password', { email, password });
-    store.set('lastEmail', email);
-    const admin = await rpc('is_admin');
-    if (admin !== true) { session = null; store.set('session', null); return err('This login works, but it isn’t set as the coach admin. Run the setup SQL again (it adds you as admin).'); }
-    $('lPass').value = '';
-    start();
+    store.set('lastEmail', email); $('lPass').value = '';
+    const f = totpFactor(await authApi('/user'));
+    if (f && jwtAal() !== 'aal2') return showMfa(f);
+    await finishLogin();
   } catch (ex) {
+    if (/Invalid login/i.test(ex.message)) noteFail();
     err(/fetch|network/i.test(ex.message) ? 'Can’t reach the database. Check the Project URL and your internet.' : /Invalid login/i.test(ex.message) ? 'Wrong email or password.' : ex.message);
-  } finally { $('lBtn').disabled = false; $('lBtn').textContent = 'Sign in'; }
+  } finally { $('lBtn').disabled = false; if (!mfaPending) $('lBtn').textContent = 'Sign in'; }
 };
+
+/* Auto sign-out after 30 minutes without activity (also when the phone was put away). */
+const IDLE_MS = 30 * 60e3;
+let lastAct = 0;
+function markActive() { lastAct = Date.now(); if (Date.now() - (markActive.saved || 0) > 20e3) { markActive.saved = lastAct; store.set('lastAct', lastAct); } }
+const idleTooLong = () => session && Date.now() - Math.max(lastAct, store.get('lastAct') || 0) > IDLE_MS;
+['pointerdown', 'keydown', 'touchstart', 'wheel'].forEach(ev => window.addEventListener(ev, () => { if (session && !$('app').hidden) markActive(); }, { passive: true }));
+function checkIdle() { if (idleTooLong() && !$('app').hidden) logout('Signed out after 30 minutes without activity. Please sign in again.'); }
+setInterval(checkIdle, 30e3);
+document.addEventListener('visibilitychange', () => { if (!document.hidden) checkIdle(); });
 
 /* ------------------------------------------------------------------ data */
 const D = { stats: null, clients: [], payments: [], codes: [], promos: [], settings: null, secret: '' };
@@ -517,6 +607,9 @@ $('refreshBtn').onclick = () => loadAll();
 function start() {
   $('login').hidden = true; $('app').hidden = false;
   go(tab); loadAll(true);
+  // privacy housekeeping: delete activity older than 2 years (once a day)
+  const day = new Date().toISOString().slice(0, 10);
+  if (store.get('housekeeping') !== day) rpc('admin_housekeeping').then(() => store.set('housekeeping', day)).catch(() => {});
   clearInterval(start.t); start.t = setInterval(() => { if (!document.hidden && !$('sheetLayer').classList.contains('show')) loadAll(true); }, 60e3);
 }
 document.addEventListener('visibilitychange', () => { if (!document.hidden && session && !$('app').hidden) loadAll(true); });
@@ -974,7 +1067,11 @@ function renderAccess() {
       <button class="btn btn-secondary btn-sm" id="aMaintSave">Save message</button></div>
     <div class="card"><h2>Your app</h2><div class="sub">Share this link with clients</div>
       <div class="mini"><div class="main mono" style="word-break:break-all">${APP_URL}</div><button class="btn btn-secondary btn-sm" id="aCopy">${ic('copy', 'ic-sm')}Copy</button></div>
-      <div class="mini"><div class="main">Signed in as <b>${esc(session?.email || '')}</b></div><button class="btn btn-secondary btn-sm" id="aOut">${ic('logout', 'ic-sm')}Sign out</button></div></div>`;
+      <div class="mini"><div class="main">Signed in as <b>${esc(session?.email || '')}</b></div><button class="btn btn-secondary btn-sm" id="aOut">${ic('logout', 'ic-sm')}Sign out</button></div></div>
+    <div class="card" id="mfaCard"><div class="card-head"><div><h2>2-step login</h2><div class="muted" style="font-size:12.5px" id="mfaState">Checking…</div></div></div>
+      <p class="muted" style="font-size:13px;margin-bottom:12px">Protects your clients’ data even if someone learns your password: signing in also needs a 6-digit code from an app on your phone (Google Authenticator, Microsoft Authenticator or similar).</p>
+      <div id="mfaBody"></div></div>`;
+  renderMfaCard();
   $('aSign').onchange = e => patchSettings({ signups_open: e.target.checked }, e.target.checked ? 'Sign-ups open' : 'Sign-ups closed');
   $('aPro').onchange = e => patchSettings({ pro_open: e.target.checked }, e.target.checked ? 'Pro is available' : 'Pro hidden for new payments');
   $('aTrialSave').onclick = () => { const d = Math.round(+$('aTrial').value); if (!(d >= 0 && d <= 60)) return toast('Use 0 to 60 days', true); patchSettings({ trial_days: d }, `New trials: ${d} days`); };
@@ -986,11 +1083,69 @@ function renderAccess() {
   };
   $('aMaintSave').onclick = () => patchSettings({ maintenance_msg: $('aMaintMsg').value.trim() }, 'Message saved');
   $('aCopy').onclick = () => copy(APP_URL);
-  $('aOut').onclick = async () => { try { await fetch(conn().url + '/auth/v1/logout', { method: 'POST', headers: { apikey: conn().key, Authorization: 'Bearer ' + session.access_token } }); } catch (e) {} session = null; store.set('session', null); D.secret = ''; showLogin('Signed out'); };
+  $('aOut').onclick = () => logout('Signed out');
+}
+
+/* ------------------------------------------------------------------ 2-step login settings */
+async function renderMfaCard() {
+  const st = $('mfaState'), body = $('mfaBody'); if (!st) return;
+  let u; try { u = await authApi('/user'); } catch (e) { st.textContent = 'Couldn’t check right now'; return; }
+  const on = totpFactor(u);
+  if (on) {
+    st.innerHTML = '<span class="mfa-on">On</span> · a code is needed every time you sign in';
+    body.innerHTML = `<p class="muted" style="font-size:12.5px;margin-bottom:10px">Lost your phone? In Supabase open Authentication → Users → your login, and remove the authenticator there. Then sign in with your password and turn this on again.</p><button class="btn btn-secondary btn-sm" id="mfaOff">Turn off 2-step login</button>`;
+    $('mfaOff').onclick = async () => {
+      if (!await confirmBox('Turn off 2-step login?', 'Your password alone will open the Control Center again. Only do this if you are moving to a new phone.', 'Turn off', true)) return closeSheet();
+      closeSheet();
+      try { await authApi('/factors/' + on.id, { method: 'DELETE' }); await refreshSession(); toast('2-step login is off'); } catch (e) { toast(e.message, true); }
+      renderMfaCard();
+    };
+    return;
+  }
+  st.textContent = 'Off: your password alone opens the Control Center';
+  body.innerHTML = `<button class="btn btn-primary btn-sm" id="mfaOn">${ic('lock', 'ic-sm')}Turn on 2-step login</button>`;
+  $('mfaOn').onclick = () => startMfaSetup(u);
+}
+async function startMfaSetup(u) {
+  let f;
+  try {
+    for (const old of (u.factors || []).filter(x => x.status !== 'verified')) await authApi('/factors/' + old.id, { method: 'DELETE' }).catch(() => {});
+    f = await authApi('/factors', { method: 'POST', body: { factor_type: 'totp', friendly_name: 'CARLELI Control ' + new Date().toISOString().slice(0, 10) } });
+  } catch (e) { return toast(e.message, true); }
+  // Supabase sends the QR as an SVG data URL; re-encode it so characters like # can't cut the image short
+  const qr = String(f.totp?.qr_code || ''), m = qr.match(/^data:image\/svg\+xml(?:;[^,]*)?,([\s\S]*)$/);
+  let svg = m ? m[1] : ''; try { if (/^%3C/i.test(svg)) svg = decodeURIComponent(svg); } catch (e) {}
+  const safeQr = /^\s*<svg[\s>]/i.test(svg) ? 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg) : '';
+  openSheet('Turn on 2-step login', `<ol class="steps" style="font-size:13.5px;line-height:1.5;padding-left:18px;margin-bottom:10px">
+      <li>Install an authenticator app on your phone (Google Authenticator or Microsoft Authenticator).</li>
+      <li>In the app tap <b>+</b> and scan this code.</li></ol>
+    ${safeQr ? `<img class="qr" alt="QR code for your authenticator app" src="${esc(safeQr)}">` : ''}
+    <div class="muted" style="font-size:12px;text-align:center">Can’t scan? Type this key instead:</div><div class="secret">${esc(f.totp?.secret || '')}</div>
+    <div class="field"><label for="mfaCode">3. Enter the 6-digit code the app shows</label><input class="input code-input" id="mfaCode" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="123456"></div>
+    <div class="err" id="mfaErr"></div>
+    <div class="row2"><button class="btn btn-secondary" data-no>Cancel</button><button class="btn btn-primary" data-yes>Turn on</button></div>`, b => {
+    const code = b.querySelector('#mfaCode');
+    code.oninput = () => { code.value = code.value.replace(/\D/g, '').slice(0, 6); };
+    b.querySelector('[data-no]').onclick = async () => { closeSheet(); await authApi('/factors/' + f.id, { method: 'DELETE' }).catch(() => {}); };
+    b.querySelector('[data-yes]').onclick = async () => {
+      if (!/^\d{6}$/.test(code.value)) { b.querySelector('#mfaErr').textContent = 'Enter the 6 digits from the app.'; return; }
+      try { await mfaVerify(f.id, code.value); closeSheet(); toast('2-step login is on'); renderMfaCard(); }
+      catch (e) { b.querySelector('#mfaErr').textContent = 'That code didn’t work. Check your phone’s time is automatic and use the newest code.'; code.value = ''; }
+    };
+    setTimeout(() => code.focus(), 50);
+  });
 }
 
 /* ------------------------------------------------------------------ boot */
-if (conn() && session) start(); else showLogin();
+(async () => {
+  if (!conn() || !session) return showLogin();
+  if (idleTooLong()) return logout('Signed out after 30 minutes without activity. Please sign in again.');
+  if (jwtAal() !== 'aal2') {   // 2-step turned on since this device signed in?
+    try { const f = totpFactor(await authApi('/user')); if (f) return showMfa(f); }
+    catch (e) { if (e.status === 401 || e.status === 403) return logout('Please sign in again.'); }
+  }
+  markActive(); start();
+})();
 if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(() => {}));
 </script>
 </body>

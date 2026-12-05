@@ -3,6 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-Ly3AK4GBsnuc0yultlnMydXs71J/k2b+HF9JyNwGzHE=' 'sha256-2LkJDDOT/9zXiEqXlPh7erlp4lmFfhrbnCxtqyL0VRA=' 'sha256-fyYcMZZckiAc2/UtTOuCfUMnd64vVP+ufvrXJrNdM/k=' 'sha256-TpATrG5pWb+fQcouTX5KYHGNE78XiPSgrQqUvcaYe0g='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https://i.ytimg.com; connect-src 'self' https://pqdujrzjegfsejvuamzh.supabase.co; frame-src https://www.youtube-nocookie.com https://www.youtube.com; media-src 'self' blob: data:; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="theme-color" content="#0a0a0c">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -973,7 +975,7 @@ button.list-row:hover{background:var(--surface-2)}
     <div class="action-row">
       <button class="btn btn-primary btn-sm" id="addExBtn" type="button"><span data-ic="plus"></span>Add exercise</button>
       <button class="btn btn-secondary btn-sm" id="reportBtn" type="button"><span data-ic="mail"></span>Send to coach</button>
-      <button class="icon-btn" id="remBtn" type="button" aria-label="Workout reminders" title="Reminders" onclick="openReminders()"><span data-ic="bell"></span></button>
+      <button class="icon-btn" id="remBtn" type="button" aria-label="Workout reminders" title="Reminders" data-do="openReminders"><span data-ic="bell"></span></button>
       <button class="icon-btn" id="csvBtn" type="button" aria-label="Export this week as CSV" title="Export CSV"><span data-ic="download"></span></button>
     </div>
     <div id="sessionList"></div>
@@ -1974,10 +1976,10 @@ function renderTrialBanner(a) {
   const el = $('trialBanner');
   if (a.state === 'trialing') {
     const ends = fmtDay(new Date(a.sub.trialEnd), { weekday: 'short', month: 'short', day: 'numeric' }), urgent = a.daysLeft <= 1;
-    el.innerHTML = `<div class="trial-banner ${urgent ? 'urgent' : ''}"><div class="ring" style="--p:${a.pct.toFixed(1)}"><b>${a.daysLeft}</b></div><div class="copy"><strong>${a.daysLeft === 1 ? 'Last day of your free trial' : `${a.daysLeft} days left in your free trial`}</strong><span>Ends ${esc(ends)} · then ${fromPrice()}</span></div><button class="btn ${urgent ? 'btn-primary' : 'btn-secondary'} btn-sm" type="button" onclick="subscribe()">Join</button></div>`;
+    el.innerHTML = `<div class="trial-banner ${urgent ? 'urgent' : ''}"><div class="ring" style="--p:${a.pct.toFixed(1)}"><b>${a.daysLeft}</b></div><div class="copy"><strong>${a.daysLeft === 1 ? 'Last day of your free trial' : `${a.daysLeft} days left in your free trial`}</strong><span>Ends ${esc(ends)} · then ${fromPrice()}</span></div><button class="btn ${urgent ? 'btn-primary' : 'btn-secondary'} btn-sm" type="button" data-do="subscribe">Join</button></div>`;
   } else if (a.state === 'active' && a.renewSoon) {
     const ends = fmtDay(new Date(a.sub.paidUntil), { weekday: 'short', month: 'short', day: 'numeric' }), pct = Math.max(4, Math.min(100, (a.sub.paidUntil - Date.now()) / (3 * DAY) * 100));
-    el.innerHTML = `<div class="trial-banner urgent"><div class="ring" style="--p:${pct.toFixed(1)}"><b>${a.daysLeft}</b></div><div class="copy"><strong>Membership ends in ${a.daysLeft} day${a.daysLeft === 1 ? '' : 's'}</strong><span>${esc(planOf(a.plan).name)} paid through ${esc(ends)} · renew for ${priceText(a.plan)}</span></div><button class="btn btn-primary btn-sm" type="button" onclick="subscribe(access().plan)">Renew</button></div>`;
+    el.innerHTML = `<div class="trial-banner urgent"><div class="ring" style="--p:${pct.toFixed(1)}"><b>${a.daysLeft}</b></div><div class="copy"><strong>Membership ends in ${a.daysLeft} day${a.daysLeft === 1 ? '' : 's'}</strong><span>${esc(planOf(a.plan).name)} paid through ${esc(ends)} · renew for ${priceText(a.plan)}</span></div><button class="btn btn-primary btn-sm" type="button" data-do="subscribeSame">Renew</button></div>`;
   } else el.innerHTML = '';
 }
 function renderPaywall(a) {
@@ -2102,11 +2104,11 @@ function renderHome() {
     const labels = [...new Set(todays.map(x => x.sessionLabel || 'Workout'))];
     const done = todays.filter(x => x.done).length, pct = Math.round(done / todays.length * 100);
     const cta = done === todays.length ? 'Review workout' : done ? 'Continue workout' : 'Start workout';
-    card.innerHTML = `<div class="today"><div class="eyebrow">Today · ${esc(fmtDay(now, { weekday: 'long' }))}</div><h2>${esc(labels[0].split(' · ').slice(-1)[0])}</h2><p>${labels.length > 1 ? labels.length + ' sessions · ' : ''}${todays.length} exercise${todays.length === 1 ? '' : 's'} · ${todays.reduce((n, x) => n + x.sets.length, 0)} sets</p><div class="today-meta"><div class="progress-line"><span style="width:${pct}%"></span></div><span class="today-count">${done}/${todays.length} done</span></div><button class="btn btn-primary btn-block" type="button" onclick="goWeekDay('${tk}')">${cta}${ic('chevR')}</button></div>`;
+    card.innerHTML = `<div class="today"><div class="eyebrow">Today · ${esc(fmtDay(now, { weekday: 'long' }))}</div><h2>${esc(labels[0].split(' · ').slice(-1)[0])}</h2><p>${labels.length > 1 ? labels.length + ' sessions · ' : ''}${todays.length} exercise${todays.length === 1 ? '' : 's'} · ${todays.reduce((n, x) => n + x.sets.length, 0)} sets</p><div class="today-meta"><div class="progress-line"><span style="width:${pct}%"></span></div><span class="today-count">${done}/${todays.length} done</span></div><button class="btn btn-primary btn-block" type="button" data-do="goWeekDay" data-arg="${tk}">${cta}${ic('chevR')}</button></div>`;
   } else {
     const next = items.filter(x => x.date > tk).sort((a, b) => a.date.localeCompare(b.date))[0];
     const nextTxt = next ? `Up next: ${fmtDay(parseKey(next.date), { weekday: 'long' })} · ${(next.sessionLabel || next.name).split(' · ').slice(-1)[0]}` : (items.length ? 'Nothing else planned this week.' : 'Pick a program to plan your week.');
-    card.innerHTML = `<div class="today"><div class="eyebrow">Today · ${esc(fmtDay(now, { weekday: 'long' }))}</div><h2>${items.length ? 'Rest &amp; recover' : 'Plan your week'}</h2><p>${esc(nextTxt)}</p><div style="display:flex;gap:10px;margin-top:20px"><button class="btn btn-primary" style="flex:1" type="button" onclick="page('programs')">${items.length ? 'Add a session' : 'Browse programs'}</button>${items.length ? `<button class="btn btn-secondary" style="flex:1" type="button" onclick="selectedWeek=getMonday(new Date());dayFilter=null;page('week')">Open week</button>` : `<button class="btn btn-secondary" style="flex:1" type="button" onclick="page('library')">Library</button>`}</div></div>`;
+    card.innerHTML = `<div class="today"><div class="eyebrow">Today · ${esc(fmtDay(now, { weekday: 'long' }))}</div><h2>${items.length ? 'Rest &amp; recover' : 'Plan your week'}</h2><p>${esc(nextTxt)}</p><div style="display:flex;gap:10px;margin-top:20px"><button class="btn btn-primary" style="flex:1" type="button" data-do="page" data-arg="programs">${items.length ? 'Add a session' : 'Browse programs'}</button>${items.length ? `<button class="btn btn-secondary" style="flex:1" type="button" data-do="thisWeek">Open week</button>` : `<button class="btn btn-secondary" style="flex:1" type="button" data-do="page" data-arg="library">Library</button>`}</div></div>`;
   }
   $('homeStrip').innerHTML = stripHTML(monday, null);
   const actv = items.filter(x => !x.skipped);
@@ -2153,7 +2155,7 @@ function renderLibrary() {
   $('exList').innerHTML = list.length ? list.map(x => {
     const tk = typeKey(x.movementType);
     return `<div class="ex-item" role="button" tabindex="0" data-ex="${esc(x.id)}"><div class="ex-glyph ${tk}">${ic(typeIcon(x.movementType))}</div><div class="ex-main"><h3>${esc(x.name)}</h3><p>${esc(x.muscle)} · ${esc(x.gear)}</p><div class="tags"><span class="pill ${tk}">${esc(typeLabel(x.movementType))}</span>${x.video ? `<span class="vid">${ic('play', 'ic-sm')}Demo</span>` : ''}</div></div><button class="ex-add" type="button" data-add="${esc(x.id)}" aria-label="${replacingId ? 'Use' : 'Add'} ${esc(x.name)}">${ic(replacingId ? 'swap' : 'plus')}</button></div>`;
-  }).join('') : `<div class="card empty" style="grid-column:1/-1"><div class="e-ic">${ic('search')}</div><h3>No exercises found</h3><p>Try another search or clear your filters.</p><div class="btns"><button class="btn btn-secondary btn-sm" type="button" onclick="clearFilters()">Clear filters</button></div></div>`;
+  }).join('') : `<div class="card empty" style="grid-column:1/-1"><div class="e-ic">${ic('search')}</div><h3>No exercises found</h3><p>Try another search or clear your filters.</p><div class="btns"><button class="btn btn-secondary btn-sm" type="button" data-do="clearFilters">Clear filters</button></div></div>`;
   syncReplaceBar();
 }
 function clearFilters() { ['fMuscle', 'fEquip', 'fLevel', 'fType'].forEach(id => $(id).value = ''); $('exSearch').value = ''; libCategory = 'All'; renderLibrary(); }
@@ -2197,7 +2199,7 @@ function openExercise(id) {
     ${guideHTML(x)}
     <div class="prose"><p><b>What it is.</b> ${esc(describeType(x))}</p><p><b>Starting guide.</b> ${esc(exercisePrescription(x.movementType))} Your coach may adjust this for your plan.</p></div>
     <div class="sheet-actions one">
-      <button class="btn btn-primary" type="button" onclick="addExercise('${esc(x.id)}');closeSheet()">${ic(replacingId ? 'swap' : 'plus')}${replacingId ? 'Use as swap' : 'Add to week'}</button>
+      <button class="btn btn-primary" type="button" data-do="addExercise" data-arg="${esc(x.id)}">${ic(replacingId ? 'swap' : 'plus')}${replacingId ? 'Use as swap' : 'Add to week'}</button>
     </div>`);
 }
 /* ---------- demo + step-by-step guide (every exercise) ---------- */
@@ -2262,7 +2264,7 @@ function renderPrograms() {
         <p class="desc">${esc(p.focus)}</p>
         <div class="meta"><span>${ic('calendar')}${p.frequency} days / week</span><span>${ic('clock')}${esc(p.schedule)}</span></div>
         <details class="disclosure"><summary>Preview ${p.days.length} sessions ${ic('chevD')}</summary>${p.days.map(d => `<div class="day-block"><h4>${esc(d.title)}</h4>${linesHTML(d.items)}</div>`).join('')}</details>
-        <div class="actions"><button class="btn btn-primary btn-block btn-sm" type="button" onclick="addSplit('${p.id}')">${ic('plus')}Add split to my week</button></div>
+        <div class="actions"><button class="btn btn-primary btn-block btn-sm" type="button" data-do="addSplit" data-arg="${esc(p.id)}">${ic('plus')}Add split to my week</button></div>
       </article>`).join('');
   } else if (progTab === 'workouts') {
     const envs = ['All', ...new Set(programWorkouts.map(({ w }) => w.env))];
@@ -2273,7 +2275,7 @@ function renderPrograms() {
         <h3>${esc(w.title.replace(/^[^·]+·\s*/, ''))}</h3>
         <p class="desc">${esc(w.subtitle)}</p>
         <details class="disclosure"><summary>View exercises ${ic('chevD')}</summary><div style="padding-bottom:6px">${linesHTML(w.items)}</div></details>
-        <div class="actions"><button class="btn btn-secondary btn-block btn-sm" type="button" onclick="pickDayForWorkout(${i})">${ic('plus')}Add to a day</button></div>
+        <div class="actions"><button class="btn btn-secondary btn-block btn-sm" type="button" data-do="pickDay" data-arg="${i}">${ic('plus')}Add to a day</button></div>
       </article>`).join('');
   } else renderBuilder();
 }
@@ -2365,12 +2367,12 @@ function renderWeek() {
   const list = dayFilter ? items.filter(x => x.date === dayFilter) : items;
   const root = $('sessionList');
   if (!items.length) {
-    root.innerHTML = `<div class="card empty"><div class="e-ic">${ic('calendar')}</div><h3>Nothing planned yet</h3><p>Add a full split, a single workout, or individual exercises. Then log your reps and weight as you train.</p><div class="btns"><button class="btn btn-primary btn-sm" type="button" onclick="page('programs')">Browse programs</button><button class="btn btn-secondary btn-sm" type="button" onclick="page('library')">Open library</button></div></div>`;
+    root.innerHTML = `<div class="card empty"><div class="e-ic">${ic('calendar')}</div><h3>Nothing planned yet</h3><p>Add a full split, a single workout, or individual exercises. Then log your reps and weight as you train.</p><div class="btns"><button class="btn btn-primary btn-sm" type="button" data-do="page" data-arg="programs">Browse programs</button><button class="btn btn-secondary btn-sm" type="button" data-do="page" data-arg="library">Open library</button></div></div>`;
     return;
   }
   if (!list.length) {
     const d = parseKey(dayFilter);
-    root.innerHTML = `<div class="card empty"><div class="e-ic">${ic('moon')}</div><h3>${esc(fmtDay(d, { weekday: 'long' }))} is free</h3><p>Rest day — or add something to train.</p><div class="btns"><button class="btn btn-primary btn-sm" type="button" onclick="addExerciseSheet()">Add exercise</button><button class="btn btn-secondary btn-sm" type="button" onclick="dayFilter=null;renderWeek()">Show full week</button></div></div>`;
+    root.innerHTML = `<div class="card empty"><div class="e-ic">${ic('moon')}</div><h3>${esc(fmtDay(d, { weekday: 'long' }))} is free</h3><p>Rest day — or add something to train.</p><div class="btns"><button class="btn btn-primary btn-sm" type="button" data-do="addExerciseSheet">Add exercise</button><button class="btn btn-secondary btn-sm" type="button" data-do="allDays">Show full week</button></div></div>`;
     return;
   }
   root.innerHTML = groupsFor(list).map(g => {
@@ -2612,17 +2614,17 @@ function initials() { const n = (state.profile.name || activeEmail || '?').trim(
 function memberCardHTML(a) {
   if (a.state === 'trialing') {
     return `<div class="member-card"><div class="row"><div class="tier">${ic('sparkle')}Free trial</div><span class="status ${a.daysLeft <= 1 ? 'bad' : ''}">${a.daysLeft} day${a.daysLeft === 1 ? '' : 's'} left</span></div><h3>CARLELI membership</h3><div class="price">Then <b>Basic ${priceLabel('basic')}</b> or <b>Pro ${priceLabel('pro')}</b> · trial ends ${esc(fmtDate(a.sub.trialEnd))}</div><div class="meter"><span style="width:${(100 - a.pct).toFixed(1)}%"></span></div><div class="fine">Join anytime to keep access after your trial. Nothing is charged automatically.</div></div>
-      <div class="sheet-actions" style="margin-top:12px"><button class="btn btn-gold" type="button" onclick="openPaySheet(false)">${ic('crown')}Choose a plan</button><button class="btn btn-secondary" type="button" onclick="openPaySheet(true)">Enter code</button></div>`;
+      <div class="sheet-actions" style="margin-top:12px"><button class="btn btn-gold" type="button" data-do="pay">${ic('crown')}Choose a plan</button><button class="btn btn-secondary" type="button" data-do="renew">Enter code</button></div>`;
   }
   if (a.state === 'active' && a.canceled) {
     return `<div class="member-card"><div class="row"><div class="tier">${ic('crown')}${a.plan === 'pro' ? 'Pro member' : 'Basic member'}</div><span class="status bad">Cancelled</span></div><h3>CARLELI ${esc(planOf(a.plan).name)}</h3><div class="price">Full access until <b>${esc(fmtDate(a.sub.paidUntil))}</b> · won't renew</div><div class="fine" style="margin-top:10px">You cancelled on ${esc(fmtDate(a.sub.canceledAt))}. Your workout history stays saved if you come back.</div></div>
-      <div class="sheet-actions one" style="margin-top:12px"><button class="btn btn-gold" type="button" onclick="resumeMembership()">${ic('crown')}Resume membership</button></div>`;
+      <div class="sheet-actions one" style="margin-top:12px"><button class="btn btn-gold" type="button" data-do="resumeMembership">${ic('crown')}Resume membership</button></div>`;
   }
   if (a.state === 'active') {
     const pro = a.plan === 'pro';
     return `<div class="member-card"><div class="row"><div class="tier">${ic('crown')}${pro ? 'Pro member' : 'Basic member'}</div><span class="status ${a.renewSoon ? 'bad' : ''}">${a.renewSoon ? `${a.daysLeft} day${a.daysLeft === 1 ? '' : 's'} left` : 'Active'}</span></div><h3>CARLELI ${esc(planOf(a.plan).name)}</h3><div class="price"><b>${priceLabel(a.plan)}</b> · paid through ${esc(fmtDate(a.sub.paidUntil))}</div><div class="fine" style="margin-top:10px">Member since ${esc(fmtDate(a.sub.activatedAt))}. Pay before your date to keep access. Early payments add a month on top.</div></div>
-      <div class="sheet-actions" style="margin-top:12px"><button class="btn ${a.renewSoon ? 'btn-gold' : 'btn-secondary'}" type="button" onclick="openPaySheet(false, '${a.plan}')">${ic('card')}Renew</button>${pro ? `<button class="btn btn-secondary" type="button" onclick="openPaySheet(true, 'pro')">Enter code</button>` : `<button class="btn btn-gold" type="button" onclick="openPaySheet(false, 'pro')">${ic('crown')}Upgrade to Pro</button>`}</div>
-      <button class="btn btn-ghost btn-block btn-sm cancel-link" type="button" onclick="cancelMembership()">Cancel membership</button>`;
+      <div class="sheet-actions" style="margin-top:12px"><button class="btn ${a.renewSoon ? 'btn-gold' : 'btn-secondary'}" type="button" data-do="pay" data-arg="${esc(a.plan)}">${ic('card')}Renew</button>${pro ? `<button class="btn btn-secondary" type="button" data-do="renew" data-arg="pro">Enter code</button>` : `<button class="btn btn-gold" type="button" data-do="pay" data-arg="pro">${ic('crown')}Upgrade to Pro</button>`}</div>
+      <button class="btn btn-ghost btn-block btn-sm cancel-link" type="button" data-do="cancelMembership">Cancel membership</button>`;
   }
   return '';
 }
@@ -2725,7 +2727,7 @@ window.addEventListener('appinstalled', () => { installEvt = null; ls.set(K.inst
 function renderInstallCard() {
   const el = $('installCard'); if (!el) return;
   if (!canInstall() || ls.get(K.installDismissed) || !(installEvt || isIOS() || /android/i.test(navigator.userAgent))) { el.innerHTML = ''; return; }
-  el.innerHTML = `<div class="install-card"><img src="icon-192.png" alt="" width="46" height="46"><div class="copy"><strong>Get the CARLELI app</strong><span>Add it to your home screen: one tap to open, full screen, works offline.</span></div><button class="btn btn-primary btn-sm" type="button" onclick="installApp()">Install</button><button class="icon-btn plain sm" type="button" aria-label="Not now" onclick="dismissInstall()">${ic('x', 'ic-sm')}</button></div>`;
+  el.innerHTML = `<div class="install-card"><img src="icon-192.png" alt="" width="46" height="46"><div class="copy"><strong>Get the CARLELI app</strong><span>Add it to your home screen: one tap to open, full screen, works offline.</span></div><button class="btn btn-primary btn-sm" type="button" data-do="installApp">Install</button><button class="icon-btn plain sm" type="button" aria-label="Not now" data-do="dismissInstall">${ic('x', 'ic-sm')}</button></div>`;
 }
 function dismissInstall() { ls.set(K.installDismissed, '1'); renderInstallCard(); toast('You can install it anytime from your account'); }
 async function installApp() {
@@ -3566,8 +3568,8 @@ function openFoodSetup() {
 function renderFoodSnapshot() {
   const el = $('homeFood'); if (!el) return;
   const T = foodTargets(), t = dayTotals(todayKey());
-  el.innerHTML = T ? `<button class="food-snap" type="button" onclick="foodDay=todayKey();page('food')"><span class="q-ic">${ic('target')}</span><div><strong>Today's food · ${fmtNum(t.kcal)} kcal</strong><span>Target ${fmtNum(T.kcal[0])}–${fmtNum(T.kcal[1])} · protein ${Math.round(t.p)} of ${T.protein[0]}–${T.protein[1]} g</span></div>${ic('chevR')}</button>`
-    : `<button class="food-snap" type="button" onclick="page('food')"><span class="q-ic">${ic('target')}</span><div><strong>Set your nutrition targets</strong><span>Calories and protein for your goal, with Filipino foods</span></div>${ic('chevR')}</button>`;
+  el.innerHTML = T ? `<button class="food-snap" type="button" data-do="foodToday"><span class="q-ic">${ic('target')}</span><div><strong>Today's food · ${fmtNum(t.kcal)} kcal</strong><span>Target ${fmtNum(T.kcal[0])}–${fmtNum(T.kcal[1])} · protein ${Math.round(t.p)} of ${T.protein[0]}–${T.protein[1]} g</span></div>${ic('chevR')}</button>`
+    : `<button class="food-snap" type="button" data-do="page" data-arg="food"><span class="q-ic">${ic('target')}</span><div><strong>Set your nutrition targets</strong><span>Calories and protein for your goal, with Filipino foods</span></div>${ic('chevR')}</button>`;
 }
 
 /* ============================================================================
@@ -3598,9 +3600,9 @@ function renderCoachCard() {
   const a = access(), coach = state.profile.coach || CONFIG.coachName;
   if (isPro(a)) {
     const ck = state.checkins || [], last = ck[ck.length - 1], sent = last && getMonday(new Date(last.at)).getTime() === getMonday(new Date()).getTime();
-    el.innerHTML = `<div class="coach-card"><div class="coach-top"><span class="coach-av">${esc(initialsOf(coach))}</span><div><strong>${esc(coach)}</strong><span>Your Pro coach · replies within ${CONFIG.coachReplyDays} business days</span></div><span class="plan-badge">Pro</span></div><p>${sent ? `Check-in sent ${esc(fmtDay(new Date(last.at), { weekday: 'long' }))}. Watch your email or Messenger for feedback.` : 'Your weekly check-in is due. It takes about 2 minutes.'}</p><div class="coach-btns"><button class="btn ${sent ? 'btn-secondary' : 'btn-primary'} btn-sm" type="button" onclick="openCheckin()">${sent ? 'Send an update' : 'Start weekly check-in'}</button><button class="btn btn-ghost btn-sm" type="button" onclick="contactCoach('Message from Pro client')">${ic('mail', 'ic-sm')}Message coach</button></div></div>`;
+    el.innerHTML = `<div class="coach-card"><div class="coach-top"><span class="coach-av">${esc(initialsOf(coach))}</span><div><strong>${esc(coach)}</strong><span>Your Pro coach · replies within ${CONFIG.coachReplyDays} business days</span></div><span class="plan-badge">Pro</span></div><p>${sent ? `Check-in sent ${esc(fmtDay(new Date(last.at), { weekday: 'long' }))}. Watch your email or Messenger for feedback.` : 'Your weekly check-in is due. It takes about 2 minutes.'}</p><div class="coach-btns"><button class="btn ${sent ? 'btn-secondary' : 'btn-primary'} btn-sm" type="button" data-do="openCheckin">${sent ? 'Send an update' : 'Start weekly check-in'}</button><button class="btn btn-ghost btn-sm" type="button" data-do="messageCoach">${ic('mail', 'ic-sm')}Message coach</button></div></div>`;
   } else {
-    el.innerHTML = `<div class="coach-card locked"><div class="coach-top"><span class="coach-av">${ic('crown')}</span><div><strong>Train with your coach</strong><span>Pro · ${priceLabel('pro')}</span></div></div><p>Weekly check-ins reviewed by ${esc(coach)}, written feedback with next steps, and direct messages.</p><div class="coach-btns"><button class="btn btn-gold btn-sm" type="button" onclick="openPaySheet(false, 'pro')">${ic('crown', 'ic-sm')}See Pro</button></div></div>`;
+    el.innerHTML = `<div class="coach-card locked"><div class="coach-top"><span class="coach-av">${ic('crown')}</span><div><strong>Train with your coach</strong><span>Pro · ${priceLabel('pro')}</span></div></div><p>Weekly check-ins reviewed by ${esc(coach)}, written feedback with next steps, and direct messages.</p><div class="coach-btns"><button class="btn btn-gold btn-sm" type="button" data-do="pay" data-arg="pro">${ic('crown', 'ic-sm')}See Pro</button></div></div>`;
   }
 }
 function openCheckin() {
@@ -3980,7 +3982,7 @@ function openTrainingProfile(fromPlan) {
    Workout and meal contents never leave the device (only dates and counts).
    ============================================================================ */
 var CLOUD = { url: 'https://pqdujrzjegfsejvuamzh.supabase.co', key: 'sb_publishable_SkGpFHUV-ZpVZ05bmhCaQQ_3e08N2Yp' };
-const APP_VERSION = '2.13';
+const APP_VERSION = '2.14';
 var CK = { device: 'carleli_device_v1', cfg: 'carleli_cloud_cfg_v1', status: 'carleli_cloud_status_v1_', ann: 'carleli_ann_seen_v1', grant: 'carleli_grant_applied_v1_', pending: 'carleli_pay_pending_v1_', history: 'carleli_cloud_history_v1' };
 const BASE_PRICES = { basic: CONFIG.plans.basic.price, pro: CONFIG.plans.pro.price };
 const BASE_TRIAL = CONFIG.trialDays;
@@ -4237,6 +4239,25 @@ function paySentSheet() {
 /* ============================================================================
    BOOT
    ============================================================================ */
+/* Buttons use data-do="action" (no inline onclick), so the page's security policy
+   can forbid inline script. Only the actions listed here can run. */
+const ACTIONS = {
+  page: a => page(a), foodToday: () => { foodDay = todayKey(); page('food'); },
+  thisWeek: () => { selectedWeek = getMonday(new Date()); dayFilter = null; page('week'); },
+  allDays: () => { dayFilter = null; renderWeek(); }, goWeekDay: a => goWeekDay(a), pickDay: a => pickDayForWorkout(+a),
+  addSplit: a => addSplit(a), addExercise: a => { addExercise(a); closeSheet(); }, addExerciseSheet: () => addExerciseSheet(),
+  clearFilters: () => clearFilters(), openReminders: () => openReminders(), openCheckin: () => openCheckin(),
+  messageCoach: () => contactCoach('Message from Pro client'),
+  pay: a => openPaySheet(false, a || undefined), renew: a => openPaySheet(true, a || undefined),
+  subscribe: () => subscribe(), subscribeSame: () => subscribe(access().plan),
+  cancelMembership: () => cancelMembership(), resumeMembership: () => resumeMembership(),
+  installApp: () => installApp(), dismissInstall: () => dismissInstall(),
+};
+document.addEventListener('click', e => {
+  const el = e.target.closest('[data-do]'); if (!el) return;
+  const fn = Object.prototype.hasOwnProperty.call(ACTIONS, el.dataset.do) ? ACTIONS[el.dataset.do] : null;
+  if (fn) fn(el.dataset.arg ?? '');
+});
 function renderAll() { updateAvatar(); renderHome(); renderLibrary(); renderPrograms(); renderWeek(); renderFood(); renderProgress(); }
 hydrateIcons();
 $('gateLibCount').textContent = `${exercises.filter(x => x.video).length}+ video demos`;
