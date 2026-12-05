@@ -2,7 +2,7 @@
 // 1) Network-first caching: always loads the latest version, falls back to the cached copy offline.
 // 2) Workout reminders: shows today's reminder from the schedule the app saves in the
 //    'carleli-reminders' cache (periodic background sync on Android, or a nudge from the open app).
-const CACHE = 'carleli-v2.12';
+const CACHE = 'carleli-v2.13';
 const REM = 'carleli-reminders';
 const ASSETS = ['./', './index.html', './manifest.webmanifest', './icon.svg', './icon-192.png', './icon-512.png', './icon-maskable-512.png', './apple-touch-icon.png'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(ASSETS)).then(() => self.skipWaiting())); });

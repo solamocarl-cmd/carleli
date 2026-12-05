@@ -262,6 +262,7 @@ p{margin:0}
 .quote::before{content:"\201C";position:absolute;right:14px;top:-18px;font-family:Georgia,serif;font-size:120px;line-height:1;color:var(--red);opacity:.14}
 .quote p{font-size:17px;font-weight:600;letter-spacing:-.015em;line-height:1.45;margin:8px 0 12px;max-width:92%}
 .quote .foot{font-size:12px;color:var(--muted)}
+.quote .quote-copy{font-size:10px;line-height:1.4;color:var(--muted);opacity:.75;margin-top:8px}
 
 .quick{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .quick button{display:flex;align-items:center;gap:12px;padding:14px;border-radius:var(--r-md);background:var(--surface);border:1px solid var(--line);text-align:left;transition:border-color .2s,transform .15s}
@@ -895,7 +896,7 @@ button.list-row:hover{background:var(--surface-2)}
 
     <div id="homeFood" style="margin-top:10px"></div>
     <div class="section-title"><h2>Verse of the day</h2></div>
-    <div class="quote"><div class="eyebrow red">Strength for today</div><p id="quoteText"></p><div class="foot" id="quoteFoot"></div></div>
+    <div class="quote"><div class="eyebrow red">Strength for today</div><p id="quoteText"></p><div class="foot" id="quoteFoot"></div><div class="quote-copy">Scripture taken from the New King James Version®. Copyright © 1982 by Thomas Nelson. Used by permission. All rights reserved.</div></div>
 
     <div class="section-title"><h2>Get started</h2></div>
     <div class="quick">
@@ -1409,64 +1410,66 @@ workouts.push({env:'Gym',title:'Arnold Split · 6-Day Program',subtitle:'Classic
 {title:'Day 6 · Legs B',items:[['Hack Squat','3 × 8–12'],['Bulgarian Split Squat','3 × 8–10 / leg'],['Dumbbell Romanian Deadlift','3 × 10–12'],['Lying Hamstring Curl','3 × 10–12'],['Barbell Hip Thrust','3 × 8–12'],['Standing Calf Raise','3 × 12–15']]}
 ]});
 
-// Daily Bible verses (King James Version — public domain). One verse per day, rotating.
+// Daily Bible verses, New King James Version (NKJV). One verse per day, rotating.
+// Scripture taken from the New King James Version®. Copyright © 1982 by Thomas Nelson. Used by permission. All rights reserved.
+// (Thomas Nelson allows quoting up to 500 verses without written permission when this notice is shown; this list has 56.)
 const DAILY_VERSES=[
-  {t:"I can do all things through Christ which strengtheneth me.",r:"Philippians 4:13"},
-  {t:"But they that wait upon the LORD shall renew their strength; they shall mount up with wings as eagles; they shall run, and not be weary; and they shall walk, and not faint.",r:"Isaiah 40:31"},
-  {t:"Have not I commanded thee? Be strong and of a good courage; be not afraid, neither be thou dismayed: for the LORD thy God is with thee whithersoever thou goest.",r:"Joshua 1:9"},
-  {t:"For ye are bought with a price: therefore glorify God in your body, and in your spirit, which are God's.",r:"1 Corinthians 6:20"},
-  {t:"And let us not be weary in well doing: for in due season we shall reap, if we faint not.",r:"Galatians 6:9"},
-  {t:"Know ye not that they which run in a race run all, but one receiveth the prize? So run, that ye may obtain.",r:"1 Corinthians 9:24"},
-  {t:"And whatsoever ye do, do it heartily, as to the Lord, and not unto men.",r:"Colossians 3:23"},
-  {t:"Commit thy works unto the LORD, and thy thoughts shall be established.",r:"Proverbs 16:3"},
-  {t:"My flesh and my heart faileth: but God is the strength of my heart, and my portion for ever.",r:"Psalm 73:26"},
-  {t:"Fear thou not; for I am with thee: be not dismayed; for I am thy God: I will strengthen thee; yea, I will help thee; yea, I will uphold thee with the right hand of my righteousness.",r:"Isaiah 41:10"},
-  {t:"For God hath not given us the spirit of fear; but of power, and of love, and of a sound mind.",r:"2 Timothy 1:7"},
-  {t:"The LORD is my strength and my shield; my heart trusted in him, and I am helped: therefore my heart greatly rejoiceth; and with my song will I praise him.",r:"Psalm 28:7"},
-  {t:"Neither be ye sorry; for the joy of the LORD is your strength.",r:"Nehemiah 8:10"},
-  {t:"My grace is sufficient for thee: for my strength is made perfect in weakness.",r:"2 Corinthians 12:9"},
-  {t:"Now no chastening for the present seemeth to be joyous, but grievous: nevertheless afterward it yieldeth the peaceable fruit of righteousness unto them which are exercised thereby.",r:"Hebrews 12:11"},
-  {t:"For a just man falleth seven times, and riseth up again.",r:"Proverbs 24:16"},
-  {t:"Tribulation worketh patience; and patience, experience; and experience, hope.",r:"Romans 5:3–4"},
-  {t:"Blessed is the man that endureth temptation: for when he is tried, he shall receive the crown of life, which the Lord hath promised to them that love him.",r:"James 1:12"},
-  {t:"Be strong and of a good courage, fear not, nor be afraid of them: for the LORD thy God, he it is that doth go with thee; he will not fail thee, nor forsake thee.",r:"Deuteronomy 31:6"},
-  {t:"It is God that girdeth me with strength, and maketh my way perfect.",r:"Psalm 18:32"},
+  {t:"I can do all things through Christ who strengthens me.",r:"Philippians 4:13"},
+  {t:"But those who wait on the LORD shall renew their strength; they shall mount up with wings like eagles, they shall run and not be weary, they shall walk and not faint.",r:"Isaiah 40:31"},
+  {t:"Have I not commanded you? Be strong and of good courage; do not be afraid, nor be dismayed, for the LORD your God is with you wherever you go.",r:"Joshua 1:9"},
+  {t:"For you were bought at a price; therefore glorify God in your body and in your spirit, which are God's.",r:"1 Corinthians 6:20"},
+  {t:"And let us not grow weary while doing good, for in due season we shall reap if we do not lose heart.",r:"Galatians 6:9"},
+  {t:"Do you not know that those who run in a race all run, but one receives the prize? Run in such a way that you may obtain it.",r:"1 Corinthians 9:24"},
+  {t:"And whatever you do, do it heartily, as to the Lord and not to men.",r:"Colossians 3:23"},
+  {t:"Commit your works to the LORD, and your thoughts will be established.",r:"Proverbs 16:3"},
+  {t:"My flesh and my heart fail; but God is the strength of my heart and my portion forever.",r:"Psalm 73:26"},
+  {t:"Fear not, for I am with you; be not dismayed, for I am your God. I will strengthen you, yes, I will help you, I will uphold you with My righteous right hand.",r:"Isaiah 41:10"},
+  {t:"For God has not given us a spirit of fear, but of power and of love and of a sound mind.",r:"2 Timothy 1:7"},
+  {t:"The LORD is my strength and my shield; my heart trusted in Him, and I am helped; therefore my heart greatly rejoices, and with my song I will praise Him.",r:"Psalm 28:7"},
+  {t:"Do not sorrow, for the joy of the LORD is your strength.",r:"Nehemiah 8:10"},
+  {t:"My grace is sufficient for you, for My strength is made perfect in weakness.",r:"2 Corinthians 12:9"},
+  {t:"Now no chastening seems to be joyful for the present, but painful; nevertheless, afterward it yields the peaceable fruit of righteousness to those who have been trained by it.",r:"Hebrews 12:11"},
+  {t:"For a righteous man may fall seven times and rise again.",r:"Proverbs 24:16"},
+  {t:"And not only that, but we also glory in tribulations, knowing that tribulation produces perseverance; and perseverance, character; and character, hope.",r:"Romans 5:3–4"},
+  {t:"Blessed is the man who endures temptation; for when he has been approved, he will receive the crown of life which the Lord has promised to those who love Him.",r:"James 1:12"},
+  {t:"Be strong and of good courage, do not fear nor be afraid of them; for the LORD your God, He is the One who goes with you. He will not leave you nor forsake you.",r:"Deuteronomy 31:6"},
+  {t:"It is God who arms me with strength, and makes my way perfect.",r:"Psalm 18:32"},
   {t:"God is our refuge and strength, a very present help in trouble.",r:"Psalm 46:1"},
-  {t:"The thoughts of the diligent tend only to plenteousness; but of every one that is hasty only to want.",r:"Proverbs 21:5"},
-  {t:"Whatsoever thy hand findeth to do, do it with thy might.",r:"Ecclesiastes 9:10"},
-  {t:"It is of the LORD's mercies that we are not consumed, because his compassions fail not. They are new every morning: great is thy faithfulness.",r:"Lamentations 3:22–23"},
-  {t:"With men this is impossible; but with God all things are possible.",r:"Matthew 19:26"},
-  {t:"For who hath despised the day of small things?",r:"Zechariah 4:10"},
-  {t:"This is the day which the LORD hath made; we will rejoice and be glad in it.",r:"Psalm 118:24"},
-  {t:"Trust in the LORD with all thine heart; and lean not unto thine own understanding. In all thy ways acknowledge him, and he shall direct thy paths.",r:"Proverbs 3:5–6"},
-  {t:"I beseech you therefore, brethren, by the mercies of God, that ye present your bodies a living sacrifice, holy, acceptable unto God, which is your reasonable service.",r:"Romans 12:1"},
-  {t:"Beloved, I wish above all things that thou mayest prosper and be in health, even as thy soul prospereth.",r:"3 John 1:2"},
-  {t:"He giveth power to the faint; and to them that have no might he increaseth strength.",r:"Isaiah 40:29"},
-  {t:"I press toward the mark for the prize of the high calling of God in Christ Jesus.",r:"Philippians 3:14"},
-  {t:"Whether therefore ye eat, or drink, or whatsoever ye do, do all to the glory of God.",r:"1 Corinthians 10:31"},
-  {t:"She girdeth her loins with strength, and strengtheneth her arms.",r:"Proverbs 31:17"},
-  {t:"Commit thy way unto the LORD; trust also in him; and he shall bring it to pass.",r:"Psalm 37:5"},
-  {t:"For ye have need of patience, that, after ye have done the will of God, ye might receive the promise.",r:"Hebrews 10:36"},
-  {t:"Weeping may endure for a night, but joy cometh in the morning.",r:"Psalm 30:5"},
-  {t:"Finally, my brethren, be strong in the Lord, and in the power of his might.",r:"Ephesians 6:10"},
-  {t:"Be ye strong therefore, and let not your hands be weak: for your work shall be rewarded.",r:"2 Chronicles 15:7"},
-  {t:"I will lift up mine eyes unto the hills, from whence cometh my help. My help cometh from the LORD, which made heaven and earth.",r:"Psalm 121:1–2"},
-  {t:"If thou canst believe, all things are possible to him that believeth.",r:"Mark 9:23"},
-  {t:"I will praise thee; for I am fearfully and wonderfully made: marvellous are thy works; and that my soul knoweth right well.",r:"Psalm 139:14"},
-  {t:"Come unto me, all ye that labour and are heavy laden, and I will give you rest.",r:"Matthew 11:28"},
-  {t:"I will both lay me down in peace, and sleep: for thou, LORD, only makest me dwell in safety.",r:"Psalm 4:8"},
-  {t:"Watch ye, stand fast in the faith, quit you like men, be strong.",r:"1 Corinthians 16:13"},
-  {t:"And we know that all things work together for good to them that love God, to them who are the called according to his purpose.",r:"Romans 8:28"},
-  {t:"For I know the thoughts that I think toward you, saith the LORD, thoughts of peace, and not of evil, to give you an expected end.",r:"Jeremiah 29:11"},
-  {t:"In all labour there is profit: but the talk of the lips tendeth only to penury.",r:"Proverbs 14:23"},
-  {t:"Wait on the LORD: be of good courage, and he shall strengthen thine heart: wait, I say, on the LORD.",r:"Psalm 27:14"},
-  {t:"The LORD God is my strength, and he will make my feet like hinds' feet, and he will make me to walk upon mine high places.",r:"Habakkuk 3:19"},
-  {t:"I have fought a good fight, I have finished my course, I have kept the faith.",r:"2 Timothy 4:7"},
-  {t:"Thou wilt keep him in perfect peace, whose mind is stayed on thee: because he trusteth in thee.",r:"Isaiah 26:3"},
-  {t:"Cast thy burden upon the LORD, and he shall sustain thee: he shall never suffer the righteous to be moved.",r:"Psalm 55:22"},
-  {t:"Knowing this, that the trying of your faith worketh patience.",r:"James 1:3"},
-  {t:"The LORD is my strength and song, and he is become my salvation.",r:"Exodus 15:2"},
-  {t:"Wherefore lift up the hands which hang down, and the feeble knees; and make straight paths for your feet.",r:"Hebrews 12:12–13"},
+  {t:"The plans of the diligent lead surely to plenty, but those of everyone who is hasty, surely to poverty.",r:"Proverbs 21:5"},
+  {t:"Whatever your hand finds to do, do it with your might.",r:"Ecclesiastes 9:10"},
+  {t:"Through the LORD's mercies we are not consumed, because His compassions fail not. They are new every morning; great is Your faithfulness.",r:"Lamentations 3:22–23"},
+  {t:"With men this is impossible, but with God all things are possible.",r:"Matthew 19:26"},
+  {t:"For who has despised the day of small things?",r:"Zechariah 4:10"},
+  {t:"This is the day the LORD has made; we will rejoice and be glad in it.",r:"Psalm 118:24"},
+  {t:"Trust in the LORD with all your heart, and lean not on your own understanding; in all your ways acknowledge Him, and He shall direct your paths.",r:"Proverbs 3:5–6"},
+  {t:"I beseech you therefore, brethren, by the mercies of God, that you present your bodies a living sacrifice, holy, acceptable to God, which is your reasonable service.",r:"Romans 12:1"},
+  {t:"Beloved, I pray that you may prosper in all things and be in health, just as your soul prospers.",r:"3 John 1:2"},
+  {t:"He gives power to the weak, and to those who have no might He increases strength.",r:"Isaiah 40:29"},
+  {t:"I press toward the goal for the prize of the upward call of God in Christ Jesus.",r:"Philippians 3:14"},
+  {t:"Therefore, whether you eat or drink, or whatever you do, do all to the glory of God.",r:"1 Corinthians 10:31"},
+  {t:"She girds herself with strength, and strengthens her arms.",r:"Proverbs 31:17"},
+  {t:"Commit your way to the LORD, trust also in Him, and He shall bring it to pass.",r:"Psalm 37:5"},
+  {t:"For you have need of endurance, so that after you have done the will of God, you may receive the promise.",r:"Hebrews 10:36"},
+  {t:"Weeping may endure for a night, but joy comes in the morning.",r:"Psalm 30:5"},
+  {t:"Finally, my brethren, be strong in the Lord and in the power of His might.",r:"Ephesians 6:10"},
+  {t:"But you, be strong and do not let your hands be weak, for your work shall be rewarded!",r:"2 Chronicles 15:7"},
+  {t:"I will lift up my eyes to the hills — from whence comes my help? My help comes from the LORD, who made heaven and earth.",r:"Psalm 121:1–2"},
+  {t:"If you can believe, all things are possible to him who believes.",r:"Mark 9:23"},
+  {t:"I will praise You, for I am fearfully and wonderfully made; marvelous are Your works, and that my soul knows very well.",r:"Psalm 139:14"},
+  {t:"Come to Me, all you who labor and are heavy laden, and I will give you rest.",r:"Matthew 11:28"},
+  {t:"I will both lie down in peace, and sleep; for You alone, O LORD, make me dwell in safety.",r:"Psalm 4:8"},
+  {t:"Watch, stand fast in the faith, be brave, be strong.",r:"1 Corinthians 16:13"},
+  {t:"And we know that all things work together for good to those who love God, to those who are the called according to His purpose.",r:"Romans 8:28"},
+  {t:"For I know the thoughts that I think toward you, says the LORD, thoughts of peace and not of evil, to give you a future and a hope.",r:"Jeremiah 29:11"},
+  {t:"In all labor there is profit, but idle chatter leads only to poverty.",r:"Proverbs 14:23"},
+  {t:"Wait on the LORD; be of good courage, and He shall strengthen your heart; wait, I say, on the LORD!",r:"Psalm 27:14"},
+  {t:"The LORD God is my strength; He will make my feet like deer's feet, and He will make me walk on my high hills.",r:"Habakkuk 3:19"},
+  {t:"I have fought the good fight, I have finished the race, I have kept the faith.",r:"2 Timothy 4:7"},
+  {t:"You will keep him in perfect peace, whose mind is stayed on You, because he trusts in You.",r:"Isaiah 26:3"},
+  {t:"Cast your burden on the LORD, and He shall sustain you; He shall never permit the righteous to be moved.",r:"Psalm 55:22"},
+  {t:"Knowing that the testing of your faith produces patience.",r:"James 1:3"},
+  {t:"The LORD is my strength and song, and He has become my salvation.",r:"Exodus 15:2"},
+  {t:"Therefore strengthen the hands which hang down, and the feeble knees, and make straight paths for your feet.",r:"Hebrews 12:12–13"},
 ];
 
 const splitPrograms=[{id:"arnold",name:"Arnold Split",frequency:6,level:"Advanced",focus:"Classic high-volume bodybuilding rotation: chest/back, shoulders/arms, legs, repeated twice.",schedule:"Mon–Sat training · Sunday rest",days:[{title:"Day 1 · Chest & Back A",offset:0,items:[["Barbell Bench Press","3 × 6–10"],["Incline Dumbbell Bench Press","3 × 8–12"],["Cable Chest Fly","2 × 12–15"],["Wide-Grip Pull-Up","3 × 6–10"],["Barbell Bent-Over Row","3 × 8–10"],["Straight-Arm Cable Pulldown","2 × 12–15"]]},{title:"Day 2 · Shoulders & Arms A",offset:1,items:[["Seated Shoulder Press","3 × 6–10"],["Dumbbell Arnold Press","3 × 8–10"],["Dumbbell Lateral Raise","3 × 12–15"],["Reverse Pec Deck Fly","2 × 12–15"],["EZ-Bar Curl","3 × 8–12"],["Rope Triceps Pushdown","3 × 10–15"]]},{title:"Day 3 · Legs A",offset:2,items:[["Barbell Back Squat","3 × 6–10"],["45-Degree Leg Press","3 × 10–12"],["Romanian Deadlift","3 × 8–10"],["Seated Leg Curl","3 × 10–12"],["Leg Extension","2 × 12–15"],["Seated Calf Raise","3 × 12–15"]]},{title:"Day 4 · Chest & Back B",offset:3,items:[["Incline Barbell Bench Press","3 × 6–10"],["Dumbbell Bench Press","3 × 8–12"],["Pec Deck Fly","2 × 12–15"],["Chest-Supported Row","3 × 8–12"],["Lat Pulldown","3 × 8–12"],["T-Bar Row","2 × 10–12"]]},{title:"Day 5 · Shoulders & Arms B",offset:4,items:[["Dumbbell Arnold Press","3 × 8–10"],["Cable Lateral Raise","3 × 12–15"],["Cable Rear-Delt Fly","2 × 12–15"],["Preacher Curl","3 × 10–12"],["Overhead Cable Triceps Extension","3 × 10–15"],["Dumbbell Hammer Curl","2 × 10–12"]]},{title:"Day 6 · Legs B",offset:5,items:[["Hack Squat","3 × 8–10"],["Dumbbell Romanian Deadlift","3 × 10–12"],["Bulgarian Split Squat","2 × 8–10 / leg"],["Lying Hamstring Curl","3 × 10–12"],["Standing Calf Raise","3 × 12–20"]]}]},
@@ -2123,7 +2126,7 @@ function renderQuote() {
   const day = Math.floor((new Date(now.getFullYear(), now.getMonth(), now.getDate()) - start) / DAY);
   const v = DAILY_VERSES[day % DAILY_VERSES.length];
   $('quoteText').textContent = v.t;
-  $('quoteFoot').textContent = `${v.r} · KJV`;
+  $('quoteFoot').textContent = `${v.r} · NKJV`;
 }
 
 /* ============================================================================
@@ -3977,7 +3980,7 @@ function openTrainingProfile(fromPlan) {
    Workout and meal contents never leave the device (only dates and counts).
    ============================================================================ */
 var CLOUD = { url: 'https://pqdujrzjegfsejvuamzh.supabase.co', key: 'sb_publishable_SkGpFHUV-ZpVZ05bmhCaQQ_3e08N2Yp' };
-const APP_VERSION = '2.12';
+const APP_VERSION = '2.13';
 var CK = { device: 'carleli_device_v1', cfg: 'carleli_cloud_cfg_v1', status: 'carleli_cloud_status_v1_', ann: 'carleli_ann_seen_v1', grant: 'carleli_grant_applied_v1_', pending: 'carleli_pay_pending_v1_', history: 'carleli_cloud_history_v1' };
 const BASE_PRICES = { basic: CONFIG.plans.basic.price, pro: CONFIG.plans.pro.price };
 const BASE_TRIAL = CONFIG.trialDays;
