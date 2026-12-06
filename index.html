@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-Ly3AK4GBsnuc0yultlnMydXs71J/k2b+HF9JyNwGzHE=' 'sha256-2SFXSOzt4R0rX9LUOV0PpPxBsXAw+n/P+Sn7PZhiW2w=' 'sha256-fyYcMZZckiAc2/UtTOuCfUMnd64vVP+ufvrXJrNdM/k=' 'sha256-UZ6F82BvmJENK3sH1r1Qdhl1EYqYg4XWDNBJ3/3ulfA='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https://i.ytimg.com; connect-src 'self' https://pqdujrzjegfsejvuamzh.supabase.co; frame-src https://www.youtube-nocookie.com https://www.youtube.com; media-src 'self' blob: data:; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-Ly3AK4GBsnuc0yultlnMydXs71J/k2b+HF9JyNwGzHE=' 'sha256-2SFXSOzt4R0rX9LUOV0PpPxBsXAw+n/P+Sn7PZhiW2w=' 'sha256-fyYcMZZckiAc2/UtTOuCfUMnd64vVP+ufvrXJrNdM/k=' 'sha256-bOVfqMQcPerB9ODro9v9uNNNQmlSuKxWmu5JeNRUI8E='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https://i.ytimg.com; connect-src 'self' https://pqdujrzjegfsejvuamzh.supabase.co; frame-src https://www.youtube-nocookie.com https://www.youtube.com; media-src 'self' blob: data:; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="theme-color" content="#0a0a0c">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -951,6 +951,102 @@ body.wo-open{overflow:hidden}
 .wo-stats span{font-size:12px;color:var(--muted)}
 .wo-start{flex:none}
 @media (prefers-reduced-motion:reduce){.wo,.wo-set,.wo-rest,.wo-finish,.wo-badge,.wo-rest .wo-ring{animation:none;transition:none}}
+/* Food: one-tap "Your usual" and "Same as …" */
+.fq{margin-top:12px;padding-top:12px;border-top:1px dashed var(--line-2);display:grid;gap:8px}
+.fq-label{font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.fq-chips{display:flex;flex-wrap:wrap;gap:8px}
+.fq-chip{display:inline-flex;align-items:center;gap:6px;max-width:100%;min-height:38px;padding:6px 12px 6px 9px;border-radius:999px;background:var(--surface-2);border:1px solid var(--line-2);font-size:13px;font-weight:600;color:var(--ink);transition:transform .12s,background .2s}
+.fq-chip span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.fq-chip em,.fq-same em{font-style:normal;font-size:11.5px;color:var(--muted);font-weight:600;white-space:nowrap}
+.fq-chip .ic{color:var(--red)}
+.fq-chip:active,.fq-same:active{transform:scale(.96)}
+.fq-same{display:flex;align-items:center;gap:8px;min-height:44px;padding:0 14px;border-radius:12px;background:var(--red-soft);border:1px solid var(--red-line);color:var(--ink);font-size:14px;font-weight:700;text-align:left}
+.fq-same span{flex:1}
+.fq-same .ic{color:var(--red)}
+.meal.flash{animation:mealFlash 1.6s var(--ease)}
+@keyframes mealFlash{0%,40%{box-shadow:0 0 0 3px var(--red-line);border-color:var(--red)}100%{box-shadow:0 0 0 0 transparent}}
+.streak{display:inline-flex;align-items:center;gap:5px;height:28px;padding:0 10px;border-radius:999px;background:var(--surface-2);border:1px solid var(--line);font-size:12.5px;font-weight:700;color:var(--muted);white-space:nowrap}
+.streak.on{color:var(--ink);background:var(--amber-soft);border-color:transparent}
+.streak.on .ic{color:var(--amber)}
+.section-title .streak{margin-left:auto}
+.section-title .link{display:inline-flex;align-items:center;gap:5px}
+/* Home: today's meals */
+.meal-track{padding:14px;border-radius:var(--r-lg);background:var(--surface);border:1px solid var(--line)}
+.mt-head{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
+.mt-head h3{font-size:15.5px;font-weight:700}
+.mt-head p{font-size:12.5px;color:var(--muted)}
+.mt-meals{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:14px}
+.mt-meal{display:flex;flex-direction:column;align-items:center;gap:6px;padding:4px 0;font-size:12px;font-weight:600;color:var(--muted);min-width:0}
+.mt-meal>span:last-child{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mt-dot{width:46px;height:46px;border-radius:50%;display:grid;place-items:center;border:2px dashed var(--line-2);color:var(--faint);transition:transform .15s}
+.mt-meal:active .mt-dot{transform:scale(.92)}
+.mt-meal.on{color:var(--ink)}
+.mt-meal.on .mt-dot{border:0;background:var(--green);color:#fff}
+.mt-foot{display:flex;align-items:center;gap:8px;width:100%;margin-top:12px;padding-top:12px;border-top:1px solid var(--line);font-size:12.5px;color:var(--muted);text-align:left}
+.mt-foot span{flex:1}
+/* Reminders */
+.rem-list{display:grid;gap:8px}
+.rem-row{display:flex;align-items:center;gap:12px;padding:12px;border-radius:var(--r-md);background:var(--surface);border:1px solid var(--line)}
+.rem-row .grow{flex:1;min-width:0;display:grid;gap:4px}
+.rem-row b{font-size:14.5px}
+.rem-row .muted{font-size:12px;line-height:1.4}
+.rem-ic{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;background:var(--surface-2);color:var(--muted);flex:none}
+.rem-row.on .rem-ic{background:var(--red-soft);color:var(--red)}
+.rem-time{width:max-content;min-width:120px;height:36px;padding:0 10px;border-radius:10px;border:1px solid var(--line-2);background:var(--surface-2);color:var(--ink);font:inherit;font-size:15px;font-weight:700;font-variant-numeric:tabular-nums;color-scheme:inherit}
+.rem-time:disabled{opacity:.45}
+.switch{position:relative;width:50px;height:30px;flex:none;border-radius:999px;background:var(--surface-3);border:1px solid var(--line-2);transition:background .2s}
+.switch i{position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.3);transition:transform .2s var(--ease)}
+.switch.on{background:var(--red);border-color:var(--red)}
+.switch.on i{transform:translateX(20px)}
+/* Reminder / alarm screen */
+.alarm{position:fixed;inset:0;z-index:140;display:grid;place-items:center;padding:calc(20px + env(safe-area-inset-top)) 22px calc(20px + env(safe-area-inset-bottom));background:radial-gradient(120% 60% at 50% 0%,var(--red-soft),transparent 60%),var(--bg);opacity:0;transition:opacity .25s}
+.alarm.show{opacity:1}
+.alarm-in{width:100%;max-width:400px;display:flex;flex-direction:column;align-items:center;text-align:center}
+.alarm-ic{width:96px;height:96px;border-radius:50%;display:grid;place-items:center;background:var(--red-soft);color:var(--red)}
+.alarm-ic svg{width:44px;height:44px}
+.alarm-ic.ring{animation:alarmRing 1s ease-in-out infinite}
+@keyframes alarmRing{0%,100%{transform:rotate(0)}10%,30%{transform:rotate(-12deg)}20%,40%{transform:rotate(12deg)}50%{transform:rotate(0) scale(1.05)}}
+.alarm-time{font-size:clamp(44px,13vw,64px);font-weight:800;letter-spacing:-.03em;margin-top:22px;line-height:1}
+.alarm h2{font-size:24px;font-weight:800;margin-top:12px}
+.alarm p{color:var(--muted);font-size:15px;margin-top:6px;max-width:320px}
+.alarm-btns{display:grid;gap:10px;width:100%;margin-top:32px}
+.alarm-btns .btn{height:52px}
+.alarm-x{height:44px;color:var(--muted);font-weight:700}
+@media (prefers-reduced-motion:reduce){.alarm-ic.ring{animation:none}}
+/* Progress chart: bars or line */
+.chart-head{display:flex;align-items:flex-start;gap:12px}
+.chart-head .grow{flex:1;min-width:0}
+.chart-type{flex:none;padding:3px;border-radius:12px}
+.chart-type button{height:32px;padding:0 12px;font-size:13px}
+.chart-opts{display:flex;align-items:center;gap:10px;margin-top:12px}
+.chart-opts .select{flex:1;min-width:0;height:40px;font-size:14px}
+.chart.many{gap:4px}
+.chart.many .bar-col .val{visibility:hidden}
+.chart.many .bar-col.last .val{visibility:visible}
+.chart.many .bar-col .wk.skip{visibility:hidden}
+.lc{position:relative;margin-top:14px}
+.lc-svg{display:block;width:100%;height:auto;overflow:visible;touch-action:pan-y}
+.lc-grid{stroke:var(--line-2);stroke-width:1}
+.lc-ax{fill:var(--faint);font-size:10.5px;font-weight:600;font-variant-numeric:tabular-nums}
+.lc-ax.cur{fill:var(--ink)}
+.lc-band{fill:var(--ink);opacity:.06}
+.lc-target{stroke:var(--muted);stroke-width:1}
+.lc-note{fill:var(--muted);font-size:10.5px;font-weight:700}
+.lc-area{fill:var(--red);opacity:.1}
+.lc-line{fill:none;stroke:var(--red);stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+.lc-dot{fill:var(--red);stroke:var(--surface);stroke-width:2}
+.lc-end{fill:var(--ink);font-size:12px;font-weight:800;font-variant-numeric:tabular-nums}
+.lc-cross{stroke:var(--muted);stroke-width:1}
+.lc-hover{fill:var(--red);stroke:var(--surface);stroke-width:3}
+.lc-hit{fill:transparent;cursor:crosshair}
+.lc-tip{position:absolute;pointer-events:none;padding:7px 10px;border-radius:10px;background:var(--ink);color:var(--bg);box-shadow:var(--shadow-lg);white-space:nowrap;display:grid;gap:1px}
+.lc-tip span{font-size:11px;opacity:.75}
+.lc-tip b{font-size:14px;font-weight:800}
+.chart-table{margin-top:10px}
+.chart-table table{width:100%;border-collapse:collapse;font-size:13px;margin-top:6px}
+.chart-table th{text-align:left;font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);padding:6px 4px;border-bottom:1px solid var(--line)}
+.chart-table td{padding:7px 4px;border-bottom:1px solid var(--line);color:var(--ink-2)}
+.chart-table td:last-child,.chart-table th:last-child{text-align:right}
 
 </style>
 </head>
@@ -983,6 +1079,7 @@ body.wo-open{overflow:hidden}
     <div id="trialBanner"></div>
     <div id="homeMissed"></div>
     <div id="todayCard"></div>
+    <div id="homeFood" style="margin-top:12px"></div>
     <div id="coachCard"></div>
     <div id="installCard"></div>
 
@@ -994,7 +1091,6 @@ body.wo-open{overflow:hidden}
       <div class="stat"><div class="k">Best lift</div><div class="v tnum" id="hsBest">—</div></div>
     </div>
 
-    <div id="homeFood" style="margin-top:10px"></div>
     <div class="section-title"><h2>Verse of the day</h2></div>
     <div class="quote"><div class="eyebrow red">Strength for today</div><p id="quoteText"></p><div class="foot" id="quoteFoot"></div><div class="quote-copy">Scripture taken from the New King James Version®. Copyright © 1982 by Thomas Nelson. Used by permission. All rights reserved.</div></div>
 
@@ -1096,9 +1192,11 @@ body.wo-open{overflow:hidden}
       <div class="stat"><div class="k">Lifts tracked</div><div class="v tnum" id="pLifts">0</div></div>
     </div>
     <div class="card card-pad" style="margin-top:12px">
-      <div style="display:flex;justify-content:space-between;gap:10px;align-items:flex-start"><div><h2 style="font-size:17px">Weekly volume</h2><p class="muted" style="font-size:12.5px;margin-top:2px" id="chartCaption">Last 8 weeks</p></div><span class="pill" id="chartUnit">kg × reps</span></div>
+      <div class="chart-head"><div class="grow"><h2 style="font-size:17px" id="chartTitle">Weekly volume</h2><p class="muted" style="font-size:12.5px;margin-top:2px" id="chartCaption">Last 8 weeks</p></div><div class="segmented chart-type" id="chartType" aria-label="Chart style"><button type="button" data-v="bar" class="active" aria-pressed="true">Bars</button><button type="button" data-v="line" aria-pressed="false">Line</button></div></div>
+      <div class="chart-opts"><label class="sr-only" for="chartMetric">Show</label><select class="select" id="chartMetric"><option value="volume">Weekly volume</option></select><span class="pill" id="chartUnit">kg × reps</span></div>
       <div id="chart"></div>
       <div class="insight" id="insight"></div>
+      <div id="chartTable"></div>
     </div>
     <div class="card card-pad" style="margin-top:12px">
       <h2 style="font-size:17px;margin-bottom:6px">Lift history</h2>
@@ -1828,6 +1926,7 @@ const ICONS = {
   file: '<path d="M6 3.5h8l4 4v13H6z"/><path d="M14 3.5v4h4M9 12.5h6M9 16h6"/>',
   edit: '<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="m13.5 6.5 4 4"/>',
   camera: '<path d="M4 8.5A2.5 2.5 0 0 1 6.5 6h1.8l1.4-2h4.6l1.4 2h1.8A2.5 2.5 0 0 1 20 8.5v9a2.5 2.5 0 0 1-2.5 2.5h-11A2.5 2.5 0 0 1 4 17.5z"/><circle cx="12" cy="12.5" r="3.5"/>',
+  flame: '<path d="M12 21c-3.9 0-6.5-2.6-6.5-6.2 0-3.3 2.4-5.4 3.6-7.6.3 1.7 1.1 2.9 2.2 3.5.2-2.9 1.4-5.2 3.2-7.2.3 3 3.9 5.6 3.9 10.6 0 4.4-2.6 6.9-6.4 6.9z"/><path d="M12 21c-1.5 0-2.6-1.1-2.6-2.6 0-1.7 1.4-2.6 2.1-3.9.9 1 2.9 2.2 2.9 4 0 1.5-1 2.5-2.4 2.5z"/>',
   bell: '<path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 2h-15z"/><path d="M10 20.5a2.2 2.2 0 0 0 4 0"/>',
   moveDay: '<rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8.5 3v4M15.5 3v4M10 15h5m-2-2 2 2-2 2"/>',
 };
@@ -2797,20 +2896,7 @@ function renderProgress() {
   $('pEx').textContent = weeks.reduce((n, w) => n + state.weeks[w].items.length, 0);
   $('pSets').textContent = weeks.reduce((n, w) => n + loggedSets(state.weeks[w].items), 0);
   $('pLifts').textContent = names.length;
-  const list = weeks.slice(-8).map(w => { const it = state.weeks[w].items; return { w, vol: volumeOf(it), sets: loggedSets(it), done: it.filter(x => x.done).length }; });
-  const useVol = list.some(x => x.vol > 0), vals = list.map(x => useVol ? x.vol : x.sets), max = Math.max(1, ...vals), curWk = dateKey(getMonday(new Date()));
-  $('chartUnit').textContent = useVol ? `${u} × reps` : 'sets';
-  $('chartCaption').textContent = useVol ? 'Total weight × reps · last 8 logged weeks' : 'Sets logged · add weights to see volume';
-  if (!list.length || !vals.some(Boolean)) {
-    $('chart').innerHTML = `<div class="empty" style="padding:28px 10px 10px"><div class="e-ic">${ic('trend')}</div><h3>Your chart starts here</h3><p>Log reps and weight in My Week and your weekly progress will appear here.</p></div>`;
-    $('insight').innerHTML = `${ic('sparkle')}<span>One session at a time. Your first logged set starts the timeline.</span>`;
-  } else {
-    $('chart').innerHTML = `<div class="chart" role="img" aria-label="Weekly ${useVol ? 'volume' : 'sets'} chart">${list.map((x, i) => { const v = useVol ? x.vol : x.sets; return `<div class="bar-col ${x.w === curWk ? 'current' : ''}"><span class="val">${fmtCompact(v)}</span><div class="bar-track"><div class="bar" style="--h:${v ? Math.max(4, v / max * 100) : 0}%;--d:${i * 70}ms"></div></div><span class="wk">${esc(fmtDay(parseKey(x.w), { month: 'numeric', day: 'numeric' }))}</span></div>`; }).join('')}</div>`;
-    const cur = list[list.length - 1], prev = list[list.length - 2];
-    const diff = prev ? (useVol ? cur.vol - prev.vol : cur.sets - prev.sets) : null;
-    const msg = diff === null ? 'Great start. Keep logging each week to build a real trend.' : diff > 0 ? `Up ${useVol ? fmtNum(diff) + ' ' + u + '×reps' : diff + ' sets'} on your previous week. Strong work.` : diff < 0 ? 'A lighter week is part of training too. Focus on consistency and recovery.' : 'Matched your previous week. Keep building with good technique.';
-    $('insight').innerHTML = `${ic(diff > 0 ? 'trend' : 'sparkle')}<span>${esc(msg)}</span>`;
-  }
+  renderTrend();
   if (!all.length) { $('liftList').innerHTML = `<p class="muted" style="font-size:13.5px;padding:8px 0">No weights logged yet. Enter the weight for each set and your best lifts will show here.</p>`; return; }
   const rows = names.map(name => {
     const per = weeks.map(w => ({ w, kg: Math.max(0, ...all.filter(x => x.name === name && x.week === w).map(x => x.weight)) })).filter(x => x.kg > 0);
@@ -3675,31 +3761,33 @@ function renderFood() {
   const dl = peekDay(foodDay);
   const meals = Object.entries(MEALS).map(([k, label]) => {
     const list = dl ? dl[k] : [], kc = list.reduce((n, e) => n + e.kcal * e.q, 0);
-    return `<div class="meal"><div class="meal-head"><h3>${label}</h3><span class="muted tnum">${list.length ? fmtNum(kc) + ' kcal' : ''}</span>${photoReady() ? `<button class="icon-btn sm" type="button" data-fsnap="${k}" aria-label="Snap ${label.toLowerCase()} photo">${ic('camera')}</button>` : ''}<button class="btn btn-secondary btn-xs" type="button" data-fadd="${k}">${ic('plus', 'ic-sm')}Add</button></div>${list.map(e => `<div class="food-row"><div class="t"><b>${esc(e.n)}</b><span>${e.gr ? `${e.gr} g` : `${e.q === 1 ? '' : esc(fmtQ(e.q)) + ' × '}${esc(e.s)}`}</span></div><div class="v tnum"><b>${fmtNum(e.kcal * e.q)}</b><span>${Math.round(e.p * e.q)} g protein</span></div><button class="icon-btn plain sm" type="button" data-fdel="${k}|${esc(e.id)}" aria-label="Remove ${esc(e.n)}">${ic('x', 'ic-sm')}</button></div>`).join('') || '<p class="meal-empty">Nothing logged yet.</p>'}</div>`;
+    return `<div class="meal" data-meal="${k}"><div class="meal-head"><h3>${label}</h3><span class="muted tnum">${list.length ? fmtNum(kc) + ' kcal' : ''}</span>${photoReady() ? `<button class="icon-btn sm" type="button" data-fsnap="${k}" aria-label="Snap ${label.toLowerCase()} photo">${ic('camera')}</button>` : ''}<button class="btn btn-secondary btn-xs" type="button" data-fadd="${k}">${ic('plus', 'ic-sm')}Add</button></div>${list.map(e => `<div class="food-row"><div class="t"><b>${esc(e.n)}</b><span>${e.gr ? `${e.gr} g` : `${e.q === 1 ? '' : esc(fmtQ(e.q)) + ' × '}${esc(e.s)}`}</span></div><div class="v tnum"><b>${fmtNum(e.kcal * e.q)}</b><span>${Math.round(e.p * e.q)} g protein</span></div><button class="icon-btn plain sm" type="button" data-fdel="${k}|${esc(e.id)}" aria-label="Remove ${esc(e.n)}">${ic('x', 'ic-sm')}</button></div>`).join('') || '<p class="meal-empty">Nothing logged yet.</p>'}${quickHTML(k)}</div>`;
   }).join('');
   const ideas = MEAL_IDEAS.map((m, i) => { const t = m.items.reduce((a, [id, q]) => { const f = FOODS.find(z => z.id === id); return f ? { kcal: a.kcal + f.kcal * q, p: a.p + f.p * q } : a; }, { kcal: 0, p: 0 }); return `<div class="idea"><div><b>${esc(m.n)}</b><span>${esc(m.d)}</span><em class="tnum">≈ ${fmtNum(t.kcal)} kcal · ${Math.round(t.p)} g protein</em></div><button class="btn btn-secondary btn-xs" type="button" data-idea="${i}">Add</button></div>`; }).join('');
   root.innerHTML = `${targetCard}
     ${photoCardHTML()}
-    <div class="section-title"><h2>Meals</h2></div>
+    <div class="section-title"><h2>Meals</h2>${isToday && foodStreak() ? `<span class="streak on">${ic('flame', 'ic-sm')}${foodStreak()}-day streak</span>` : ''}<button class="link" type="button" data-do="openReminders">${ic('bell', 'ic-sm')}Meal reminders</button></div>
     <div class="stack">${meals}</div>
     <div class="section-title"><h2>Budget-friendly protein ideas</h2></div>
     <div class="stack">${ideas}</div>
     <div class="notice" style="margin-top:18px">${ic('shield')}<div>General wellness guidance only, not medical or diet treatment. Food values are typical servings (pending review by a registered nutritionist-dietitian), and home recipes vary. If you're pregnant, have diabetes, kidney disease or an eating disorder, follow your doctor or dietitian.</div></div>`;
+  foodAfterAdd(T, tot);
 }
 $('foodBody').addEventListener('click', e => {
-  const t = e.target.closest('[data-fday],[data-fsetup],[data-fadd],[data-fdel],[data-idea],[data-fsnap]'); if (!t) return;
+  const t = e.target.closest('[data-fday],[data-fsetup],[data-fadd],[data-fdel],[data-idea],[data-fsnap],[data-fquick],[data-fsame]'); if (!t) return;
+  if (t.dataset.fquick || t.dataset.fsame) return quickClick(t);
   if (t.dataset.fsnap !== undefined) return snapMeal(t.dataset.fsnap || guessMeal());
   if (t.dataset.fday) { const n = addDays(parseKey(foodDay), +t.dataset.fday); if (dateKey(n) <= todayKey()) { foodDay = dateKey(n); renderFood(); } return; }
   if (t.hasAttribute('data-fsetup')) return openFoodSetup();
   if (t.dataset.fadd) return openFoodSearch(t.dataset.fadd);
-  if (t.dataset.fdel) { const [meal, id] = t.dataset.fdel.split('|'), d = dayLog(); d[meal] = d[meal].filter(x => x.id !== id); save(); renderFood(); return; }
+  if (t.dataset.fdel) { const [meal, id] = t.dataset.fdel.split('|'), d = dayLog(); d[meal] = d[meal].filter(x => x.id !== id); save(); renderFood(); syncRemindersSoon(); return; }
   if (t.dataset.idea) {
     const m = MEAL_IDEAS[+t.dataset.idea];
     openSheet(`Add “${m.n}”`, `<p class="muted" style="font-size:13.5px;margin-bottom:12px">Adds ${m.items.length} foods. You can adjust or remove any of them after.</p><div class="list">${Object.entries(MEALS).map(([k, l]) => `<button class="list-row" type="button" data-to="${k}">${ic('plus')}<span class="grow">${l}</span>${ic('chevR')}</button>`).join('')}</div>`,
       body => body.addEventListener('click', ev => { const b = ev.target.closest('[data-to]'); if (!b) return; m.items.forEach(([id, q]) => { const f = FOODS.find(z => z.id === id); if (f) addFood(b.dataset.to, f, q); }); save(); closeSheet(); renderFood(); toast(`${m.n} added to ${MEALS[b.dataset.to]}`, 'ok'); }));
   }
 });
-function addFood(meal, f, q, src = 'catalogue-v1', gr = null) { const e = { id: uid(), fid: f.id, n: f.n, s: f.s, q, kcal: f.kcal, p: f.p, c: f.c, f: f.f, src }; if (gr) e.gr = gr; dayLog()[meal].push(e); }
+function addFood(meal, f, q, src = 'catalogue-v1', gr = null) { const e = { id: uid(), fid: f.id, n: f.n, s: f.s, q, kcal: f.kcal, p: f.p, c: f.c, f: f.f, src }; if (gr) e.gr = gr; dayLog()[meal].push(e); foodJustAdded = true; }
 function openFoodSearch(meal, onPick) {
   openSheet(onPick ? 'Choose a food' : `Add to ${MEALS[meal]}`, `
     <label class="searchbar" style="display:block;margin-bottom:10px"><span class="sr-only">Search foods</span>${ic('search')}<input class="input" id="foodQ" type="search" placeholder="Search: adobo, itlog, kanin…" autocomplete="off"></label>
@@ -3778,13 +3866,6 @@ function openFoodSetup() {
     };
   });
 }
-function renderFoodSnapshot() {
-  const el = $('homeFood'); if (!el) return;
-  const T = foodTargets(), t = dayTotals(todayKey());
-  el.innerHTML = T ? `<button class="food-snap" type="button" data-do="foodToday"><span class="q-ic">${ic('target')}</span><div><strong>Today's food · ${fmtNum(t.kcal)} kcal</strong><span>Target ${fmtNum(T.kcal[0])}–${fmtNum(T.kcal[1])} · protein ${Math.round(t.p)} of ${T.protein[0]}–${T.protein[1]} g</span></div>${ic('chevR')}</button>`
-    : `<button class="food-snap" type="button" data-do="page" data-arg="food"><span class="q-ic">${ic('target')}</span><div><strong>Set your nutrition targets</strong><span>Calories and protein for your goal, with Filipino foods</span></div>${ic('chevR')}</button>`;
-}
-
 /* ============================================================================
    5. PRO COACHING (PRD §5.1.2) — weekly check-in with an automatic summary.
    Nutrition is shared only when the client ticks the box (consent per send).
@@ -3953,7 +4034,8 @@ function renderPhotoReview() {
    ============================================================================ */
 const REM_CACHE = 'carleli-reminders';
 const notifSupported = () => !IS_ARTIFACT && 'Notification' in window && 'serviceWorker' in navigator && /^https?:$/.test(location.protocol);
-const remindersOn = () => !!(state.reminders && state.reminders.on) && notifSupported() && Notification.permission === 'granted';
+const notifGranted = () => notifSupported() && Notification.permission === 'granted';
+const remindersOn = () => !!(state.reminders && state.reminders.on) && notifGranted();
 const fmtTime = t => { const [h, m] = String(t || '07:00').split(':').map(Number); const d = new Date(); d.setHours(h, m, 0, 0); return d.toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' }); };
 const isStandaloneApp = () => window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
 function upcomingSessions(days = 14) {
@@ -3966,89 +4048,104 @@ function upcomingSessions(days = 14) {
   return Object.fromEntries(Object.entries(out).map(([k, v]) => [k, { title: v.labels.slice(0, 2).join(' + ') + (v.labels.length > 2 ? ' +' : ''), n: v.n }]));
 }
 let remSyncT, remTimer;
-function syncRemindersSoon() { if (!notifSupported() || !activeEmail) return; clearTimeout(remSyncT); remSyncT = setTimeout(syncReminders, 400); }
+function syncRemindersSoon() { if (!activeEmail) return; clearTimeout(remSyncT); remSyncT = setTimeout(syncReminders, 400); }
 async function syncReminders() {
-  if (!notifSupported() || !activeEmail) return;
+  if (!activeEmail) return;
+  if (!notifSupported()) return scheduleLocalReminder();
   const r = state.reminders || {};
   try {
     const c = await caches.open(REM_CACHE);
-    await c.put('./reminders.json', new Response(JSON.stringify({ on: remindersOn(), time: r.time || '07:00', days: upcomingSessions(), name: (state.profile.name || '').trim().split(/\s+/)[0] || '' }), { headers: { 'content-type': 'application/json' } }));
+    const rc = remCfg(), k = todayKey(), y = dateKey(addDays(new Date(), -1)), granted = notifGranted();
+    await c.put('./reminders.json', new Response(JSON.stringify({ on: remindersOn(), time: r.time || '07:00', days: upcomingSessions(), name: (state.profile.name || '').trim().split(/\s+/)[0] || '',
+      meals: granted ? rc.meals : {}, alarm: !!rc.alarm, logged: { [y]: mealsLogged(y), [k]: mealsLogged(k) } }), { headers: { 'content-type': 'application/json' } }));
   } catch (e) {}
   scheduleLocalReminder();
 }
-// While the app is open (or in the background), fire today's reminder on time.
-function scheduleLocalReminder() {
-  clearTimeout(remTimer);
-  if (!remindersOn()) return;
-  const k = todayKey(), day = upcomingSessions(0)[k]; if (!day) return;
-  const [h, m] = ((state.reminders || {}).time || '07:00').split(':').map(Number), at = new Date(); at.setHours(h, m, 0, 0);
-  const ms = at - Date.now(); if (ms < 0 || ms > 20 * HOUR) return;
-  remTimer = setTimeout(() => navigator.serviceWorker.ready.then(reg => reg.active && reg.active.postMessage('carleli-check-reminder')).catch(() => {}), ms + 1000);
-}
+// While the app is open (or in the background), reminders are checked every 30 seconds (habits.js).
+function scheduleLocalReminder() { if (anyReminder()) startRemChecks(); else { clearInterval(remIv); remIv = 0; } }
 async function registerBackgroundReminders() {
   try {
     const reg = await navigator.serviceWorker.ready;
     if (!('periodicSync' in reg)) return false;
     const st = await navigator.permissions.query({ name: 'periodic-background-sync' });
     if (st.state !== 'granted') return false;
-    await reg.periodicSync.register('carleli-daily', { minInterval: 4 * HOUR });
+    await reg.periodicSync.register('carleli-daily', { minInterval: HOUR });
     return true;
   } catch (e) { return false; }
 }
-async function enableReminders(time) {
+// Turning any reminder on asks for notification permission (needed when the app is closed).
+// Without it, reminders still ring while the app is open, and calendar alarms always work.
+async function ensureNotifPermission() {
   if (!notifSupported()) return false;
   let p = Notification.permission;
-  if (p === 'default') p = await Notification.requestPermission();
-  if (p !== 'granted') { toast(p === 'denied' ? "Notifications are blocked. Allow them for CARLELI in your phone's settings." : 'Notifications were not allowed', 'warn'); return false; }
-  state.reminders = { ...(state.reminders || {}), on: true, time: time || (state.reminders || {}).time || '07:00' };
-  state.reminders.bg = await registerBackgroundReminders();
-  save(); await syncReminders();
-  try { const reg = await navigator.serviceWorker.ready; await reg.showNotification('Workout reminders are on', { body: `We'll remind you around ${fmtTime(state.reminders.time)} on days you have a workout planned.`, icon: 'icon-192.png', badge: 'icon-192.png', tag: 'carleli-test' }); } catch (e) {}
+  if (p === 'default') { try { p = await Notification.requestPermission(); } catch (e) { p = 'denied'; } }
+  if (p !== 'granted') { toast(p === 'denied' ? "Notifications are blocked, so reminders only ring while CARLELI is open. Allow them in your phone's settings." : 'Notifications were not allowed. Reminders will ring while CARLELI is open.', 'warn'); return false; }
+  const r = remCfg(); r.bg = await registerBackgroundReminders(); save();
+  return true;
+}
+async function enableReminders(time) {
+  const r = remCfg(); r.on = true; if (time) r.time = time; save();
+  await ensureNotifPermission(); await syncReminders();
   return true;
 }
 function disableReminders() {
-  state.reminders = { ...(state.reminders || {}), on: false }; save(); syncReminders();
-  navigator.serviceWorker?.ready.then(reg => reg.periodicSync && reg.periodicSync.unregister('carleli-daily')).catch(() => {});
+  remCfg().on = false; save(); syncReminders();
+  if (!anyReminder()) navigator.serviceWorker?.ready.then(reg => reg.periodicSync && reg.periodicSync.unregister('carleli-daily')).catch(() => {});
 }
 function remindersNote() {
   const ios = typeof isIOS === 'function' && isIOS(), android = /android/i.test(navigator.userAgent), r = state.reminders || {};
-  if (!notifSupported()) return ios ? 'On iPhone, add CARLELI to your Home Screen first (Share → Add to Home Screen), then turn reminders on here. For alerts that never miss, use Add to calendar below.' : 'This browser can\u2019t show reminders. Use Add to calendar below. It works on every phone.';
-  if (ios) return 'iPhone shows reminders while CARLELI is open in the background. For alerts that never miss, also use Add to calendar below.';
-  if (android && !isStandaloneApp()) return 'Install the app (Account → Install the app) so reminders can arrive even when CARLELI is closed.';
-  if (remindersOn() && !r.bg) return 'Reminders arrive while CARLELI is open in the background. For alerts that never miss, also use Add to calendar below.';
-  return 'Your phone delivers reminders around your chosen time. To save battery it may be a little late. For exact alarms, use Add to calendar below.';
+  if (!notifSupported()) return ios ? 'On iPhone, reminders ring while CARLELI is open. To get them when it’s closed, add CARLELI to your Home Screen (Share → Add to Home Screen) and turn reminders on there. For alarms that never miss, use the calendar buttons below.' : 'Reminders ring while CARLELI is open. For alarms that never miss, use the calendar buttons below. They work on every phone.';
+  if (Notification.permission === 'denied') return 'Notifications are blocked, so reminders only ring while CARLELI is open. For alarms that never miss, use the calendar buttons below.';
+  if (ios) return 'iPhone shows reminders while CARLELI is open or in the background. For alarms that never miss, also use the calendar buttons below.';
+  if (android && !isStandaloneApp()) return 'Install the app (Account → Install the app) so reminders can arrive even when CARLELI is closed. Calendar alarms below always ring on time.';
+  if (anyReminder() && !r.bg) return 'Reminders arrive while CARLELI is open or in the background. For alarms that never miss, also use the calendar buttons below.';
+  return 'With CARLELI closed, your phone delivers reminders close to your time (it may be a little late to save battery). Calendar alarms below always ring on time.';
 }
+const remRow = (id, label, icon, on, time) => `<div class="rem-row ${on ? 'on' : ''}" data-rk="${id}"><span class="rem-ic">${ic(icon, 'ic-sm')}</span><div class="grow"><b>${esc(label)}</b><input class="rem-time" type="time" value="${esc(time)}" step="60" data-rtime="${id}" aria-label="${esc(label)} time" ${on ? '' : 'disabled'}></div><button type="button" class="switch ${on ? 'on' : ''}" role="switch" aria-checked="${on}" data-rsw="${id}" aria-label="${esc(label)} reminder"><i></i></button></div>`;
 function openReminders() {
-  const r = state.reminders || {}, on = remindersOn(), denied = notifSupported() && Notification.permission === 'denied', times = [];
-  for (let h = 5; h <= 21; h++) for (const m of [0, 30]) times.push(`${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}`);
+  const r = remCfg(), denied = notifSupported() && Notification.permission === 'denied', any = anyReminder();
   const plan = upcomingSessions(6), next = Object.keys(plan).sort()[0];
-  openSheet('Workout reminders', `
-    <div class="rem-hero"><span class="guide-ic" style="margin:0">${ic('bell')}</span><div><strong>${on ? 'Reminders are on' : 'Never miss a session'}</strong><span>${on ? `Around ${esc(fmtTime(r.time))} on days with a workout planned.` : 'Get a nudge on the days you have a workout planned.'}</span></div></div>
-    ${notifSupported() ? `
-    <div class="list" style="margin-top:14px">
-      <div class="list-row">${ic('bell')}<span class="grow">Notifications</span><div class="segmented" id="remToggle"><button type="button" data-v="off" class="${on ? '' : 'active'}">Off</button><button type="button" data-v="on" class="${on ? 'active' : ''}">On</button></div></div>
-      <label class="list-row">${ic('clock')}<span class="grow">Remind me at</span><select class="select" id="remTime" style="width:130px;height:38px;font-size:14px">${times.map(t => `<option value="${t}" ${t === (r.time || '07:00') ? 'selected' : ''}>${esc(fmtTime(t))}</option>`).join('')}</select></label>
-    </div>
+  openSheet('Reminders', `
+    <div class="rem-hero"><span class="guide-ic" style="margin:0">${ic('bell')}</span><div><strong>${any ? 'Reminders are on' : 'Never miss a meal or a session'}</strong><span>Pick any time. Meal reminders skip themselves when that meal is already logged.</span></div></div>
+    <div class="group-label">Workout</div>
+    <div class="rem-list">${remRow('workout', 'Workout days', 'dumbbell', !!r.on, r.time || '07:00')}</div>
+    <div class="group-label">Meals</div>
+    <div class="rem-list">${MAIN_MEALS.map(m => remRow(m, MEALS[m], 'target', r.meals[m].on, r.meals[m].time)).join('')}</div>
+    <div class="group-label">Sound</div>
+    <div class="rem-list"><div class="rem-row ${r.alarm ? 'on' : ''}"><span class="rem-ic">${ic('bell', 'ic-sm')}</span><div class="grow"><b>Ring like an alarm</b><span class="muted">Rings and vibrates until you tap it while CARLELI is open. When it's closed, the notification stays on screen.</span></div><button type="button" class="switch ${r.alarm ? 'on' : ''}" role="switch" aria-checked="${!!r.alarm}" data-rsw="alarm" aria-label="Ring like an alarm"><i></i></button></div></div>
+    <button class="btn btn-ghost btn-sm" type="button" data-rem="test" style="margin-top:8px">${ic('bell', 'ic-sm')}Test ${r.alarm ? 'the alarm' : 'a reminder'}</button>
     ${denied ? `<div class="notice red" style="margin-top:12px">${ic('info')}<div>Notifications are blocked for this app. Open your phone's <b>Settings → Apps → CARLELI (or your browser) → Notifications</b> and allow them, then come back.</div></div>` : ''}
-    ${on ? `<button class="btn btn-ghost btn-sm" type="button" data-rem="test" style="margin-top:8px">${ic('bell', 'ic-sm')}Send a test reminder</button>` : ''}` : ''}
     <p class="muted" style="font-size:12.5px;margin-top:12px">${esc(remindersNote())}</p>
-    <div class="group-label">Add to calendar</div>
+    <div class="group-label">Calendar alarms (always ring)</div>
     <div class="card card-pad" style="display:grid;gap:10px">
-      <span style="font-size:13.5px;color:var(--ink-2)">Puts this week's planned sessions into your phone's calendar with an alarm at ${esc(fmtTime(r.time || '07:00'))}. Works on iPhone and Android, even offline.</span>
-      ${next ? `<span class="muted" style="font-size:12.5px">Next: ${esc(fmtDay(parseKey(next), { weekday: 'long' }))} · ${esc(plan[next].title)}</span>` : ''}
-      <button class="btn btn-secondary btn-sm" type="button" data-rem="ics" ${IS_ARTIFACT ? 'disabled' : ''}>${ic('calendar', 'ic-sm')}Add this week to my calendar</button>
+      <span style="font-size:13.5px;color:var(--ink-2)">Your phone's calendar rings at the exact time, even when CARLELI is closed. Works on iPhone and Android, offline too. These don't know what you already logged, so they ring every day.</span>
+      ${next ? `<span class="muted" style="font-size:12.5px">Next workout: ${esc(fmtDay(parseKey(next), { weekday: 'long' }))} · ${esc(plan[next].title)}</span>` : ''}
+      <button class="btn btn-secondary btn-sm" type="button" data-rem="ics" ${IS_ARTIFACT ? 'disabled' : ''}>${ic('calendar', 'ic-sm')}Add this week's workouts</button>
+      <button class="btn btn-secondary btn-sm" type="button" data-rem="mealics" ${IS_ARTIFACT ? 'disabled' : ''}>${ic('clock', 'ic-sm')}Add daily meal alarms</button>
       ${IS_ARTIFACT ? '<span class="muted" style="font-size:12px">Available in the installed CARLELI app.</span>' : ''}
     </div>`, body => {
-    body.querySelector('#remToggle')?.addEventListener('click', async e => {
-      const b = e.target.closest('[data-v]'); if (!b) return;
-      if (b.dataset.v === 'on') { if (await enableReminders(body.querySelector('#remTime').value)) { toast('Reminders on', 'ok'); } openReminders(); }
-      else { disableReminders(); toast('Reminders off'); openReminders(); }
-    });
-    body.querySelector('#remTime')?.addEventListener('change', e => { state.reminders = { ...(state.reminders || {}), time: e.target.value }; save(); syncReminders(); toast(`Reminder time: ${fmtTime(e.target.value)}`); });
     body.addEventListener('click', async e => {
+      const sw = e.target.closest('[data-rsw]');
+      if (sw) {
+        const id = sw.dataset.rsw, rc = remCfg(), turnOn = sw.getAttribute('aria-checked') !== 'true';
+        if (id === 'alarm') rc.alarm = turnOn; else if (id === 'workout') rc.on = turnOn; else rc.meals[id].on = turnOn;
+        sw.classList.toggle('on', turnOn); sw.setAttribute('aria-checked', turnOn); sw.closest('.rem-row').classList.toggle('on', turnOn);
+        const t = sw.closest('.rem-row').querySelector('.rem-time'); if (t) t.disabled = !turnOn;
+        if (id !== 'alarm') { const tm = id === 'workout' ? rc.time || '07:00' : rc.meals[id].time; toast(turnOn ? `${id === 'workout' ? 'Workout' : MEALS[id]} reminder on: ${fmtTime(tm)}` : `${id === 'workout' ? 'Workout' : MEALS[id]} reminder off`, turnOn ? 'ok' : undefined); }
+        save(); if (turnOn) { unlockAudio(); await ensureNotifPermission(); } await syncReminders();
+        if (!anyReminder()) disableReminders();
+        return;
+      }
       const a = e.target.closest('[data-rem]')?.dataset.rem;
-      if (a === 'test') { try { const reg = await navigator.serviceWorker.ready; await reg.showNotification(`Today: ${plan[todayKey()]?.title || 'your workout'}`, { body: 'This is a test reminder from CARLELI.', icon: 'icon-192.png', badge: 'icon-192.png', tag: 'carleli-test', data: { url: './#week' } }); toast('Test reminder sent', 'ok'); } catch (err) { toast("Couldn't show a notification on this phone", 'warn'); } }
+      if (a === 'test') { closeSheet(); unlockAudio(); setTimeout(() => showAlarm({ id: 'test', at: '', title: 'Test reminder', body: remCfg().alarm ? 'This is how your alarm rings. Tap a button to stop it.' : 'This is how your reminders look.', meal: 'lunch', cta: 'Log lunch' }, !!remCfg().alarm), 350); }
       if (a === 'ics') exportWeekCalendar();
+      if (a === 'mealics') exportMealCalendar();
+    });
+    body.addEventListener('change', e => {
+      const id = e.target.dataset.rtime; if (!id) return;
+      const v = e.target.value; if (!validTime(v)) { e.target.value = id === 'workout' ? remCfg().time || '07:00' : remCfg().meals[id].time; return; }
+      const rc = remCfg(); if (id === 'workout') rc.time = v; else rc.meals[id].time = v;
+      save(); syncReminders(); toast(`${id === 'workout' ? 'Workout' : MEALS[id]} reminder: ${fmtTime(v)}`);
     });
   });
 }
@@ -4069,7 +4166,7 @@ function exportWeekCalendar() {
   downloadFile(lines.map(icsFold).join('\r\n') + '\r\n', `carleli-week-${keyWeek()}.ics`, 'text/calendar');
   toast(`${groups.length} session${groups.length === 1 ? '' : 's'} ready. Open the file to add ${groups.length === 1 ? 'it' : 'them'} to your calendar`, 'ok');
 }
-if ('serviceWorker' in navigator) navigator.serviceWorker.addEventListener('message', e => { if (e.data === 'carleli-open-week' && activeEmail) { selectedWeek = getMonday(new Date()); dayFilter = todayKey(); page('week'); } });
+if ('serviceWorker' in navigator) navigator.serviceWorker.addEventListener('message', e => { if (!activeEmail) return; if (e.data && e.data.type === 'carleli-open-meal' && MEALS[e.data.meal]) return openMeal(e.data.meal); if (e.data === 'carleli-open-week') { selectedWeek = getMonday(new Date()); dayFilter = todayKey(); page('week'); } });
 
 /* ============================================================================
    8. SUGGESTED STARTING WEIGHTS — from experience level, sex, age and body weight.
@@ -4474,6 +4571,361 @@ function resumeWorkout() {
 }
 
 /* ============================================================================
+   FOOD HABITS · one-tap logging, a daily streak, and meal reminders/alarms
+   ----------------------------------------------------------------------------
+   • "Your usual": the foods a client logs most at each meal (last 30 days),
+     one tap adds them. "Same as …" copies the last time they logged that meal.
+   • Home shows today's meals as four circles and a forgiving streak
+     (a day counts when 2+ meals are logged; one missed day a week is allowed).
+   • Meal reminders at times the client chooses, skipped when the meal is already
+     logged. "Ring like an alarm" plays a sound and vibrates until tapped while
+     the app is open; with the app closed it's a notification that stays on screen.
+     Daily calendar alarms (.ics) are the backup that rings on every phone.
+   ============================================================================ */
+const MAIN_MEALS = ['breakfast', 'lunch', 'dinner'];
+const MEAL_DEFAULT_TIME = { breakfast: '07:30', lunch: '12:30', dinner: '19:00' };
+const entryKey = e => (e.fid || e.n) + '|' + (e.gr ? 'g' + e.gr : e.q);
+const mealsLogged = k => { const d = peekDay(k); return d ? Object.keys(MEALS).filter(m => (d[m] || []).length) : []; };
+const dayCounts = k => mealsLogged(k).length >= 2;
+let foodJustAdded = false;
+
+// the foods logged most often at this meal in the 30 days before the day shown
+function usualFor(meal, day = foodDay) {
+  const days = ensureFood().days, from = dateKey(addDays(parseKey(day), -30)), count = new Map();
+  for (const [k, d] of Object.entries(days)) {
+    if (k >= day || k < from || !d || !Array.isArray(d[meal])) continue;
+    for (const e of d[meal]) { const id = entryKey(e), c = count.get(id) || { n: 0, e, last: '' }; c.n++; if (k > c.last) { c.last = k; c.e = e; } count.set(id, c); }
+  }
+  const have = new Set(((peekDay(day) || {})[meal] || []).map(entryKey));
+  return [...count.entries()].filter(([id]) => !have.has(id)).sort((a, b) => b[1].n - a[1].n || b[1].last.localeCompare(a[1].last)).slice(0, 4).map(([id, c]) => ({ id, e: c.e, n: c.n }));
+}
+// the most recent earlier day (within 14 days) that has this meal logged
+function lastMealDay(meal, day = foodDay) {
+  for (let i = 1; i <= 14; i++) { const k = dateKey(addDays(parseKey(day), -i)), d = peekDay(k); if (d && (d[meal] || []).length) return k; }
+  return null;
+}
+function copyEntry(meal, e) { const c = { ...e, id: uid() }; dayLog()[meal].push(c); foodJustAdded = true; }
+function quickHTML(meal) {
+  const list = (peekDay(foodDay) || {})[meal] || [], usual = usualFor(meal), last = list.length ? null : lastMealDay(meal);
+  if (!usual.length && !last) return '';
+  const lastLbl = last ? (last === dateKey(addDays(parseKey(foodDay), -1)) ? 'yesterday' : fmtDay(parseKey(last), { weekday: 'short' })) : '';
+  const lastKcal = last ? peekDay(last)[meal].reduce((n, e) => n + e.kcal * e.q, 0) : 0;
+  return `<div class="fq">${last ? `<button type="button" class="fq-same" data-fsame="${meal}|${last}">${ic('swap', 'ic-sm')}<span>Same as ${esc(lastLbl)}</span><em class="tnum">${fmtNum(lastKcal)} kcal</em></button>` : ''}
+    ${usual.length ? `<div class="fq-label">Your usual · tap to add</div><div class="fq-chips">${usual.map(u => `<button type="button" class="fq-chip" data-fquick="${meal}|${esc(u.id)}">${ic('plus', 'ic-sm')}<span>${esc(u.e.n)}</span><em class="tnum">${u.e.gr ? u.e.gr + ' g' : (u.e.q === 1 ? '' : fmtQ(u.e.q) + '× ')}${fmtNum(u.e.kcal * u.e.q)}</em></button>`).join('')}</div>` : ''}</div>`;
+}
+function quickClick(t) {
+  if (t.dataset.fquick) {
+    const [meal, ...rest] = t.dataset.fquick.split('|'), id = rest.join('|'), u = usualFor(meal).find(x => x.id === id); if (!u) return;
+    copyEntry(meal, u.e); save(); renderFood(); toast(`${u.e.n} added to ${MEALS[meal]}`, 'ok'); return;
+  }
+  if (t.dataset.fsame) {
+    const [meal, k] = t.dataset.fsame.split('|'), src = (peekDay(k) || {})[meal] || []; if (!src.length) return;
+    src.forEach(e => copyEntry(meal, e)); save(); renderFood(); toast(`${MEALS[meal]} added: ${src.length} food${src.length === 1 ? '' : 's'}`, 'ok');
+  }
+}
+// after a food is added: celebrate the protein target and full days (once per day each)
+function foodAfterAdd(T, tot) {
+  if (!foodJustAdded) return; foodJustAdded = false;
+  const k = foodDay, F = ensureFood(); F.hits = F.hits && typeof F.hits === 'object' ? F.hits : {};
+  Object.keys(F.hits).forEach(d => { if (d < dateKey(addDays(new Date(), -14))) delete F.hits[d]; });
+  const h = F.hits[k] = F.hits[k] || {}; let msg = '';
+  if (T && !h.p && tot.p >= T.protein[0]) { h.p = 1; msg = `Protein target reached: ${Math.round(tot.p)} g. Strong work!`; }
+  else if (!h.m && MAIN_MEALS.every(m => mealsLogged(k).includes(m))) { h.m = 1; const s = foodStreak(); msg = `All meals logged today${s > 1 ? ` · ${s}-day streak` : ''}. Nice!`; }
+  if (k === todayKey()) syncRemindersSoon();
+  if (!msg) return;
+  save(); setTimeout(() => { toast(msg, 'ok'); try { navigator.vibrate?.([60, 50, 60]); } catch (e) {} }, 400);
+}
+// days in a row with 2+ meals logged. Today still counts as "in progress", and one missed day per week is forgiven.
+function foodStreak() {
+  const today = new Date(); let n = 0, freeze = -99;
+  for (let i = dayCounts(todayKey()) ? 0 : 1; i < 730; i++) {
+    if (dayCounts(dateKey(addDays(today, -i)))) { n++; continue; }
+    // a missed day: forgiven once a week, and only when the day before it was logged
+    if (i - freeze < 7 || !dayCounts(dateKey(addDays(today, -i - 1)))) break;
+    freeze = i;
+  }
+  return n;
+}
+// Home: today's meals as four circles, the streak, and today's totals
+function renderFoodSnapshot() {
+  const el = $('homeFood'); if (!el) return;
+  const T = foodTargets(), k = todayKey(), t = dayTotals(k), got = mealsLogged(k), s = foodStreak(), main = MAIN_MEALS.filter(m => got.includes(m)).length;
+  const sub = T ? `${fmtNum(t.kcal)} of ${fmtNum(T.kcal[0])}–${fmtNum(T.kcal[1])} kcal · protein ${Math.round(t.p)}/${T.protein[0]} g` : (t.n ? `${fmtNum(t.kcal)} kcal · ${Math.round(t.p)} g protein · set your nutrition targets` : 'Set your nutrition targets: calories and protein for your goal');
+  el.innerHTML = `<div class="meal-track">
+    <div class="mt-head"><div><h3>Food today</h3><p>${main} of 3 meals logged${got.includes('snacks') ? ' + snacks' : ''}</p></div>${s ? `<span class="streak ${dayCounts(k) ? 'on' : ''}" title="Days in a row with 2 or more meals logged">${ic('flame', 'ic-sm')}${s}-day streak</span>` : `<span class="streak">${ic('flame', 'ic-sm')}Start a streak</span>`}</div>
+    <div class="mt-meals">${Object.entries(MEALS).map(([m, l]) => `<button type="button" class="mt-meal ${got.includes(m) ? 'on' : ''}" data-hmeal="${m}" aria-label="${esc(l)}${got.includes(m) ? ', logged' : ', not logged yet'}"><span class="mt-dot">${ic(got.includes(m) ? 'check' : 'plus', 'ic-sm')}</span><span>${esc(l)}</span></button>`).join('')}</div>
+    <button type="button" class="mt-foot" data-do="foodToday"><span>${esc(sub)}</span>${ic('chevR', 'ic-sm')}</button>
+  </div>`;
+}
+$('homeFood')?.addEventListener('click', e => { const b = e.target.closest('[data-hmeal]'); if (b) openMeal(b.dataset.hmeal); });
+// open Food on today with one meal highlighted (from Home, a reminder or an alarm)
+function openMeal(meal) {
+  foodDay = todayKey(); page('food');
+  requestAnimationFrame(() => { const el = document.querySelector(`.meal[data-meal="${meal}"]`); if (!el) return; el.scrollIntoView({ block: 'center', behavior: 'smooth' }); el.classList.remove('flash'); void el.offsetWidth; el.classList.add('flash'); });
+}
+
+/* ---------------------------------------------------------------- reminders */
+const REM_FIRED = 'carleli_rem_fired_v1', REM_SNOOZE = 'carleli_rem_snooze_v1';
+const remCfg = () => { const r = state.reminders = state.reminders && typeof state.reminders === 'object' ? state.reminders : {}; r.meals = r.meals && typeof r.meals === 'object' ? r.meals : {}; MAIN_MEALS.forEach(m => { r.meals[m] = { on: false, time: MEAL_DEFAULT_TIME[m], ...(r.meals[m] || {}) }; }); return r; };
+const anyReminder = () => { const r = remCfg(); return !!r.on || MAIN_MEALS.some(m => r.meals[m].on); };
+const minsOf = t => { const [h, m] = String(t || '00:00').split(':').map(Number); return (h || 0) * 60 + (m || 0); };
+const validTime = t => /^([01]\d|2[0-3]):[0-5]\d$/.test(String(t || ''));
+const jget = (k, d) => { try { const v = JSON.parse(ls.get(k) || 'null'); return v && typeof v === 'object' ? v : d; } catch (e) { return d; } };
+// what is due right now (within 2–3 hours after its time, not done yet)
+function remDue(now = new Date()) {
+  const r = remCfg(), k = todayKey(), mins = now.getHours() * 60 + now.getMinutes(), out = [], first = (state.profile.name || '').trim().split(/\s+/)[0];
+  if (r.on) {
+    const day = upcomingSessions(0)[k], t = minsOf(r.time || '07:00');
+    if (day && mins >= t && mins < t + 180) out.push({ id: 'workout', at: r.time || '07:00', title: `Today: ${day.title}`, body: `${first ? first + ', ' : ''}${day.n} exercise${day.n === 1 ? '' : 's'} planned. Tap to start your workout.`, url: './#week', cta: 'Start workout' });
+  }
+  for (const m of MAIN_MEALS) {
+    const c = r.meals[m], t = minsOf(c.time);
+    if (c.on && mins >= t && mins < t + 120 && !mealsLogged(k).includes(m)) out.push({ id: m, at: c.time, title: `${MEALS[m]} time`, body: `${first ? first + ', log' : 'Log'} your ${m} in a few seconds. Your usual foods are one tap away.`, url: './#food', meal: m, cta: `Log ${m}` });
+  }
+  return out;
+}
+async function remFiredSet() {
+  const k = todayKey(), mine = jget(REM_FIRED, {}), set = new Set(mine[k] || []);
+  try { const c = await caches.open(REM_CACHE), res = await c.match('./reminded.json'); if (res) { const s = await res.json(); Object.keys(s).forEach(x => { if (x === k) set.add('workout'); else if (x.startsWith(k + '|')) set.add(x.slice(k.length + 1)); }); } } catch (e) {}
+  return set;
+}
+async function remMarkFired(id) {
+  const k = todayKey(), mine = jget(REM_FIRED, {});
+  Object.keys(mine).forEach(d => { if (d < dateKey(addDays(new Date(), -3))) delete mine[d]; });
+  mine[k] = [...new Set([...(mine[k] || []), id])]; ls.set(REM_FIRED, JSON.stringify(mine));
+  try { const c = await caches.open(REM_CACHE), res = await c.match('./reminded.json'), s = res ? await res.json() : {}; s[k + '|' + id] = 1; await c.put('./reminded.json', new Response(JSON.stringify(s))); } catch (e) {}
+}
+let remBusy = false, remIv = 0;
+async function remCheck() {
+  if (remBusy || !activeEmail || !anyReminder()) return;
+  remBusy = true;
+  try {
+    const due = remDue(), fired = await remFiredSet(), snz = jget(REM_SNOOZE, {}), now = Date.now();
+    let item = due.find(d => !fired.has(d.id));
+    if (!item) {   // a snoozed reminder that's due again (it already counted as sent today)
+      const id = Object.keys(snz).find(i => snz[i] <= now);
+      if (id) {
+        const when = snz[id], k = todayKey(); delete snz[id]; ls.set(REM_SNOOZE, JSON.stringify(snz));
+        let again = null;
+        if (now - when < 3 * HOUR) {
+          if (id === 'workout' && upcomingSessions(0)[k]) again = { id, at: '', title: 'Workout reminder', body: 'Snoozed reminder: time for your workout.', url: './#week', cta: 'Start workout' };
+          else if (MAIN_MEALS.includes(id) && !mealsLogged(k).includes(id)) again = { id, at: '', title: `${MEALS[id]} time`, body: `Snoozed reminder: log your ${id}.`, url: './#food', meal: id, cta: `Log ${id}` };
+        }
+        if (again) await remFire(again);
+        return;
+      }
+    }
+    if (item) { await remMarkFired(item.id); await remFire(item); }
+  } finally { remBusy = false; }
+}
+function startRemChecks() { clearInterval(remIv); remIv = setInterval(remCheck, 30e3); remCheck(); }
+async function remFire(item) {
+  const alarm = !!remCfg().alarm;
+  if (document.visibilityState === 'visible') return showAlarm(item, alarm);
+  if (!notifSupported() || Notification.permission !== 'granted') return;
+  try {
+    const reg = await navigator.serviceWorker.ready;
+    await reg.showNotification(item.title, { body: item.body, icon: 'icon-192.png', badge: 'icon-192.png', tag: 'carleli-' + todayKey() + '-' + item.id, renotify: true, requireInteraction: alarm, vibrate: alarm ? [700, 300, 700, 300, 700, 300, 1000] : [200, 100, 200], data: { url: item.url, meal: item.meal || '' } });
+  } catch (e) {}
+}
+// full-screen reminder; with "Ring like an alarm" it rings and vibrates until tapped (up to 1 minute)
+let alarmIv = 0, alarmStop = 0, alarmItem = null;
+function showAlarm(item, ring) {
+  stopAlarm(); alarmItem = item;
+  const el = document.createElement('div'); el.id = 'alarm'; el.className = 'alarm'; el.setAttribute('role', 'alertdialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-labelledby', 'alarmTitle');
+  el.innerHTML = `<div class="alarm-in">
+    <div class="alarm-ic ${ring ? 'ring' : ''}">${ic(item.meal ? 'target' : 'dumbbell')}</div>
+    ${item.at ? `<div class="alarm-time tnum">${esc(fmtTime(item.at))}</div>` : ''}
+    <h2 id="alarmTitle">${esc(item.title)}</h2>
+    <p>${esc(item.body)}</p>
+    <div class="alarm-btns">
+      <button type="button" class="wo-done" data-al="go">${ic(item.meal ? 'plus' : 'play')}<span>${esc(item.cta || 'Open')}</span></button>
+      <button type="button" class="btn btn-secondary" data-al="snooze">${ic('clock', 'ic-sm')}Snooze 10 min</button>
+      <button type="button" class="alarm-x" data-al="dismiss">Dismiss</button>
+    </div></div>`;
+  el.addEventListener('click', e => { const a = e.target.closest('[data-al]')?.dataset.al; if (a) alarmAction(a); });
+  document.body.appendChild(el); requestAnimationFrame(() => el.classList.add('show'));
+  setTimeout(() => el.querySelector('[data-al="go"]')?.focus({ preventScroll: true }), 60);
+  const buzz = () => { try { navigator.vibrate?.(ring ? [700, 300, 700, 300, 700] : [250, 120, 250]); } catch (e) {} beep(); };
+  unlockAudio(); buzz();
+  if (ring) { alarmIv = setInterval(buzz, 3000); alarmStop = setTimeout(() => { clearInterval(alarmIv); alarmIv = 0; el.querySelector('.alarm-ic')?.classList.remove('ring'); }, 60e3); }
+}
+function stopAlarm() {
+  clearInterval(alarmIv); clearTimeout(alarmStop); alarmIv = 0; try { navigator.vibrate?.(0); } catch (e) {}
+  const el = $('alarm'); if (el) { el.id = ''; el.classList.remove('show'); setTimeout(() => el.remove(), 250); }
+}
+function alarmAction(a) {
+  const it = alarmItem; stopAlarm(); alarmItem = null; if (!it) return;
+  if (a === 'snooze') { const s = jget(REM_SNOOZE, {}); s[it.id] = Date.now() + 10 * 60e3; ls.set(REM_SNOOZE, JSON.stringify(s)); toast(`Snoozed. We'll remind you at ${new Date(s[it.id]).toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' })}`); return; }
+  if (a === 'go') { if (it.meal) openMeal(it.meal); else if (typeof startToday === 'function') startToday(); else page('week'); }
+}
+// sound needs one tap on the page first: any tap unlocks it for later alarms
+document.addEventListener('pointerdown', () => { if (anyReminder()) unlockAudio(); }, { capture: true, passive: true });
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') remCheck(); });
+
+// daily calendar alarms for meals: ring even when the app is closed, on any phone
+function exportMealCalendar() {
+  const r = remCfg(), on = MAIN_MEALS.filter(m => r.meals[m].on);
+  if (!on.length) { toast('Turn on at least one meal reminder first', 'warn'); return; }
+  const d = todayKey().replace(/-/g, ''), stamp = new Date().toISOString().replace(/[-:]/g, '').replace(/\.\d+/, '');
+  const lines = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//CARLELI//Client Hub//EN', 'CALSCALE:GREGORIAN', 'METHOD:PUBLISH'];
+  on.forEach(m => {
+    const [h, mm] = r.meals[m].time.split(':');
+    lines.push('BEGIN:VEVENT', `UID:carleli-meal-${m}-${hash(activeEmail)}@carleli.app`, `DTSTAMP:${stamp}`, `DTSTART:${d}T${h}${mm}00`, 'DURATION:PT15M', 'RRULE:FREQ=DAILY',
+      `SUMMARY:${icsEscape('CARLELI · Log your ' + m)}`, `DESCRIPTION:${icsEscape('Open CARLELI and tap your usual foods to log ' + m + '.')}`,
+      'BEGIN:VALARM', 'ACTION:DISPLAY', `DESCRIPTION:${icsEscape(MEALS[m] + ' time: log it in CARLELI')}`, 'TRIGGER:PT0M', 'END:VALARM', 'END:VEVENT');
+  });
+  lines.push('END:VCALENDAR');
+  downloadFile(lines.map(icsFold).join('\r\n') + '\r\n', 'carleli-meal-alarms.ics', 'text/calendar');
+  toast(`${on.length} daily alarm${on.length === 1 ? '' : 's'} ready. Open the file to add ${on.length === 1 ? 'it' : 'them'} to your calendar`, 'ok');
+}
+
+/* ============================================================================
+   PROGRESS CHART · bars or a line graph (the client's choice, remembered)
+   ----------------------------------------------------------------------------
+   Metrics: weekly volume, sets per week, best weight for any lift, and daily
+   calories / protein (last 14 logged days, with the target shown).
+   The line graph: 2px line, a light area wash, dots with a surface ring, the
+   latest value labelled, hairline grid, and tap/hover for any point's value.
+   "See the numbers" lists every value as a table.
+   ============================================================================ */
+function chartPrefs() {
+  const c = state.profile.chart = state.profile.chart && typeof state.profile.chart === 'object' ? state.profile.chart : {};
+  if (c.type !== 'line') c.type = 'bar';
+  if (typeof c.metric !== 'string') c.metric = 'volume';
+  return c;
+}
+function liftNames() {
+  const latest = new Map(); allLifts().forEach(x => { if (x.weight > 0 && (latest.get(x.name) || '') < x.week) latest.set(x.name, x.week); });
+  return [...latest.entries()].sort((a, b) => b[1].localeCompare(a[1]) || a[0].localeCompare(b[0])).map(([n]) => n).slice(0, 20);
+}
+const wkLabel = w => fmtDay(parseKey(w), { month: 'numeric', day: 'numeric' });
+function trendData(metric) {
+  const u = unit(), weeks = Object.keys(state.weeks).filter(k => state.weeks[k].items?.length).sort();
+  if (metric === 'volume' || metric === 'sets') {
+    const list = weeks.slice(-8).map(w => { const it = state.weeks[w].items; return { k: w, vol: volumeOf(it), sets: loggedSets(it) }; });
+    const vol = metric === 'volume' && list.some(x => x.vol > 0);
+    return { kind: vol ? 'volume' : 'sets', title: vol ? 'Weekly volume' : 'Sets per week', unit: vol ? `${u} × reps` : 'sets', zero: true,
+      caption: vol ? 'Total weight × reps · last 8 logged weeks' : metric === 'volume' ? 'Sets logged · add weights to see volume' : 'Sets logged · last 8 logged weeks',
+      pts: list.map(x => ({ k: x.k, label: wkLabel(x.k), full: 'Week of ' + fmtDay(parseKey(x.k), { month: 'short', day: 'numeric' }), v: vol ? x.vol : x.sets, cur: x.k === dateKey(getMonday(new Date())) })) };
+  }
+  if (metric.startsWith('lift:')) {
+    const name = metric.slice(5), all = allLifts().filter(x => x.name === name);
+    const pts = weeks.map(w => ({ k: w, v: Math.max(0, ...all.filter(x => x.week === w).map(x => x.weight)) })).filter(p => p.v > 0).slice(-12)
+      .map(p => ({ ...p, label: wkLabel(p.k), full: 'Week of ' + fmtDay(parseKey(p.k), { month: 'short', day: 'numeric' }), cur: p.k === dateKey(getMonday(new Date())) }));
+    return { kind: 'lift', name, title: name, unit: u, zero: false, caption: 'Heaviest set each week · last 12 logged weeks', pts };
+  }
+  // calories / protein per day
+  const T = foodTargets(), pts = [];
+  for (let i = 13; i >= 0; i--) {
+    const k = dateKey(addDays(new Date(), -i)), t = dayTotals(k); if (!t.n) continue;
+    pts.push({ k, label: fmtDay(parseKey(k), { month: 'numeric', day: 'numeric' }), full: fmtDay(parseKey(k), { weekday: 'short', month: 'short', day: 'numeric' }), v: Math.round(metric === 'kcal' ? t.kcal : t.p), cur: i === 0 });
+  }
+  return metric === 'kcal'
+    ? { kind: 'kcal', title: 'Calories per day', unit: 'kcal', zero: true, caption: 'Days with food logged · last 14 days', band: T ? T.kcal : null, pts }
+    : { kind: 'protein', title: 'Protein per day', unit: 'g', zero: true, caption: 'Days with food logged · last 14 days', target: T ? T.protein[0] : null, pts };
+}
+function niceTicks(lo, hi, count = 4) {
+  if (hi <= lo) hi = lo + 1;
+  const raw = (hi - lo) / count, mag = Math.pow(10, Math.floor(Math.log10(raw))), f = raw / mag;
+  const step = (f <= 1 ? 1 : f <= 2 ? 2 : f <= 2.5 ? 2.5 : f <= 5 ? 5 : 10) * mag, out = [];
+  for (let v = Math.floor(lo / step) * step; v <= Math.ceil(hi / step) * step + step / 2; v += step) out.push(+v.toFixed(6));
+  return out;
+}
+const fmtTick = v => Math.abs(v) >= 10000 ? fmtCompact(v) : (+v.toFixed(2)).toLocaleString();
+function lineSVG(d, w) {
+  const H = 210, P = { l: 46, r: 20, t: 26, b: 28 }, n = d.pts.length, vals = d.pts.map(p => p.v);
+  let lo = d.zero ? 0 : Math.min(...vals), hi = Math.max(...vals, d.band ? d.band[1] : 0, d.target || 0);
+  if (!d.zero) { const pad = (hi - lo) * 0.2 || hi * 0.1 || 1; lo = Math.max(0, lo - pad); hi += pad; }
+  const ticks = niceTicks(lo, hi, 4); lo = ticks[0]; hi = ticks[ticks.length - 1];
+  const X = i => n === 1 ? (P.l + w - P.r) / 2 : P.l + i * (w - P.l - P.r) / (n - 1);
+  const Y = v => P.t + (1 - (v - lo) / (hi - lo || 1)) * (H - P.t - P.b);
+  const pts = d.pts.map((p, i) => [X(i), Y(p.v)]), last = pts[n - 1], R = w - P.r;
+  const showX = n <= 6 ? d.pts.map((_, i) => i) : [...new Set([0, Math.round((n - 1) / 3), Math.round(2 * (n - 1) / 3), n - 1])];
+  const fmtV = v => fmtTick(v) + (d.kind === 'lift' ? ' ' + d.unit : d.kind === 'protein' ? ' g' : '');
+  return `<div class="lc"><svg class="lc-svg" viewBox="0 0 ${w} ${H}" width="${w}" height="${H}" role="img" aria-label="${esc(d.title)} line graph, latest ${esc(fmtV(d.pts[n - 1].v))}">
+    ${ticks.map(t => `<line class="lc-grid" x1="${P.l}" x2="${R}" y1="${Y(t)}" y2="${Y(t)}"/><text class="lc-ax" x="${P.l - 8}" y="${Y(t) + 4}" text-anchor="end">${esc(fmtTick(t))}</text>`).join('')}
+    ${d.band ? `<rect class="lc-band" x="${P.l}" y="${Y(d.band[1])}" width="${R - P.l}" height="${Math.max(1, Y(d.band[0]) - Y(d.band[1]))}"/><text class="lc-note" x="${R}" y="${Y(d.band[1]) - 5}" text-anchor="end">Target range</text>` : ''}
+    ${d.target ? `<line class="lc-target" x1="${P.l}" x2="${R}" y1="${Y(d.target)}" y2="${Y(d.target)}"/><text class="lc-note" x="${R}" y="${Y(d.target) - 5}" text-anchor="end">Target ${esc(fmtTick(d.target))} g</text>` : ''}
+    ${d.zero && n > 1 ? `<path class="lc-area" d="M${pts[0][0]},${Y(lo)} ${pts.map(p => `L${p[0]},${p[1]}`).join(' ')} L${last[0]},${Y(lo)}Z"/>` : ''}
+    ${n > 1 ? `<polyline class="lc-line" points="${pts.map(p => p.join(',')).join(' ')}"/>` : ''}
+    ${pts.map((p, i) => `<circle class="lc-dot ${i === n - 1 ? 'end' : ''}" cx="${p[0]}" cy="${p[1]}" r="${i === n - 1 ? 5 : 4}"/>`).join('')}
+    <text class="lc-end" x="${Math.min(last[0], R)}" y="${Math.max(12, last[1] - 12)}" text-anchor="${n === 1 ? 'middle' : 'end'}">${esc(fmtV(d.pts[n - 1].v))}</text>
+    ${showX.map(i => `<text class="lc-ax ${d.pts[i].cur ? 'cur' : ''}" x="${X(i)}" y="${H - 8}" text-anchor="${n === 1 ? 'middle' : i === 0 ? 'start' : i === n - 1 ? 'end' : 'middle'}">${esc(d.pts[i].label)}</text>`).join('')}
+    <line class="lc-cross" x1="0" x2="0" y1="${P.t - 6}" y2="${H - P.b}" visibility="hidden"/>
+    <circle class="lc-hover" r="6" cx="0" cy="0" visibility="hidden"/>
+    <rect class="lc-hit" x="0" y="0" width="${w}" height="${H}"/>
+  </svg><div class="lc-tip" hidden></div></div>`;
+}
+function barsHTML(d) {
+  const n = d.pts.length, max = Math.max(1, ...d.pts.map(p => p.v)), many = n > 8;
+  return `<div class="chart ${many ? 'many' : ''}" style="grid-template-columns:repeat(${Math.max(n, many ? n : 8)},minmax(0,1fr))" role="img" aria-label="${esc(d.title)} bar chart">${d.pts.map((p, i) => `<div class="bar-col ${p.cur ? 'current' : ''} ${i === n - 1 ? 'last' : ''}" title="${esc(p.full)}: ${esc(fmtTick(p.v))} ${esc(d.unit)}"><span class="val">${fmtCompact(p.v)}</span><div class="bar-track"><div class="bar" style="--h:${p.v ? Math.max(4, p.v / max * 100) : 0}%;--d:${i * 50}ms"></div></div><span class="wk ${many && i % 2 !== (n - 1) % 2 ? 'skip' : ''}">${esc(p.label)}</span></div>`).join('')}</div>`;
+}
+function trendInsight(d) {
+  const p = d.pts, cur = p[p.length - 1], prev = p[p.length - 2], u = unit();
+  if (d.kind === 'kcal' || d.kind === 'protein') {
+    const avg = Math.round(p.reduce((a, x) => a + x.v, 0) / p.length), T = foodTargets();
+    if (d.kind === 'kcal') return [T ? 'target' : 'sparkle', `Average ${fmtNum(avg)} kcal on ${p.length} logged day${p.length === 1 ? '' : 's'}.${T ? ` Your target is ${fmtNum(T.kcal[0])}–${fmtNum(T.kcal[1])}.` : ' Set up nutrition in Food to see your target.'}`];
+    const hit = T ? p.filter(x => x.v >= T.protein[0]).length : 0;
+    return [T && hit ? 'trend' : 'sparkle', `Average ${avg} g protein a day.${T ? ` You reached ${T.protein[0]} g on ${hit} of ${p.length} logged day${p.length === 1 ? '' : 's'}.` : ''}`];
+  }
+  if (d.kind === 'lift') {
+    const best = Math.max(...p.map(x => x.v)), diff = prev ? +(cur.v - prev.v).toFixed(2) : null;
+    return [diff > 0 ? 'trend' : 'sparkle', diff === null ? `First logged week at ${cur.v} ${u}. Keep logging to draw the line.` : diff > 0 ? `Up ${diff} ${u} on the previous week. Best so far: ${best} ${u}.` : diff < 0 ? `${Math.abs(diff)} ${u} lighter than the previous week. Best so far: ${best} ${u}.` : `Same as the previous week. Best so far: ${best} ${u}.`];
+  }
+  const diff = prev ? cur.v - prev.v : null, vol = d.kind === 'volume';
+  return [diff > 0 ? 'trend' : 'sparkle', diff === null ? 'Great start. Keep logging each week to build a real trend.' : diff > 0 ? `Up ${vol ? fmtNum(diff) + ' ' + u + '×reps' : diff + ' sets'} on your previous week. Strong work.` : diff < 0 ? 'A lighter week is part of training. Consistency is what counts.' : 'Matching last week. Try one more rep or a little more weight.'];
+}
+function renderTrend() {
+  const pr = chartPrefs(), names = liftNames();
+  if (pr.metric.startsWith('lift:') && !names.includes(pr.metric.slice(5))) pr.metric = 'volume';
+  if (!['volume', 'sets', 'kcal', 'protein'].includes(pr.metric) && !pr.metric.startsWith('lift:')) pr.metric = 'volume';
+  const sel = $('chartMetric');
+  if (sel) {
+    sel.innerHTML = `<option value="volume">Weekly volume</option><option value="sets">Sets per week</option><option value="kcal">Calories per day</option><option value="protein">Protein per day</option>${names.length ? `<optgroup label="Best weight">${names.map(n => `<option value="lift:${esc(n)}">${esc(n)}</option>`).join('')}</optgroup>` : ''}`;
+    sel.value = pr.metric;
+  }
+  document.querySelectorAll('#chartType [data-v]').forEach(b => { const on = b.dataset.v === pr.type; b.classList.toggle('active', on); b.setAttribute('aria-pressed', on); });
+  const d = trendData(pr.metric), box = $('chart');
+  $('chartTitle').textContent = d.title; $('chartCaption').textContent = d.caption; $('chartUnit').textContent = d.unit;
+  if (!d.pts.length || !d.pts.some(p => p.v)) {
+    const food = d.kind === 'kcal' || d.kind === 'protein';
+    box.innerHTML = `<div class="empty" style="padding:28px 10px 10px"><div class="e-ic">${ic(food ? 'target' : 'trend')}</div><h3>${food ? 'No food logged yet' : 'Your chart starts here'}</h3><p>${food ? 'Log your meals in Food and your daily numbers will appear here.' : 'Log reps and weight in My Week and your weekly progress will appear here.'}</p></div>`;
+    $('insight').innerHTML = `${ic('sparkle')}<span>${food ? 'Tap your usual foods in Food: logging takes seconds.' : 'One session at a time. Your first logged set starts the timeline.'}</span>`;
+    $('chartTable').innerHTML = ''; return;
+  }
+  if (pr.type === 'line') {
+    const w = Math.max(260, Math.round(box.clientWidth || box.parentElement?.clientWidth || 320));
+    box.innerHTML = lineSVG(d, w); wireLine(box, d);
+  } else box.innerHTML = barsHTML(d);
+  const [icn, msg] = trendInsight(d);
+  $('insight').innerHTML = `${ic(icn)}<span>${esc(msg)}</span>`;
+  $('chartTable').innerHTML = `<details class="disclosure chart-table"><summary>See the numbers ${ic('chevD')}</summary><table><thead><tr><th>${d.kind === 'kcal' || d.kind === 'protein' ? 'Day' : 'Week'}</th><th>${esc(d.unit)}</th></tr></thead><tbody>${d.pts.slice().reverse().map(p => `<tr><td>${esc(p.full)}</td><td class="tnum">${esc(fmtTick(p.v))}</td></tr>`).join('')}</tbody></table></details>`;
+}
+// tap or hover anywhere on the graph: a crosshair snaps to the nearest point and shows its value
+function wireLine(box, d) {
+  const svg = box.querySelector('svg'), tip = box.querySelector('.lc-tip'), cross = svg.querySelector('.lc-cross'), dot = svg.querySelector('.lc-hover');
+  const circles = [...svg.querySelectorAll('.lc-dot')], xs = circles.map(c => +c.getAttribute('cx')), ys = circles.map(c => +c.getAttribute('cy'));
+  const show = e => {
+    const r = svg.getBoundingClientRect(), x = (e.clientX - r.left) * (svg.viewBox.baseVal.width / r.width);
+    let i = 0; xs.forEach((v, j) => { if (Math.abs(v - x) < Math.abs(xs[i] - x)) i = j; });
+    cross.setAttribute('x1', xs[i]); cross.setAttribute('x2', xs[i]); cross.setAttribute('visibility', 'visible');
+    dot.setAttribute('cx', xs[i]); dot.setAttribute('cy', ys[i]); dot.setAttribute('visibility', 'visible');
+    const p = d.pts[i]; tip.innerHTML = `<span>${esc(p.full)}</span><b class="tnum">${esc(fmtTick(p.v))} ${esc(d.unit)}</b>`; tip.hidden = false;
+    const sx = xs[i] * r.width / svg.viewBox.baseVal.width, tw = tip.offsetWidth;
+    tip.style.left = Math.max(0, Math.min(r.width - tw, sx - tw / 2)) + 'px';
+    tip.style.top = Math.max(0, ys[i] * r.height / svg.viewBox.baseVal.height - tip.offsetHeight - 14) + 'px';
+  };
+  const hide = () => { cross.setAttribute('visibility', 'hidden'); dot.setAttribute('visibility', 'hidden'); tip.hidden = true; };
+  svg.addEventListener('pointermove', show); svg.addEventListener('pointerdown', show);
+  svg.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse') hide(); });
+}
+$('chartMetric')?.addEventListener('change', e => { chartPrefs().metric = e.target.value; save(); renderTrend(); });
+$('chartType')?.addEventListener('click', e => { const b = e.target.closest('[data-v]'); if (!b) return; chartPrefs().type = b.dataset.v; save(); renderTrend(); });
+let trendResizeT, trendW = 0;
+window.addEventListener('resize', () => { clearTimeout(trendResizeT); trendResizeT = setTimeout(() => { const w = $('chart')?.clientWidth; if (currentPage === 'progress' && chartPrefs().type === 'line' && w && w !== trendW) { trendW = w; renderTrend(); } }, 200); });
+
+/* ============================================================================
    CLOUD · link to the coach's Control Center (Supabase)
    ----------------------------------------------------------------------------
    Optional. When CLOUD.url/key are empty (or in the claude.ai copy) the app
@@ -4490,7 +4942,7 @@ function resumeWorkout() {
    Workout and meal contents never leave the device (only dates and counts).
    ============================================================================ */
 var CLOUD = { url: 'https://pqdujrzjegfsejvuamzh.supabase.co', key: 'sb_publishable_SkGpFHUV-ZpVZ05bmhCaQQ_3e08N2Yp' };
-const APP_VERSION = '2.17';
+const APP_VERSION = '2.18';
 var CK = { device: 'carleli_device_v1', cfg: 'carleli_cloud_cfg_v1', cfgHash: 'carleli_cloud_cfg_hash_v1', status: 'carleli_cloud_status_v1_', ann: 'carleli_ann_seen_v1', grant: 'carleli_grant_applied_v1_', pending: 'carleli_pay_pending_v1_', history: 'carleli_cloud_history_v1' };
 const BASE_PRICES = { basic: CONFIG.plans.basic.price, pro: CONFIG.plans.pro.price };
 const BASE_TRIAL = CONFIG.trialDays;
@@ -4796,6 +5248,7 @@ if (cloudOn()) {
 }
 if (activeEmail) syncRemindersSoon();
 document.addEventListener('visibilitychange', () => { if (!document.hidden && activeEmail) scheduleLocalReminder(); });
+if (activeEmail) scheduleLocalReminder();
 document.addEventListener('visibilitychange', () => { if (!document.hidden) { enforce(); if (activeEmail && currentPage === 'home') renderHome(); } });
 if (IS_ARTIFACT) { $('pwExport').lastChild.textContent = 'Copy my data'; }
 else if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(() => {}));
