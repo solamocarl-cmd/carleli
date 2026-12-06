@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-Ly3AK4GBsnuc0yultlnMydXs71J/k2b+HF9JyNwGzHE=' 'sha256-2SFXSOzt4R0rX9LUOV0PpPxBsXAw+n/P+Sn7PZhiW2w=' 'sha256-fyYcMZZckiAc2/UtTOuCfUMnd64vVP+ufvrXJrNdM/k=' 'sha256-bOVfqMQcPerB9ODro9v9uNNNQmlSuKxWmu5JeNRUI8E='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https://i.ytimg.com; connect-src 'self' https://pqdujrzjegfsejvuamzh.supabase.co; frame-src https://www.youtube-nocookie.com https://www.youtube.com; media-src 'self' blob: data:; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-Ly3AK4GBsnuc0yultlnMydXs71J/k2b+HF9JyNwGzHE=' 'sha256-2SFXSOzt4R0rX9LUOV0PpPxBsXAw+n/P+Sn7PZhiW2w=' 'sha256-fyYcMZZckiAc2/UtTOuCfUMnd64vVP+ufvrXJrNdM/k=' 'sha256-Y75DKlVg1jYhzm7T+Tf86xGpSJ2DHLcORit0rd4O2aA='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https://i.ytimg.com; connect-src 'self' https://pqdujrzjegfsejvuamzh.supabase.co; frame-src https://www.youtube-nocookie.com https://www.youtube.com; media-src 'self' blob: data:; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="theme-color" content="#0a0a0c">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -812,6 +812,10 @@ button.list-row:hover{background:var(--surface-2)}
 .rem-hero{display:flex;gap:14px;align-items:center}
 .rem-hero strong{display:block;font-size:16px}
 .rem-hero span{font-size:13px;color:var(--muted)}
+.rem-ios{margin-top:14px;display:grid;gap:10px}
+.rem-ios > strong{font-size:14.5px}
+.rem-ios .pay-steps{margin:0}
+.rem-ios .pay-steps span b{word-break:normal}
 .cancel-link{margin-top:6px;color:var(--muted);font-weight:600}
 .cancel-link:hover{color:var(--red)}
 .list-row .segmented{width:130px}
@@ -2367,7 +2371,7 @@ $('signinForm').addEventListener('submit', e => {
 function login(email) { activeEmail = email; ls.set(K.active, email); state = loadState(); afterSignIn(); }
 function afterSignIn() { selectedWeek = getMonday(new Date()); dayFilter = null; replacingId = null; openLogs.clear(); payPromo = null; gateStep('welcome'); enforce(); renderAll(); page('home'); cloudPing(true); }
 function logout(skipConfirm) {
-  const go = () => { save(); if (woOpen()) closeWorkout(true); stopRest(); activeEmail = ''; ls.del(K.active); state = defaultState(); closeSheet(); enforce(); gateStep('welcome'); };
+  const go = () => { save(); if (woOpen()) closeWorkout(true); stopRest(); activeEmail = ''; ls.del(K.active); state = defaultState(); closeSheet(); enforce(); gateStep('welcome'); if (typeof pushSync === 'function') pushSync(); };
   if (skipConfirm) return go();
   confirmDialog({ title: 'Sign out?', text: 'Your training data stays saved on this device. Sign back in with the same email to continue.', ok: 'Sign out', danger: true }).then(ok => ok && go());
 }
@@ -4060,6 +4064,60 @@ async function syncReminders() {
       meals: granted ? rc.meals : {}, alarm: !!rc.alarm, logged: { [y]: mealsLogged(y), [k]: mealsLogged(k) } }), { headers: { 'content-type': 'application/json' } }));
   } catch (e) {}
   scheduleLocalReminder();
+  pushSync();
+}
+
+/* On-time reminders (push notifications from the coach's Supabase project).
+   The phone saves only its reminder times, which days have a workout and WHICH meals are
+   logged (never the food or workout names). The server sends "lunch is due" at the exact
+   minute; the service worker writes the words from what's saved on the phone. */
+const PUSH_LS = 'carleli_push_v1';
+const pushSupported = () => notifSupported() && cloudOn() && 'PushManager' in window && VAPID_PUBLIC.length > 80;
+const pushInfo = () => jget(PUSH_LS, {});
+const pushLive = () => { const p = pushInfo(); return !!(p.ep && p.live) && notifGranted(); };
+const b64uBytes = s => Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/') + '='.repeat((4 - s.length % 4) % 4)), c => c.charCodeAt(0));
+const bytesB64u = buf => btoa(String.fromCharCode(...new Uint8Array(buf))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+let pushRunning = null, pushAgain = false, pushRetry = 0;
+function pushSync(force) {
+  if (!pushSupported()) return Promise.resolve();
+  if (pushRunning) { pushAgain = true; return pushRunning; }
+  pushRunning = pushSyncNow(force).finally(() => { pushRunning = null; if (pushAgain) { pushAgain = false; pushSync(); } });
+  return pushRunning;
+}
+async function pushSyncNow(force) {
+  const info = pushInfo();
+  try {
+    const reg = await navigator.serviceWorker.ready;
+    let sub = await reg.pushManager.getSubscription();
+    if (!(activeEmail && anyReminder() && notifGranted())) {   // reminders off or signed out: stop the server reminders
+      if (sub && info.ep) await cloudCall('app_push_save', { p: { device: deviceId(), endpoint: sub.endpoint, off: true } }).catch(() => {});
+      if (sub) await sub.unsubscribe().catch(() => {});
+      if (info.ep) ls.del(PUSH_LS);
+      return;
+    }
+    if (sub && sub.options && sub.options.applicationServerKey && bytesB64u(sub.options.applicationServerKey) !== VAPID_PUBLIC) { await sub.unsubscribe().catch(() => {}); sub = null; }
+    if (!sub) sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64uBytes(VAPID_PUBLIC) });
+    const j = sub.toJSON(), r = remCfg(), k = todayKey(), y = dateKey(addDays(new Date(), -1));
+    let tz = 'Asia/Manila'; try { tz = Intl.DateTimeFormat().resolvedOptions().timeZone || tz; } catch (e) {}
+    const fired = [...(await remFiredSet())].map(id => k + '|' + id);
+    const p = { device: deviceId(), endpoint: sub.endpoint, p256dh: j.keys.p256dh, auth: j.keys.auth, tz,
+      cfg: { w: { on: !!r.on, t: r.time || '07:00' }, m: Object.fromEntries(MAIN_MEALS.map(m => [m, { on: !!r.meals[m].on, t: r.meals[m].time }])), a: !!r.alarm,
+        d: Object.keys(upcomingSessions()), l: { [y]: mealsLogged(y), [k]: mealsLogged(k) }, f: fired } };
+    const h = hash(JSON.stringify(p));
+    if (!force && info.h === h && info.ep === sub.endpoint && Date.now() - (info.at || 0) < 20 * HOUR) return;
+    const res = await cloudCall('app_push_save', { p });
+    const live = !!(res && res.live);
+    ls.set(PUSH_LS, JSON.stringify({ ep: sub.endpoint, h, at: Date.now(), live }));
+    pushRetry = 0;
+    try { const c = await caches.open(REM_CACHE); await c.put('./push.json', new Response(JSON.stringify({ u: CLOUD.url, k: CLOUD.key, live }), { headers: { 'content-type': 'application/json' } })); } catch (e) {}
+  } catch (e) {   // offline, or the phone isn't registered yet: try again shortly (a few times)
+    if (pushRetry++ < 3) setTimeout(() => pushSync(), 20e3 * pushRetry);
+  }
+}
+// "Snooze 10 min": with on-time reminders the server rings again even if CARLELI is closed
+async function pushSnooze(id) {
+  if (!pushLive()) return false;
+  try { const reg = await navigator.serviceWorker.ready, sub = await reg.pushManager.getSubscription(); if (!sub) return false; const r = await cloudCall('app_push_snooze', { p: { endpoint: sub.endpoint, id, min: 10 } }); return !!(r && r.ok); } catch (e) { return false; }
 }
 // While the app is open (or in the background), reminders are checked every 30 seconds (habits.js).
 function scheduleLocalReminder() { if (anyReminder()) startRemChecks(); else { clearInterval(remIv); remIv = 0; } }
@@ -4094,12 +4152,25 @@ function disableReminders() {
 }
 function remindersNote() {
   const ios = typeof isIOS === 'function' && isIOS(), android = /android/i.test(navigator.userAgent), r = state.reminders || {};
-  if (!notifSupported()) return ios ? 'On iPhone, reminders ring while CARLELI is open. To get them when it’s closed, add CARLELI to your Home Screen (Share → Add to Home Screen) and turn reminders on there. For alarms that never miss, use the calendar buttons below.' : 'Reminders ring while CARLELI is open. For alarms that never miss, use the calendar buttons below. They work on every phone.';
+  if (!notifSupported()) return ios ? (isStandaloneApp() ? 'This iPhone is too old for notifications from web apps: update to iOS 16.4 or later. Until then reminders ring while CARLELI is open, and calendar alarms below always work.' : 'Right now reminders ring only while CARLELI is open. Follow the iPhone steps above to get them on time when it’s closed.') : 'Reminders ring while CARLELI is open. For alarms that never miss, use the calendar buttons below. They work on every phone.';
   if (Notification.permission === 'denied') return 'Notifications are blocked, so reminders only ring while CARLELI is open. For alarms that never miss, use the calendar buttons below.';
+  if (anyReminder() && pushLive()) return 'On time, even when CARLELI is closed. Meal reminders skip themselves when you’ve already logged that meal.' + (ios ? ' iPhone notifications buzz like any app’s; the alarm sound plays while CARLELI is open.' : '');
   if (ios) return 'iPhone shows reminders while CARLELI is open or in the background. For alarms that never miss, also use the calendar buttons below.';
   if (android && !isStandaloneApp()) return 'Install the app (Account → Install the app) so reminders can arrive even when CARLELI is closed. Calendar alarms below always ring on time.';
   if (anyReminder() && !r.bg) return 'Reminders arrive while CARLELI is open or in the background. For alarms that never miss, also use the calendar buttons below.';
   return 'With CARLELI closed, your phone delivers reminders close to your time (it may be a little late to save battery). Calendar alarms below always ring on time.';
+}
+// iPhone only allows notifications for web apps added to the Home Screen (Apple's rule)
+function iphoneStepsHTML() {
+  if (IS_ARTIFACT || typeof isIOS !== 'function' || !isIOS() || isStandaloneApp()) return '';
+  const steps = [
+    ['Open CARLELI in Safari', 'This page, in the Safari app.'],
+    ['Tap Share, then “Add to Home Screen”', 'The square with the arrow. Scroll down the list if you don’t see it, then tap <b>Add</b>.'],
+    ['Open CARLELI from your Home Screen', 'Sign in with the same email, then come back here and turn reminders on. Tap <b>Allow</b> when iPhone asks.'],
+  ];
+  return `<div class="card card-pad rem-ios"><strong>iPhone: get reminders when CARLELI is closed</strong>
+    <ol class="pay-steps">${steps.map((x, i) => `<li><span class="n">${i + 1}</span><div><strong>${x[0]}</strong><span>${x[1]}</span></div></li>`).join('')}</ol>
+    <span class="muted" style="font-size:12.5px">The Home Screen app keeps its own copy of your logs. To bring your history across: Account → <b>Download backup</b> here, then <b>Restore backup</b> in the Home Screen app.</span></div>`;
 }
 const remRow = (id, label, icon, on, time) => `<div class="rem-row ${on ? 'on' : ''}" data-rk="${id}"><span class="rem-ic">${ic(icon, 'ic-sm')}</span><div class="grow"><b>${esc(label)}</b><input class="rem-time" type="time" value="${esc(time)}" step="60" data-rtime="${id}" aria-label="${esc(label)} time" ${on ? '' : 'disabled'}></div><button type="button" class="switch ${on ? 'on' : ''}" role="switch" aria-checked="${on}" data-rsw="${id}" aria-label="${esc(label)} reminder"><i></i></button></div>`;
 function openReminders() {
@@ -4107,6 +4178,7 @@ function openReminders() {
   const plan = upcomingSessions(6), next = Object.keys(plan).sort()[0];
   openSheet('Reminders', `
     <div class="rem-hero"><span class="guide-ic" style="margin:0">${ic('bell')}</span><div><strong>${any ? 'Reminders are on' : 'Never miss a meal or a session'}</strong><span>Pick any time. Meal reminders skip themselves when that meal is already logged.</span></div></div>
+    ${iphoneStepsHTML()}
     <div class="group-label">Workout</div>
     <div class="rem-list">${remRow('workout', 'Workout days', 'dumbbell', !!r.on, r.time || '07:00')}</div>
     <div class="group-label">Meals</div>
@@ -4118,7 +4190,7 @@ function openReminders() {
     <p class="muted" style="font-size:12.5px;margin-top:12px">${esc(remindersNote())}</p>
     <div class="group-label">Calendar alarms (always ring)</div>
     <div class="card card-pad" style="display:grid;gap:10px">
-      <span style="font-size:13.5px;color:var(--ink-2)">Your phone's calendar rings at the exact time, even when CARLELI is closed. Works on iPhone and Android, offline too. These don't know what you already logged, so they ring every day.</span>
+      <span style="font-size:13.5px;color:var(--ink-2)">Your phone's calendar rings at the exact time, even when CARLELI is closed. Works on iPhone and Android, offline too. Calendar alarms don't know what you already logged, so they ring every day (the reminders above do know).</span>
       ${next ? `<span class="muted" style="font-size:12.5px">Next workout: ${esc(fmtDay(parseKey(next), { weekday: 'long' }))} · ${esc(plan[next].title)}</span>` : ''}
       <button class="btn btn-secondary btn-sm" type="button" data-rem="ics" ${IS_ARTIFACT ? 'disabled' : ''}>${ic('calendar', 'ic-sm')}Add this week's workouts</button>
       <button class="btn btn-secondary btn-sm" type="button" data-rem="mealics" ${IS_ARTIFACT ? 'disabled' : ''}>${ic('clock', 'ic-sm')}Add daily meal alarms</button>
@@ -4166,7 +4238,7 @@ function exportWeekCalendar() {
   downloadFile(lines.map(icsFold).join('\r\n') + '\r\n', `carleli-week-${keyWeek()}.ics`, 'text/calendar');
   toast(`${groups.length} session${groups.length === 1 ? '' : 's'} ready. Open the file to add ${groups.length === 1 ? 'it' : 'them'} to your calendar`, 'ok');
 }
-if ('serviceWorker' in navigator) navigator.serviceWorker.addEventListener('message', e => { if (!activeEmail) return; if (e.data && e.data.type === 'carleli-open-meal' && MEALS[e.data.meal]) return openMeal(e.data.meal); if (e.data === 'carleli-open-week') { selectedWeek = getMonday(new Date()); dayFilter = todayKey(); page('week'); } });
+if ('serviceWorker' in navigator) navigator.serviceWorker.addEventListener('message', e => { if (!activeEmail) return; if (e.data && e.data.type === 'carleli-alarm') return alarmFromPush(e.data.items); if (e.data && e.data.type === 'carleli-open-meal' && MEALS[e.data.meal]) return openMeal(e.data.meal); if (e.data === 'carleli-open-week') { selectedWeek = getMonday(new Date()); dayFilter = todayKey(); page('week'); } });
 
 /* ============================================================================
    8. SUGGESTED STARTING WEIGHTS — from experience level, sex, age and body weight.
@@ -4672,15 +4744,24 @@ const minsOf = t => { const [h, m] = String(t || '00:00').split(':').map(Number)
 const validTime = t => /^([01]\d|2[0-3]):[0-5]\d$/.test(String(t || ''));
 const jget = (k, d) => { try { const v = JSON.parse(ls.get(k) || 'null'); return v && typeof v === 'object' ? v : d; } catch (e) { return d; } };
 // what is due right now (within 2–3 hours after its time, not done yet)
+// the words of one reminder (also used when an on-time reminder arrives while CARLELI is open)
+function remItem(id, at = '', snoozed = false) {
+  const first = (state.profile.name || '').trim().split(/\s+/)[0];
+  if (id === 'workout') {
+    const day = upcomingSessions(0)[todayKey()];
+    return { id, at, title: day ? `Today: ${day.title}` : 'Workout reminder', body: snoozed ? 'Snoozed reminder: time for your workout.' : day ? `${first ? first + ', ' : ''}${day.n} exercise${day.n === 1 ? '' : 's'} planned. Tap to start your workout.` : 'Time for your workout.', url: './#week', cta: 'Start workout' };
+  }
+  return { id, at, title: `${MEALS[id]} time`, body: snoozed ? `Snoozed reminder: log your ${id}.` : `${first ? first + ', log' : 'Log'} your ${id} in a few seconds. Your usual foods are one tap away.`, url: './#food', meal: id, cta: `Log ${id}` };
+}
 function remDue(now = new Date()) {
-  const r = remCfg(), k = todayKey(), mins = now.getHours() * 60 + now.getMinutes(), out = [], first = (state.profile.name || '').trim().split(/\s+/)[0];
+  const r = remCfg(), k = todayKey(), mins = now.getHours() * 60 + now.getMinutes(), out = [];
   if (r.on) {
     const day = upcomingSessions(0)[k], t = minsOf(r.time || '07:00');
-    if (day && mins >= t && mins < t + 180) out.push({ id: 'workout', at: r.time || '07:00', title: `Today: ${day.title}`, body: `${first ? first + ', ' : ''}${day.n} exercise${day.n === 1 ? '' : 's'} planned. Tap to start your workout.`, url: './#week', cta: 'Start workout' });
+    if (day && mins >= t && mins < t + 180) out.push(remItem('workout', r.time || '07:00'));
   }
   for (const m of MAIN_MEALS) {
     const c = r.meals[m], t = minsOf(c.time);
-    if (c.on && mins >= t && mins < t + 120 && !mealsLogged(k).includes(m)) out.push({ id: m, at: c.time, title: `${MEALS[m]} time`, body: `${first ? first + ', log' : 'Log'} your ${m} in a few seconds. Your usual foods are one tap away.`, url: './#food', meal: m, cta: `Log ${m}` });
+    if (c.on && mins >= t && mins < t + 120 && !mealsLogged(k).includes(m)) out.push(remItem(m, c.time));
   }
   return out;
 }
@@ -4694,12 +4775,17 @@ async function remMarkFired(id) {
   Object.keys(mine).forEach(d => { if (d < dateKey(addDays(new Date(), -3))) delete mine[d]; });
   mine[k] = [...new Set([...(mine[k] || []), id])]; ls.set(REM_FIRED, JSON.stringify(mine));
   try { const c = await caches.open(REM_CACHE), res = await c.match('./reminded.json'), s = res ? await res.json() : {}; s[k + '|' + id] = 1; await c.put('./reminded.json', new Response(JSON.stringify(s))); } catch (e) {}
+  syncRemindersSoon();   // tells the server it was shown, so it isn't sent again
 }
 let remBusy = false, remIv = 0;
 async function remCheck() {
   if (remBusy || !activeEmail || !anyReminder()) return;
+  // with on-time reminders, the server's notification covers CARLELI in the background (no doubles)
+  if (document.visibilityState !== 'visible' && pushLive()) return;
   remBusy = true;
   try {
+    // "Snooze" tapped on a notification while offline: the service worker left it here
+    try { const c = await caches.open(REM_CACHE), res = await c.match('./snooze.json'); if (res) { const add = await res.json(), cur = jget(REM_SNOOZE, {}); Object.keys(add).forEach(i => { if (MAIN_MEALS.includes(i) || i === 'workout') cur[i] = +add[i]; }); ls.set(REM_SNOOZE, JSON.stringify(cur)); await c.delete('./snooze.json'); } } catch (e) {}
     const due = remDue(), fired = await remFiredSet(), snz = jget(REM_SNOOZE, {}), now = Date.now();
     let item = due.find(d => !fired.has(d.id));
     if (!item) {   // a snoozed reminder that's due again (it already counted as sent today)
@@ -4708,8 +4794,8 @@ async function remCheck() {
         const when = snz[id], k = todayKey(); delete snz[id]; ls.set(REM_SNOOZE, JSON.stringify(snz));
         let again = null;
         if (now - when < 3 * HOUR) {
-          if (id === 'workout' && upcomingSessions(0)[k]) again = { id, at: '', title: 'Workout reminder', body: 'Snoozed reminder: time for your workout.', url: './#week', cta: 'Start workout' };
-          else if (MAIN_MEALS.includes(id) && !mealsLogged(k).includes(id)) again = { id, at: '', title: `${MEALS[id]} time`, body: `Snoozed reminder: log your ${id}.`, url: './#food', meal: id, cta: `Log ${id}` };
+          if (id === 'workout' && upcomingSessions(0)[k]) again = remItem(id, '', true);
+          else if (MAIN_MEALS.includes(id) && !mealsLogged(k).includes(id)) again = remItem(id, '', true);
         }
         if (again) await remFire(again);
         return;
@@ -4756,12 +4842,25 @@ function stopAlarm() {
 }
 function alarmAction(a) {
   const it = alarmItem; stopAlarm(); alarmItem = null; if (!it) return;
-  if (a === 'snooze') { const s = jget(REM_SNOOZE, {}); s[it.id] = Date.now() + 10 * 60e3; ls.set(REM_SNOOZE, JSON.stringify(s)); toast(`Snoozed. We'll remind you at ${new Date(s[it.id]).toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' })}`); return; }
+  if (a === 'snooze') {
+    const at = Date.now() + 10 * 60e3, msg = `Snoozed. We'll remind you at ${new Date(at).toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' })}`;
+    if (it.id === 'test') { toast(msg); return; }
+    // on-time reminders: the server rings again even if CARLELI is closed; otherwise the app does
+    pushSnooze(it.id).then(done => { if (!done) { const s = jget(REM_SNOOZE, {}); s[it.id] = at; ls.set(REM_SNOOZE, JSON.stringify(s)); } });
+    toast(msg); return;
+  }
   if (a === 'go') { if (it.meal) openMeal(it.meal); else if (typeof startToday === 'function') startToday(); else page('week'); }
 }
 // sound needs one tap on the page first: any tap unlocks it for later alarms
 document.addEventListener('pointerdown', () => { if (anyReminder()) unlockAudio(); }, { capture: true, passive: true });
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') remCheck(); });
+// an on-time reminder arrived while CARLELI is on screen: show the full-screen alarm instead
+function alarmFromPush(items) {
+  if (!activeEmail || !Array.isArray(items) || !items.length || $('alarm')) return;
+  const x = items.find(i => i.id === 'workout' || MAIN_MEALS.includes(i.id)); if (!x) return;
+  const r = remCfg(), at = x.s ? '' : x.id === 'workout' ? r.time : r.meals[x.id].time;
+  showAlarm(remItem(x.id, at || '', !!x.s), !!r.alarm);
+}
 
 // daily calendar alarms for meals: ring even when the app is closed, on any phone
 function exportMealCalendar() {
@@ -4942,7 +5041,8 @@ window.addEventListener('resize', () => { clearTimeout(trendResizeT); trendResiz
    Workout and meal contents never leave the device (only dates and counts).
    ============================================================================ */
 var CLOUD = { url: 'https://pqdujrzjegfsejvuamzh.supabase.co', key: 'sb_publishable_SkGpFHUV-ZpVZ05bmhCaQQ_3e08N2Yp' };
-const APP_VERSION = '2.18';
+const APP_VERSION = '2.19';
+const VAPID_PUBLIC = 'BIpOBlisGL9SXclQ0hmY3jQnkTDQXNM9KqbD0lG2K7dQbILh5LIh7kimAK2Ji2zVfzmw6fyer5CbidQhS4mByso';   // public by design: phones use it to check reminders really come from CARLELI
 var CK = { device: 'carleli_device_v1', cfg: 'carleli_cloud_cfg_v1', cfgHash: 'carleli_cloud_cfg_hash_v1', status: 'carleli_cloud_status_v1_', ann: 'carleli_ann_seen_v1', grant: 'carleli_grant_applied_v1_', pending: 'carleli_pay_pending_v1_', history: 'carleli_cloud_history_v1' };
 const BASE_PRICES = { basic: CONFIG.plans.basic.price, pro: CONFIG.plans.pro.price };
 const BASE_TRIAL = CONFIG.trialDays;
