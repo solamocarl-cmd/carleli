@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-Ly3AK4GBsnuc0yultlnMydXs71J/k2b+HF9JyNwGzHE=' 'sha256-2SFXSOzt4R0rX9LUOV0PpPxBsXAw+n/P+Sn7PZhiW2w=' 'sha256-fyYcMZZckiAc2/UtTOuCfUMnd64vVP+ufvrXJrNdM/k=' 'sha256-Y75DKlVg1jYhzm7T+Tf86xGpSJ2DHLcORit0rd4O2aA='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https://i.ytimg.com; connect-src 'self' https://pqdujrzjegfsejvuamzh.supabase.co; frame-src https://www.youtube-nocookie.com https://www.youtube.com; media-src 'self' blob: data:; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-Ly3AK4GBsnuc0yultlnMydXs71J/k2b+HF9JyNwGzHE=' 'sha256-2SFXSOzt4R0rX9LUOV0PpPxBsXAw+n/P+Sn7PZhiW2w=' 'sha256-fyYcMZZckiAc2/UtTOuCfUMnd64vVP+ufvrXJrNdM/k=' 'sha256-gOWOZAzA5TneaFN4km9JqE7z/LVEHS35KBW9YkwOphI='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https://i.ytimg.com; connect-src 'self' https://pqdujrzjegfsejvuamzh.supabase.co; frame-src https://www.youtube-nocookie.com https://www.youtube.com; media-src 'self' blob: data:; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="theme-color" content="#0a0a0c">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -924,7 +924,8 @@ body.wo-open{overflow:hidden}
 .wo-done{height:64px;border-radius:20px;background:var(--red);color:#fff;font-size:18px;font-weight:800;display:flex;align-items:center;justify-content:center;gap:10px;box-shadow:0 14px 34px var(--red-line);transition:transform .15s,background .2s}
 .wo-done:active{transform:scale(.97);background:var(--red-2)}
 .wo-done svg{width:24px;height:24px}
-.wo-links{display:flex;justify-content:center;gap:8px}
+.wo-links{display:flex;justify-content:center;flex-wrap:wrap;gap:6px}
+.wo-links .wo-swap{color:var(--ink);background:var(--surface-2,rgba(255,255,255,.07));border:1px solid var(--line-2)}
 .wo-links button,.wo-skip{height:44px;padding:0 14px;border-radius:12px;color:var(--muted);font-size:14px;font-weight:700;display:inline-flex;align-items:center;justify-content:center;gap:7px}
 .wo-rest{align-items:center;justify-content:center;text-align:center}
 .wo-rest .r-label{margin-top:auto;color:var(--red)}
@@ -3583,9 +3584,11 @@ function rankAlternatives(orig, { equip = 'any', exclude = new Set() } = {}) {
   return out.sort((a, b) => b.score - a.score).slice(0, 6);
 }
 let replaceEquip = 'any';
-function openReplaceSheet(item) {
+// opt.workout: opened from workout mode (no library browse there; sets already done are kept)
+function openReplaceSheet(item, opt = {}) {
   const orig = findExercise(item.exerciseId) || findExercise(item.name) || { ...item, gear: item.gear || '' };
-  const inSession = new Set(peekWeek(keyWeek()).filter(z => groupKey(z) === groupKey(item)).map(z => z.name));
+  const inSession = new Set(peekWeek(opt.wk || keyWeek()).filter(z => groupKey(z) === groupKey(item) && !z.skipped).map(z => z.name));
+  const logged = item.sets.filter(setLogged).length;
   const alts = rankAlternatives(orig, { equip: replaceEquip, exclude: inSession });
   const chips = [['any', 'Anything free'], ['dumbbell', 'Dumbbells'], ['cable', 'Cable'], ['machine', 'Machine'], ['barbell', 'Barbell'], ['bodyweight', 'Bodyweight'], ['band', 'Band']];
   openSheet(`Replace ${item.name}`, `
@@ -3593,13 +3596,17 @@ function openReplaceSheet(item) {
     <div class="chips" style="margin:0 -18px 14px;padding:2px 18px 4px">${chips.map(([k, l]) => `<button class="chip ${replaceEquip === k ? 'active' : ''}" type="button" data-eq="${k}">${l}</button>`).join('')}</div>
     ${alts.length ? `<div class="alt-list">${alts.map((r, i) => `<div class="alt"><div class="alt-main"><div class="alt-top"><h4>${esc(r.x.name)}</h4>${i === 0 ? '<span class="pill gold">Best match</span>' : ''}</div><ul>${r.reasons.slice(0, 3).map(t => `<li>${esc(t)}</li>`).join('')}</ul><p class="alt-cue">${esc(r.x.cue)}</p></div><button class="btn btn-primary btn-xs" type="button" data-use="${esc(r.x.id)}">Use</button></div>`).join('')}</div>`
       : `<div class="card empty" style="padding:24px 16px"><h3>No good match with that equipment</h3><p>Try “Anything free”, browse the library, or skip this exercise today.</p></div>`}
-    <button class="btn btn-ghost btn-block" type="button" data-browse style="margin-top:10px">Browse the full library instead</button>`, body => {
-    body.querySelectorAll('[data-eq]').forEach(b => b.onclick = () => { replaceEquip = b.dataset.eq; openReplaceSheet(item); });
-    body.querySelector('[data-browse]').onclick = () => { replacingId = item.id; libCategory = 'All'; closeSheet(); page('library'); };
+    ${opt.workout ? '' : '<button class="btn btn-ghost btn-block" type="button" data-browse style="margin-top:10px">Browse the full library instead</button>'}`, body => {
+    body.querySelectorAll('[data-eq]').forEach(b => b.onclick = () => { replaceEquip = b.dataset.eq; openReplaceSheet(item, opt); });
+    const br = body.querySelector('[data-browse]'); if (br) br.onclick = () => { replacingId = item.id; libCategory = 'All'; closeSheet(); page('library'); };
     body.querySelectorAll('[data-use]').forEach(b => b.onclick = async () => {
       const c = findExercise(b.dataset.use); if (!c) return;
-      const ok = await confirmDialog({ title: `Swap to ${c.name}?`, text: `Start lighter than you used on ${item.name}: weights don't carry over between exercises. Your ${item.sets.length} sets stay, with their entries cleared. ${item.name} is kept in your history.`, ok: 'Swap' });
-      if (ok) swapLog(item, c);
+      const left = Math.max(1, item.sets.length - logged);
+      const text = opt.workout && logged
+        ? `Your ${logged} set${logged === 1 ? '' : 's'} of ${item.name} stay saved. The other ${left} set${left === 1 ? '' : 's'} switch to ${c.name}. Start lighter: weights don't carry over between exercises.`
+        : `Start lighter than you used on ${item.name}: weights don't carry over between exercises. Your ${item.sets.length} sets stay, with their entries cleared. ${item.name} is kept in your history.`;
+      const ok = await confirmDialog({ title: `Swap to ${c.name}?`, text, ok: 'Swap' });
+      if (ok) { if (opt.workout) woSwap(item, c); else swapLog(item, c); }
     });
   });
 }
@@ -4478,6 +4485,7 @@ function resumeRest() {
    the 1:30 rest right there, full screen; when it ends the phone vibrates and
    beeps and the next set comes up by itself. Sets are saved to My Week as you go,
    so closing it (or the phone) never loses anything, and it reopens where you were.
+   "Replace" swaps the current exercise for a ranked alternative without leaving.
    ============================================================================ */
 const WO_KEY = 'carleli_workout_v1';
 let wo = null, woTick = 0;
@@ -4562,7 +4570,7 @@ function woRender() {
     <p class="wo-hint">${hint || '&nbsp;'}</p>
     <div class="wo-foot">
       <button type="button" class="wo-done" data-wo="done">${ic('check')}<span>Done · Set ${s + 1}</span></button>
-      <div class="wo-links"><button type="button" data-wo="howto">${ic('play', 'ic-sm')}How to</button><button type="button" data-wo="skipex">Skip exercise</button></div>
+      <div class="wo-links"><button type="button" data-wo="howto">${ic('play', 'ic-sm')}How to</button><button type="button" class="wo-swap" data-wo="replace">${ic('swap', 'ic-sm')}Replace</button><button type="button" data-wo="skipex">Skip</button></div>
     </div>
   </div>`;
 }
@@ -4607,6 +4615,7 @@ function woClick(e) {
   }
   if (a === 'done') return woDoneSet();
   if (a === 'howto') return openDemo(p.x);
+  if (a === 'replace') { replaceEquip = 'any'; return openReplaceSheet(p.x, { workout: true, wk: wo.wk }); }
   if (a === 'skipex') { p.x.skipped = true; save(); toast(`${p.x.name} skipped. You can undo it in My Week.`); stopRest(); return woRender(); }
 }
 function woDoneSet() {
@@ -4619,6 +4628,24 @@ function woDoneSet() {
   if (nx.done) { stopRest(); try { navigator.vibrate?.([120, 80, 120, 80, 300]); } catch (e) {} return woRender(); }
   if (x.done) toast(`${x.name} complete`, 'ok');
   startRest(REST_SECONDS, nx.x === x ? `Set ${nx.s + 1} of ${x.sets.length} · ${x.name}` : `${nx.x.name} · Set 1 of ${nx.x.sets.length}`);
+}
+// "Replace" in workout mode: station taken or the exercise doesn't suit today. Sets already done
+// stay with the original exercise; the remaining sets move to the new one, right where it was.
+function woSwap(x, c) {
+  if (!wo) return;
+  const logged = x.sets.filter(setLogged);
+  if (!logged.length) {
+    Object.assign(x, { replacedFrom: x.replacedFrom || x.name, exerciseId: c.id, name: c.name, group: c.group, muscle: c.muscle, movementType: c.movementType, video: c.video || '', sets: Array.from({ length: Math.max(1, x.sets.length) }, () => ({ reps: '', weight: '' })), done: false, effort: '', progDecision: '' });
+  } else {
+    const left = Math.max(1, x.sets.length - logged.length);
+    x.sets = logged; x.done = true;
+    const n = newLogItem(c, { sets: left, reps: x.targetReps || '8–12', date: x.date, sessionLabel: x.sessionLabel || '', sessionId: x.sessionId || '' });
+    n.date = x.date; n.replacedFrom = x.name;
+    const list = weekData(wo.wk).items, i = list.indexOf(x);
+    list.splice(i < 0 ? list.length : i + 1, 0, n);
+  }
+  save(); closeSheet(); stopRest(); woRender();
+  toast(`Swapped to ${c.name}`, 'ok');
 }
 function closeWorkout(finished) {
   wo = null; try { ls.del(WO_KEY); } catch (e) {}
@@ -5041,7 +5068,7 @@ window.addEventListener('resize', () => { clearTimeout(trendResizeT); trendResiz
    Workout and meal contents never leave the device (only dates and counts).
    ============================================================================ */
 var CLOUD = { url: 'https://pqdujrzjegfsejvuamzh.supabase.co', key: 'sb_publishable_SkGpFHUV-ZpVZ05bmhCaQQ_3e08N2Yp' };
-const APP_VERSION = '2.19';
+const APP_VERSION = '2.20';
 const VAPID_PUBLIC = 'BIpOBlisGL9SXclQ0hmY3jQnkTDQXNM9KqbD0lG2K7dQbILh5LIh7kimAK2Ji2zVfzmw6fyer5CbidQhS4mByso';   // public by design: phones use it to check reminders really come from CARLELI
 var CK = { device: 'carleli_device_v1', cfg: 'carleli_cloud_cfg_v1', cfgHash: 'carleli_cloud_cfg_hash_v1', status: 'carleli_cloud_status_v1_', ann: 'carleli_ann_seen_v1', grant: 'carleli_grant_applied_v1_', pending: 'carleli_pay_pending_v1_', history: 'carleli_cloud_history_v1' };
 const BASE_PRICES = { basic: CONFIG.plans.basic.price, pro: CONFIG.plans.pro.price };
