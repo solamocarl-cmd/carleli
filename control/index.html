@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-rZvmim/6YoCbClKiMhZlpsovNkxVpsMAeiUrZf5L1Ok=' 'sha256-2SFXSOzt4R0rX9LUOV0PpPxBsXAw+n/P+Sn7PZhiW2w=' 'sha256-mnWeLwkNs0uEaETtF3nYf0Lzig+HdACCOltxEGBFR3o='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self' https://pqdujrzjegfsejvuamzh.supabase.co; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-rZvmim/6YoCbClKiMhZlpsovNkxVpsMAeiUrZf5L1Ok=' 'sha256-2SFXSOzt4R0rX9LUOV0PpPxBsXAw+n/P+Sn7PZhiW2w=' 'sha256-odrNuycoguIYiTI7S53Cl1HvnK3iM6sPwHIEo3KKjsI='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self' https://pqdujrzjegfsejvuamzh.supabase.co; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <style id="antiFrame">html{visibility:hidden}
 *,*::before,*::after{touch-action:manipulation;touch-action:pan-x pan-y}
@@ -177,6 +177,8 @@ button.item:hover{background:var(--surface-2)}
 .st.trial{background:var(--blue-soft);color:var(--blue)}
 .st.basic{background:var(--green-soft);color:var(--green)}
 .st.pro{background:var(--gold-soft);color:var(--gold)}
+.st.free{background:var(--green-soft);color:var(--green);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--green) 40%,transparent)}
+.btn-free{background:var(--green-soft);color:var(--green);border:1px solid color-mix(in srgb,var(--green) 35%,transparent)}
 .st.expired{background:var(--surface-3);color:var(--muted)}
 .past-note{display:flex;align-items:center;gap:12px;margin:-4px 0 14px;padding:12px 14px;border-radius:14px;background:var(--surface);border:1px solid var(--line-2)}
 .past-note p{flex:1;margin:0;font-size:12.5px;line-height:1.45;color:var(--muted)}
@@ -261,6 +263,7 @@ button.item:hover{background:var(--surface-2)}
   <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></symbol>
   <symbol id="i-lock" viewBox="0 0 24 24"><rect x="4.5" y="10.5" width="15" height="10" rx="2"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/></symbol>
   <symbol id="i-unlock" viewBox="0 0 24 24"><rect x="4.5" y="10.5" width="15" height="10" rx="2"/><path d="M8 10.5V7.5a4 4 0 0 1 7.7-1.5"/></symbol>
+  <symbol id="i-gift" viewBox="0 0 24 24"><rect x="3.5" y="8" width="17" height="4.5" rx="1"/><path d="M5 12.5v8h14v-8M12 8v12.5M12 8c-1-3.6-5.5-4.6-5.5-1.8C6.5 8 10 8 12 8zm0 0c1-3.6 5.5-4.6 5.5-1.8C17.5 8 14 8 12 8z"/></symbol>
   <symbol id="i-crown" viewBox="0 0 24 24"><path d="M3 8l4.5 4L12 5l4.5 7L21 8l-2 11H5z"/></symbol>
   <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></symbol>
   <symbol id="i-logout" viewBox="0 0 24 24"><path d="M15 4h4a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1h-4M10 17l5-5-5-5M15 12H3"/></symbol>
@@ -661,17 +664,19 @@ function statusOf(c) {
   const now = Date.now();
   if (c.blocked) return { k: 'blocked', label: 'Blocked' };
   const pu = ts(c.paid_until), te = ts(c.trial_ends), gu = ts(c.grant_until);
-  if (gu > now && ts(c.grant_at) > ts(c.last_seen)) return { k: 'activating', label: 'Approved · not opened yet', until: gu, plan: c.grant_plan };
+  if (gu > now && ts(c.grant_at) > ts(c.last_seen)) return { k: 'activating', label: 'Approved · not opened yet', until: gu, plan: c.grant_plan, free: !!c.free };
   if (c.access_cutoff && ts(c.access_cutoff) > ts(c.last_seen)) return { k: 'expired', label: 'Ended' };
-  if (c.status === 'active' && pu > now) return { k: c.plan === 'pro' ? 'pro' : 'basic', label: (c.plan === 'pro' ? 'Pro' : 'Basic') + (c.canceled ? ' · cancelled' : ''), until: pu, plan: c.plan === 'pro' ? 'pro' : 'basic' };
+  if (c.status === 'active' && pu > now) return { k: c.plan === 'pro' ? 'pro' : 'basic', label: c.free ? 'Free ' + (c.plan === 'pro' ? 'Pro' : 'Basic') : (c.plan === 'pro' ? 'Pro' : 'Basic') + (c.canceled ? ' · cancelled' : ''), until: pu, plan: c.plan === 'pro' ? 'pro' : 'basic', free: !!c.free };
   if (c.status === 'trialing' && te > now) return { k: 'trial', label: 'Free trial', until: te };
   return { k: 'expired', label: pu || te ? 'Expired' : 'No plan' };
 }
-const stChip = s => `<span class="st ${s.k}">${esc(s.k === 'activating' ? 'Activating' : s.label)}</span>`;
+const stChip = s => `<span class="st ${s.k}${s.free ? ' free' : ''}">${esc(s.k === 'activating' ? (s.free ? 'Free · activating' : 'Activating') : s.label)}</span>`;
+const forever = t => new Date(ts(t)).getFullYear() >= 2090;
 function untilLine(c, s) {
   if (s.k === 'blocked') return 'Blocked' + (c.block_reason ? ' · ' + c.block_reason : '');
   if (s.k === 'trial') return `Trial ends ${fmtDate(s.until)}`;
-  if (s.k === 'activating') return `${s.plan === 'pro' ? 'Pro' : 'Basic'} until ${fmtDate(s.until)} · waiting for their app to open`;
+  if (s.k === 'activating') return `${s.free ? 'Free ' : ''}${s.plan === 'pro' ? 'Pro' : 'Basic'} ${forever(s.until) ? 'with no end date' : 'until ' + fmtDate(s.until)} · waiting for their app to open`;
+  if ((s.k === 'basic' || s.k === 'pro') && s.free) return forever(s.until) ? 'Free · no end date' : `Free until ${fmtDate(s.until)}`;
   if (s.k === 'basic' || s.k === 'pro') return `Paid through ${fmtDate(s.until)}`;
   return c.paid_until ? `Ended ${fmtDate(c.paid_until)}` : c.trial_ends ? `Trial ended ${fmtDate(c.trial_ends)}` : 'No membership';
 }
@@ -780,7 +785,7 @@ function serverClients() {
   }, 300);
   return null;
 }
-const FILTERS = { all: 'All', trial: 'Free trial', paying: 'Paying', soon: 'Ending soon', expired: 'Expired', blocked: 'Blocked' };
+const FILTERS = { all: 'All', trial: 'Free trial', paying: 'Paying', free: 'Free', soon: 'Ending soon', expired: 'Expired', blocked: 'Blocked' };
 function renderClients() {
   const el = $('p-clients');
   if (!el.dataset.ready) {
@@ -806,7 +811,8 @@ function drawClients() {
   const match = ({ c, s }) => {
     if (cSearch && !(`${c.name} ${c.email}`.toLowerCase().includes(cSearch))) return false;
     if (cFilter === 'trial') return s.k === 'trial';
-    if (cFilter === 'paying') return s.k === 'basic' || s.k === 'pro' || s.k === 'activating';
+    if (cFilter === 'paying') return (s.k === 'basic' || s.k === 'pro' || s.k === 'activating') && !s.free;
+    if (cFilter === 'free') return (s.k === 'basic' || s.k === 'pro' || s.k === 'activating') && s.free;
     if (cFilter === 'soon') return (s.k === 'basic' || s.k === 'pro' || s.k === 'trial') && s.until - now < 3 * DAY;
     if (cFilter === 'expired') return s.k === 'expired';
     if (cFilter === 'blocked') return s.k === 'blocked';
@@ -859,11 +865,13 @@ async function openClient(email) {
       <div><span>Last workout</span><b>${c.last_active ? fmtDate(c.last_active + 'T12:00:00+08:00') : '—'}</b></div>
       ${c.source !== 'app' ? `<div><span>Added</span><b>${c.source === 'manual' ? 'By you' : 'From their phone’s history'}</b></div>` : ''}
       <div><span>Devices</span><b id="cdDev">…</b></div>
+      <div><span>Invited friends</span><b id="cdRef">…</b></div>
       <div><span>Goal</span><b>${esc(c.goal || '—')}</b></div>
       <div><span>Lifting level</span><b>${esc(c.level ? c.level[0].toUpperCase() + c.level.slice(1) : '—')}</b></div>
     </div>
     <div class="acts-grid">
       <button class="btn btn-primary wide" data-a="grant">${ic('crown', 'ic-sm')}${s.k === 'basic' || s.k === 'pro' ? 'Renew or change plan' : 'Give access'}</button>
+      ${c.free && (s.k === 'basic' || s.k === 'pro' || s.k === 'activating') ? `<button class="btn btn-secondary wide" data-a="unfree">${ic('gift', 'ic-sm')}Remove free access</button>` : `<button class="btn btn-free wide" data-a="free">${ic('gift', 'ic-sm')}Make free</button>`}
       <button class="btn btn-secondary" data-a="mail">${ic('mail', 'ic-sm')}Email</button>
       ${c.blocked ? `<button class="btn btn-secondary" data-a="unblock">${ic('unlock', 'ic-sm')}Unblock</button>` : `<button class="btn btn-danger" data-a="block">${ic('lock', 'ic-sm')}Block</button>`}
       ${s.k === 'basic' || s.k === 'pro' || s.k === 'trial' || s.k === 'activating' ? `<button class="btn btn-danger wide" data-a="end">${ic('stop', 'ic-sm')}End access now</button>` : ''}
@@ -879,6 +887,11 @@ async function openClient(email) {
       const a = e.target.closest('[data-a]')?.dataset.a, codeBtn = e.target.closest('[data-code]');
       if (codeBtn) return codeAction(codeBtn.dataset.act, +codeBtn.dataset.code, () => openClient(email));
       if (a === 'grant') openGrant({ email: c.email, name: c.name, plan: s.plan || c.plan || 'basic' });
+      if (a === 'free') openFree(c);
+      if (a === 'unfree') {
+        if (!await confirmBox('Remove free access?', `${esc(c.name || c.email)}’s free access ends right away and their app asks them to choose a plan. Their workout history is kept. You can make them free again any time.`, 'Remove free access', true)) return openClient(email);
+        if (await save(() => rpc('admin_end_access', { p_email: email }), 'Free access removed')) openClient(email);
+      }
       if (a === 'mail') openSend({ to: c.email, subject: 'CARLELI', body: `Hi ${c.name || ''},\n\n`, back: () => openClient(email) });
       if (a === 'note') { await save(() => api(`/rest/v1/clients?email=eq.${q(email)}`, { method: 'PATCH', body: { note: b.querySelector('#cNote').value.slice(0, 2000) }, prefer: 'return=representation' }), 'Note saved'); }
       if (a === 'block') {
@@ -896,10 +909,15 @@ async function openClient(email) {
   });
   try {
     const [devs, evs] = await Promise.all([api(`/rest/v1/devices?select=installed,platform,last_seen&email=eq.${q(email)}`), api(`/rest/v1/events?select=kind,at,meta&email=eq.${q(email)}&order=at.desc&limit=12`)]);
+    Promise.all([api(`/rest/v1/referrals?select=friend,at,counted_at&referrer=eq.${q(email)}&order=at.desc&limit=500`), api(`/rest/v1/referrals?select=referrer&friend=eq.${q(email)}`)]).then(([mine, by]) => {
+      const el = $('cdRef'); if (!el) return;
+      const n = mine.filter(r => r.counted_at).length, w = mine.length - n;
+      el.innerHTML = esc(mine.length ? `${n} counted${w ? ` · ${w} waiting` : ''}${c.ref_rewards ? ` · ${c.ref_rewards} reward${c.ref_rewards === 1 ? '' : 's'} given` : ''}` : 'None yet') + (by[0] ? `<div class="muted" style="font-size:12px;font-weight:500">Invited by ${esc(by[0].referrer)}</div>` : '');
+    }).catch(() => { const el = $('cdRef'); if (el) el.textContent = '—'; });
     const dv = $('cdDev'); if (dv) dv.textContent = devs.length ? `${devs.length} · ${devs.filter(d => d.installed).length ? 'installed' : 'browser'}${devs[0].platform ? ' · ' + devs[0].platform : ''}` : '—';
-    const EV = { open: 'Opened the app', signup: 'Signed up', install: 'Installed the app', redeem: 'Entered a code', cancel: 'Cancelled membership', resume: 'Resumed membership', level: 'Set lifting level', download: 'First opened the app' };
+    const EV = { open: 'Opened the app', signup: 'Signed up', install: 'Installed the app', redeem: 'Entered a code', cancel: 'Cancelled membership', resume: 'Resumed membership', level: 'Set lifting level', download: 'First opened the app', ref_join: 'Joined with a friend’s invite', ref_reward: 'Got an invite reward' };
     const evName = x => x.meta?.past ? (x.kind === 'open' ? 'Used the app' : x.kind === 'signup' ? 'Signed up' : EV[x.kind] || x.kind) : EV[x.kind] || x.kind;
-    const ev = $('cdEv'); if (ev) ev.innerHTML = evs.length ? evs.map(x => `<div class="mini"><div class="main">${esc(evName(x))}${x.meta?.code ? ' <span class="mono muted">' + esc(x.meta.code) + '</span>' : ''}</div><span class="muted" style="font-size:12px">${ago(x.at)}</span></div>`).join('') : '<p class="muted" style="font-size:13px">Nothing yet.</p>';
+    const ev = $('cdEv'); if (ev) ev.innerHTML = evs.length ? evs.map(x => `<div class="mini"><div class="main">${esc(evName(x))}${x.kind === 'ref_reward' && x.meta?.days ? ' · +' + esc(x.meta.days) + ' days' : ''}${x.meta?.code ? ' <span class="mono muted">' + esc(x.meta.code) + '</span>' : ''}</div><span class="muted" style="font-size:12px">${ago(x.at)}</span></div>`).join('') : '<p class="muted" style="font-size:13px">Nothing yet.</p>';
   } catch (e) {}
 }
 function codeRow(x) {
@@ -1015,6 +1033,42 @@ function openGrant({ email = '', name = '', plan = 'basic', months = 1, amount, 
   });
 }
 
+/* ------------------------------------------------------------------ make free */
+function openFree(c) {
+  const em = c.email; let P = c.plan === 'pro' ? 'pro' : 'basic', M = 0;   // 0 = no end date
+  const LENS = [[1, '1 mo'], [3, '3 mo'], [6, '6 mo'], [12, '1 yr'], [0, 'Forever']];
+  const untilOf = () => M ? untilFor(em, P, M) : endOfDay(new Date(2099, 11, 31));
+  openSheet('Make ' + (c.name || c.email) + ' free', `
+    <p class="muted" style="font-size:13.5px;margin-bottom:14px">They get full access without paying. Nothing is recorded as income. Their app switches on by itself the next time they open it, and shows <b>Free</b>.</p>
+    <div class="field"><span class="label">Plan</span><div class="seg" id="fPlan"><button type="button" data-v="basic">Basic</button><button type="button" data-v="pro">Pro</button></div></div>
+    <div class="field"><span class="label">How long</span><div class="seg" id="fLen">${LENS.map(([m, l]) => `<button type="button" data-v="${m}">${l}</button>`).join('')}</div></div>
+    <p class="hint" id="fUntil" style="margin:-4px 0 14px"></p>
+    <div class="err" id="fErr"></div>
+    <button class="btn btn-free btn-block" id="fGo">${ic('gift', 'ic-sm')}Make free</button>`, b => {
+    const sync = () => {
+      b.querySelectorAll('#fPlan button').forEach(x => x.classList.toggle('on', x.dataset.v === P));
+      b.querySelectorAll('#fLen button').forEach(x => x.classList.toggle('on', +x.dataset.v === M));
+      b.querySelector('#fUntil').innerHTML = M ? `Free ${P === 'pro' ? 'Pro' : 'Basic'} until <b>${fmtDate(untilOf())}</b>.` : `Free ${P === 'pro' ? 'Pro' : 'Basic'} with <b>no end date</b>. You can remove it any time.`;
+    };
+    b.querySelector('#fPlan').onclick = e => { const x = e.target.closest('[data-v]'); if (x) { P = x.dataset.v; sync(); } };
+    b.querySelector('#fLen').onclick = e => { const x = e.target.closest('[data-v]'); if (x) { M = +x.dataset.v; sync(); } };
+    sync();
+    b.querySelector('#fGo').onclick = async () => {
+      const err = b.querySelector('#fErr');
+      if (!D.secret) { err.textContent = 'The code secret is missing. Run the setup SQL again.'; return; }
+      const until = untilOf(), code = makeAccessCode(D.secret, em, until, P), btn = b.querySelector('#fGo');
+      btn.disabled = true; btn.textContent = 'Saving…';
+      try {
+        await rpc('admin_grant', { p_email: em, p_plan: P, p_until: until.toISOString(), p_code: code, p_amount: 0, p_ref: '', p_note: 'Free access', p_payment: null });
+        await loadAll(true);
+        if (!D.clients.find(x => x.email === em)?.free) { err.textContent = 'Access was given, but the “free” label needs the updated setup SQL. Run it in Supabase → SQL Editor.'; btn.disabled = false; btn.textContent = 'Make free'; return; }
+        toast(`${c.name || em} is now free`);
+        openClient(em);
+      } catch (e) { if (e.status !== 401) { err.textContent = e.message; btn.disabled = false; btn.textContent = 'Try again'; } }
+    };
+  });
+}
+
 /* ================================================================== PAYMENTS */
 let payView = 'pending', codeSearch = '';
 function renderPayments() {
@@ -1125,6 +1179,11 @@ function renderAccess() {
       <div class="set"><div class="main"><b>Free trial length</b><span>For new sign-ups. Current trials keep their dates.</span></div><div class="price-row"><input class="input" id="aTrial" type="number" min="0" max="60" value="${s.trial_days}" style="width:74px;text-align:center"><span class="muted">days</span></div></div>
       <button class="btn btn-secondary btn-sm" id="aTrialSave" style="margin-top:8px">Save trial length</button>
     </div>
+    <div class="card" id="refCard"><div class="card-head"><div><h2>Invite friends</h2><div class="muted" style="font-size:12.5px">${s.ref_on === undefined ? 'Run the updated setup SQL in Supabase to turn this on' : s.ref_on ? 'On: clients earn free days for inviting friends' : 'Off: the Share button still works, without rewards'}</div></div>${s.ref_on === undefined ? '' : sw('aRef', s.ref_on)}</div>
+      ${s.ref_on === undefined ? '' : `<div class="set"><div class="main"><b>Reward</b><span>A friend counts after they sign up with the link on their own phone and open the app again on another day.</span></div></div>
+      <div class="row2"><div class="field"><label for="aRefN">Friends needed</label><input class="input" id="aRefN" type="number" min="1" max="50" value="${+s.ref_needed || 5}"></div><div class="field"><label for="aRefD">Free days given</label><input class="input" id="aRefD" type="number" min="1" max="60" value="${+s.ref_days || 3}"></div></div>
+      <button class="btn btn-secondary btn-sm" id="aRefSave">Save reward</button>
+      <div class="sec-title">Top inviters</div><div id="refTop"><p class="muted" style="font-size:13px">Loading…</p></div>`}</div>
     <div class="card"><h2>Announcement</h2><div class="sub">A message at the top of every client’s home screen</div>
       <div class="field"><textarea class="input" id="aAnn" rows="2" maxlength="200" placeholder="e.g. No coaching replies on Dec 25. Merry Christmas!">${esc(s.announcement)}</textarea></div>
       <div class="row2"><button class="btn btn-primary btn-sm" id="aAnnSave">Publish</button><button class="btn btn-secondary btn-sm" id="aAnnClear" ${s.announcement ? '' : 'disabled'}>Remove</button></div></div>
@@ -1141,6 +1200,18 @@ function renderAccess() {
   $('aSign').onchange = e => patchSettings({ signups_open: e.target.checked }, e.target.checked ? 'Sign-ups open' : 'Sign-ups closed');
   $('aPro').onchange = e => patchSettings({ pro_open: e.target.checked }, e.target.checked ? 'Pro is available' : 'Pro hidden for new payments');
   $('aTrialSave').onclick = () => { const d = Math.round(+$('aTrial').value); if (!(d >= 0 && d <= 60)) return toast('Use 0 to 60 days', true); patchSettings({ trial_days: d }, `New trials: ${d} days`); };
+  if ($('aRef')) {
+    $('aRef').onchange = e => patchSettings({ ref_on: e.target.checked }, e.target.checked ? 'Invite rewards on' : 'Invite rewards off');
+    $('aRefSave').onclick = () => { const n = Math.round(+$('aRefN').value), d = Math.round(+$('aRefD').value); if (!(n >= 1 && n <= 50 && d >= 1 && d <= 60)) return toast('Use 1 to 50 friends and 1 to 60 days', true); patchSettings({ ref_needed: n, ref_days: d }, `Every ${n} friends = ${d} free days`); };
+    api('/rest/v1/referrals?select=referrer,counted_at&order=at.desc&limit=5000').then(rows => {
+      const el = $('refTop'); if (!el) return;
+      const by = {}; rows.forEach(r => { const x = by[r.referrer] || (by[r.referrer] = { n: 0, w: 0 }); r.counted_at ? x.n++ : x.w++; });
+      const top = Object.entries(by).sort((a, b) => b[1].n - a[1].n || b[1].w - a[1].w).slice(0, 5);
+      const total = rows.filter(r => r.counted_at).length;
+      el.innerHTML = top.length ? `<p class="muted" style="font-size:13px;margin-bottom:6px">${total} friend${total === 1 ? '' : 's'} joined through invites${rows.length > total ? ` · ${rows.length - total} waiting` : ''}</p>` + top.map(([e, x]) => `<button class="mini" style="width:100%;text-align:left" data-ref-email="${esc(e)}"><div class="main">${esc(D.clients.find(c => c.email === e)?.name || e)}<div class="muted" style="font-size:12px">${x.n} counted${x.w ? ` · ${x.w} waiting` : ''}</div></div>${ic('chev', 'ic-sm')}</button>`).join('') : '<p class="muted" style="font-size:13px">No invites yet. Clients share from the app’s home screen.</p>';
+      el.onclick = ev => { const b = ev.target.closest('[data-ref-email]'); if (b) openClient(b.dataset.refEmail); };
+    }).catch(() => { const el = $('refTop'); if (el) el.innerHTML = '<p class="muted" style="font-size:13px">Couldn’t load invites.</p>'; });
+  }
   $('aAnnSave').onclick = () => patchSettings({ announcement: $('aAnn').value.trim().slice(0, 200) }, $('aAnn').value.trim() ? 'Announcement published' : 'Announcement removed');
   $('aAnnClear').onclick = () => patchSettings({ announcement: '' }, 'Announcement removed');
   $('aMaint').onchange = async e => {
