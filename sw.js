@@ -4,10 +4,11 @@
 //    • on-time reminders: the coach's server sends "lunch is due" at the exact minute (push), and
 //      this worker writes the words (names and workouts never leave the phone)
 //    • without them: periodic background sync on Android, or a nudge from the open app
-const CACHE = 'carleli-v2.21';
+const CACHE = 'carleli-v2.22';
 const REM = 'carleli-reminders';
 const ASSETS = ['./', './index.html', './manifest.webmanifest', './icon.svg', './icon-192.png', './icon-512.png', './icon-maskable-512.png', './apple-touch-icon.png'];
-self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(ASSETS)).then(() => self.skipWaiting())); });
+const LATER = ['./gcash-qr.jpg'];   // cached in the background so paying works offline; never blocks the install
+self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(ASSETS).then(() => { LATER.forEach(u => c.add(u).catch(() => {})); })).then(() => self.skipWaiting())); });
 self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(keys => Promise.all(keys.filter(k => k !== CACHE && k !== REM).map(k => caches.delete(k)))).then(() => self.clients.claim())); });
 self.addEventListener('fetch', e => {
   const req = e.request;
