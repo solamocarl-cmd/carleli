@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-rZvmim/6YoCbClKiMhZlpsovNkxVpsMAeiUrZf5L1Ok=' 'sha256-2SFXSOzt4R0rX9LUOV0PpPxBsXAw+n/P+Sn7PZhiW2w=' 'sha256-odrNuycoguIYiTI7S53Cl1HvnK3iM6sPwHIEo3KKjsI='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self' https://pqdujrzjegfsejvuamzh.supabase.co; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-rZvmim/6YoCbClKiMhZlpsovNkxVpsMAeiUrZf5L1Ok=' 'sha256-2SFXSOzt4R0rX9LUOV0PpPxBsXAw+n/P+Sn7PZhiW2w=' 'sha256-GmV6inR3NKSOVRi+s2vNcehxI3JTts0aE99Xth4OIgo='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self' https://pqdujrzjegfsejvuamzh.supabase.co; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <style id="antiFrame">html{visibility:hidden}
 *,*::before,*::after{touch-action:manipulation;touch-action:pan-x pan-y}
@@ -153,6 +153,7 @@ nav.tabs button.on .ic{color:var(--red)}
 .hbar .track{height:10px;border-radius:5px;background:var(--surface-3);overflow:hidden}
 .hbar .fill{height:100%;border-radius:0 4px 4px 0;background:var(--bar)}
 .hbar .n{text-align:right;font-weight:700}
+.hbars.wide .hbar{grid-template-columns:minmax(150px,38%) 1fr 36px}
 .conv{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
 .conv span{font-size:12.5px;background:var(--surface-2);border:1px solid var(--line);border-radius:99px;padding:4px 10px;color:var(--ink-2)}
 
@@ -613,11 +614,17 @@ async function loadAll(quiet) {
     Object.assign(D, { stats, clients, payments, codes, promos, settings: settings[0], secret: secret[0]?.access_secret || '' });
     D.fullAt = Date.now(); cServer = null;
     render();
+    loadRetention();
     if (!quiet) toast('Up to date');
   } catch (e) { if (e.status !== 401) toast(e.message, true); }
   finally { loading = false; $('refreshBtn').disabled = false; }
 }
 $('refreshBtn').onclick = () => loadAll();
+async function loadRetention() {
+  try { D.ret = await rpc('admin_retention', { p_days: 28 }); }
+  catch (e) { D.ret = { missing: /admin_retention|not find|404/i.test(String(e.message || '')) || e.status === 404, error: true }; }
+  if ($('retCard')) renderRetention();
+}
 
 /* With thousands of clients, reloading everything every minute would use up the database's free
    monthly data allowance. The automatic refresh only fetches what changed since the last load;
@@ -725,11 +732,38 @@ function renderHome() {
     <div class="card"><h2>Memberships</h2><div class="sub">Everyone who has signed up, right now</div>
       <div class="hbars">${[['Free trial', s.trialing], ['Basic', s.basic], ['Pro', s.pro], ['Expired', s.expired], ['Blocked', s.blocked]].map(([l, n]) => `<div class="hbar"><span>${l}</span><div class="track"><div class="fill" style="width:${s.clients ? Math.max(n ? 3 : 0, n / s.clients * 100) : 0}%"></div></div><span class="n tnum">${n}</span></div>`).join('')}</div>
       <div class="conv"><span>${pct(s.clients, s.downloads)} of downloads sign up</span><span>${pct(paying, s.clients)} of clients are paying</span></div>
-    </div>`;
+    </div>
+    <div class="card" id="retCard"></div>`;
   $('p-home').querySelector('[data-go]')?.addEventListener('click', () => go('payments'));
   $('metricSeg').onclick = e => { const b = e.target.closest('[data-m]'); if (!b) return; metric = b.dataset.m; store.set('metric', metric); renderHome(); };
   $('tblBtn').onclick = () => { showTable = !showTable; renderHome(); };
   drawChart();
+  renderRetention();
+}
+/* "Do new users come back?" — phones first opened in the last 28 days */
+const KICK_NAMES = { plan: 'Chose a program', workout: 'Finished a first workout', food: 'Logged 2 meals in a day', remind: 'Turned on a reminder', second: 'Trained a second day', beat: 'Beat last time', share: 'Shared a win' };
+function renderRetention() {
+  const el = $('retCard'); if (!el) return;
+  const R = D.ret, head = `<h2>Do new users come back?</h2><div class="sub">Phones that first opened the app in the last 28 days</div>`;
+  if (!R) { el.innerHTML = head + '<p class="muted" style="font-size:13px">Loading…</p>'; return; }
+  if (R.error) { el.innerHTML = head + `<p class="muted" style="font-size:13px">${R.missing ? 'Run the updated <b>supabase-setup.sql</b> once in Supabase → SQL Editor to see this.' : 'Couldn’t load this right now. Tap refresh to try again.'}</p>`; return; }
+  const g = R.groups || {}, A = g.all || {}, rate = (y, b) => b ? Math.round(y / b * 100) + '%' : '—';
+  if (!A.new_users) { el.innerHTML = head + '<p class="muted" style="font-size:13px">No new phones in the last 28 days yet.</p>'; return; }
+  const row = (k, label) => { const x = g[k]; if (!x || !x.new_users) return ''; return `<tr><td>${label}</td><td class="n tnum">${x.new_users}</td><td class="n tnum">${rate(x.d1_yes, x.d1_base)}</td><td class="n tnum">${rate(x.wk_yes, x.wk_base)}</td><td class="n tnum">${rate(x.d7_yes, x.wk_base)}</td><td class="n tnum">${rate(x.trained, x.new_users)}</td></tr>`; };
+  const kick = R.kick || {}, kmax = Math.max(1, A.new_users);
+  el.innerHTML = head + `
+    <div class="kpis" style="margin-bottom:14px">
+      <div class="kpi"><div class="k">Came back the next day</div><div class="v tnum">${rate(A.d1_yes, A.d1_base)}</div><div class="d">${A.d1_yes || 0} of ${A.d1_base || 0} phones</div></div>
+      <div class="kpi"><div class="k">Came back within a week</div><div class="v tnum">${rate(A.wk_yes, A.wk_base)}</div><div class="d">${A.wk_yes || 0} of ${A.wk_base || 0} phones</div></div>
+      <div class="kpi"><div class="k">Still using after a week</div><div class="v tnum">${rate(A.d7_yes, A.wk_base)}</div><div class="d">opened on day 7 or later</div></div>
+      <div class="kpi"><div class="k">Finished a workout</div><div class="v tnum">${rate(A.trained, A.new_users)}</div><div class="d">${R.workouts || 0} workout${R.workouts === 1 ? '' : 's'} · ${R.shares || 0} win${R.shares === 1 ? '' : 's'} shared</div></div>
+    </div>
+    <div class="tbl-wrap"><table class="tbl"><thead><tr><th></th><th class="n">New</th><th class="n">Next day</th><th class="n">Week</th><th class="n">Day 7+</th><th class="n">Trained</th></tr></thead><tbody>
+      ${row('installed', 'Installed app')}${row('browser', 'Browser only')}
+      ${(R.cohorts || []).map(c => `<tr><td>Week of ${fmtDay(c.week + 'T12:00:00+08:00')}</td><td class="n tnum">${c.new_users}</td><td class="n tnum">${rate(c.d1_yes, c.d1_base)}</td><td class="n tnum">${rate(c.wk_yes, c.wk_base)}</td><td class="n tnum">${rate(c.d7_yes, c.wk_base)}</td><td class="n tnum">${rate(c.trained, c.new_users)}</td></tr>`).join('')}
+    </tbody></table></div>
+    ${Object.keys(kick).length ? `<h3 style="font-size:14px;margin:16px 0 8px">7-Day Kickstart steps done</h3><div class="hbars wide">${Object.keys(KICK_NAMES).map(k => `<div class="hbar"><span>${KICK_NAMES[k]}</span><div class="track"><div class="fill" style="width:${Math.min(100, (kick[k] || 0) / kmax * 100)}%"></div></div><span class="n tnum">${kick[k] || 0}</span></div>`).join('')}</div>` : ''}
+    <p class="muted" style="font-size:12px;margin-top:12px">“Next day” and “Week” only count phones old enough to have had the chance. Compare the weeks to see if changes help. A rate shows — until there’s enough data.</p>`;
 }
 function drawChart() {
   const box = $('chartBox'), data = D.stats.daily || [];
@@ -915,7 +949,7 @@ async function openClient(email) {
       el.innerHTML = esc(mine.length ? `${n} counted${w ? ` · ${w} waiting` : ''}${c.ref_rewards ? ` · ${c.ref_rewards} reward${c.ref_rewards === 1 ? '' : 's'} given` : ''}` : 'None yet') + (by[0] ? `<div class="muted" style="font-size:12px;font-weight:500">Invited by ${esc(by[0].referrer)}</div>` : '');
     }).catch(() => { const el = $('cdRef'); if (el) el.textContent = '—'; });
     const dv = $('cdDev'); if (dv) dv.textContent = devs.length ? `${devs.length} · ${devs.filter(d => d.installed).length ? 'installed' : 'browser'}${devs[0].platform ? ' · ' + devs[0].platform : ''}` : '—';
-    const EV = { open: 'Opened the app', signup: 'Signed up', install: 'Installed the app', redeem: 'Entered a code', cancel: 'Cancelled membership', resume: 'Resumed membership', level: 'Set lifting level', download: 'First opened the app', ref_join: 'Joined with a friend’s invite', ref_reward: 'Got an invite reward' };
+    const EV = { open: 'Opened the app', signup: 'Signed up', install: 'Installed the app', redeem: 'Entered a code', cancel: 'Cancelled membership', resume: 'Resumed membership', level: 'Set lifting level', download: 'First opened the app', ref_join: 'Joined with a friend’s invite', ref_reward: 'Got an invite reward', workout: 'Finished a workout', kick_done: 'Did a Kickstart step', win_share: 'Shared a win picture' };
     const evName = x => x.meta?.past ? (x.kind === 'open' ? 'Used the app' : x.kind === 'signup' ? 'Signed up' : EV[x.kind] || x.kind) : EV[x.kind] || x.kind;
     const ev = $('cdEv'); if (ev) ev.innerHTML = evs.length ? evs.map(x => `<div class="mini"><div class="main">${esc(evName(x))}${x.kind === 'ref_reward' && x.meta?.days ? ' · +' + esc(x.meta.days) + ' days' : ''}${x.meta?.code ? ' <span class="mono muted">' + esc(x.meta.code) + '</span>' : ''}</div><span class="muted" style="font-size:12px">${ago(x.at)}</span></div>`).join('') : '<p class="muted" style="font-size:13px">Nothing yet.</p>';
   } catch (e) {}

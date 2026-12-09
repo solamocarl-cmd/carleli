@@ -4,7 +4,7 @@
 //    • on-time reminders: the coach's server sends "lunch is due" at the exact minute (push), and
 //      this worker writes the words (names and workouts never leave the phone)
 //    • without them: periodic background sync on Android, or a nudge from the open app
-const CACHE = 'carleli-v2.24';
+const CACHE = 'carleli-v2.25';
 const REM = 'carleli-reminders';
 const ASSETS = ['./', './index.html', './manifest.webmanifest', './icon.svg', './icon-192.png', './icon-512.png', './icon-maskable-512.png', './apple-touch-icon.png'];
 const LATER = ['./gcash-qr.jpg'];   // cached in the background so paying works offline; never blocks the install
@@ -29,7 +29,7 @@ function note(cfg, id, key, snoozed, push) {
   if (push) o.actions = [{ action: 'snooze', title: 'Snooze 10 min' }, { action: 'go', title: meal ? `Log ${meal}` : 'Start workout' }];
   if (meal) return [`${MEALS[meal]} time`, { body: snoozed ? `Snoozed reminder: log your ${meal}.` : `${cfg.name ? cfg.name + ', log' : 'Log'} your ${meal} in a few seconds. Your usual foods are one tap away.`, ...o }];
   const day = cfg.days && cfg.days[key];
-  return [day ? `Today: ${day.title}` : 'Workout reminder', { body: snoozed ? 'Snoozed reminder: time for your workout.' : day ? `${cfg.name ? cfg.name + ', ' : ''}${day.n} exercise${day.n === 1 ? '' : 's'} planned. Tap to start your workout.` : 'Time for your workout.', ...o }];
+  return [day ? `Today: ${day.title}` : 'Workout reminder', { body: snoozed ? 'Snoozed reminder: time for your workout.' : day ? `${cfg.name ? cfg.name + ', ' : ''}${day.n} exercise${day.n === 1 ? '' : 's'} planned. Tap to start your workout.${cfg.nudge && Array.isArray(cfg.nudge.days) && cfg.nudge.days.includes(key) ? ' ' + String(cfg.nudge.text || '').slice(0, 120) : ''}` : 'Time for your workout.', ...o }];
 }
 function pruneSent(sent, now) { const old = dayKey(new Date(now - 7 * 864e5)); Object.keys(sent).forEach(k => { if (k.slice(0, 10) < old) delete sent[k]; }); }
 
