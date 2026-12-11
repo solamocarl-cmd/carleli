@@ -4,7 +4,7 @@
 //    • on-time reminders: the coach's server sends "lunch is due" at the exact minute (push), and
 //      this worker writes the words (names and workouts never leave the phone)
 //    • without them: periodic background sync on Android, or a nudge from the open app
-const CACHE = 'carleli-v2.26';
+const CACHE = 'carleli-v2.26.1';
 const REM = 'carleli-reminders';
 const ELI = 'carleli-eli';   // Eli's voice (3 MB): kept across app updates; a new voice gets a new file name
 const ASSETS = ['./', './index.html', './manifest.webmanifest', './icon.svg', './icon-192.png', './icon-512.png', './icon-maskable-512.png', './apple-touch-icon.png'];
