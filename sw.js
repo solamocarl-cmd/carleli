@@ -4,16 +4,24 @@
 //    • on-time reminders: the coach's server sends "lunch is due" at the exact minute (push), and
 //      this worker writes the words (names and workouts never leave the phone)
 //    • without them: periodic background sync on Android, or a nudge from the open app
-const CACHE = 'carleli-v2.25';
+const CACHE = 'carleli-v2.26';
 const REM = 'carleli-reminders';
+const ELI = 'carleli-eli';   // Eli's voice (3 MB): kept across app updates; a new voice gets a new file name
 const ASSETS = ['./', './index.html', './manifest.webmanifest', './icon.svg', './icon-192.png', './icon-512.png', './icon-maskable-512.png', './apple-touch-icon.png'];
 const LATER = ['./gcash-qr.jpg'];   // cached in the background so paying works offline; never blocks the install
 self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(ASSETS).then(() => { LATER.forEach(u => c.add(u).catch(() => {})); })).then(() => self.skipWaiting())); });
-self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(keys => Promise.all(keys.filter(k => k !== CACHE && k !== REM).map(k => caches.delete(k)))).then(() => self.clients.claim())); });
+self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(keys => Promise.all(keys.filter(k => k !== CACHE && k !== REM && k !== ELI).map(k => caches.delete(k)))).then(() => self.clients.claim())); });
 self.addEventListener('fetch', e => {
   const req = e.request;
   const u = new URL(req.url);
   if (req.method !== 'GET' || u.origin !== location.origin || u.pathname.includes('/control/')) return;   // the coach's Control Center has its own worker
+  if (/\/eli\/voice-\d+\.bin$/.test(u.pathname)) {   // cache first: downloaded once, then offline
+    e.respondWith(caches.open(ELI).then(c => c.match(req).then(hit => hit || fetch(req).then(res => {
+      if (res.ok) { const copy = res.clone(); c.keys().then(ks => Promise.all(ks.filter(k => k.url !== req.url).map(k => c.delete(k)))).then(() => c.put(req, copy)); }
+      return res;
+    }))));
+    return;
+  }
   e.respondWith(fetch(req).then(res => { const copy = res.clone(); caches.open(CACHE).then(c => c.put(req, copy)); return res; }).catch(() => caches.match(req).then(r => r || caches.match('./index.html'))));
 });
 
