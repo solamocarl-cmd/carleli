@@ -4,7 +4,7 @@
 //    • on-time reminders: the coach's server sends "lunch is due" at the exact minute (push), and
 //      this worker writes the words (names and workouts never leave the phone)
 //    • without them: periodic background sync on Android, or a nudge from the open app
-const CACHE = 'carleli-v2.27';
+const CACHE = 'carleli-v2.28';
 const REM = 'carleli-reminders';
 const ELI = 'carleli-eli';   // Eli's voice (7 MB): kept across app updates; a new voice gets a new file name
 const ASSETS = ['./', './index.html', './manifest.webmanifest', './icon.svg', './icon-192.png', './icon-512.png', './icon-maskable-512.png', './apple-touch-icon.png'];
@@ -17,7 +17,7 @@ self.addEventListener('fetch', e => {
   if (req.method !== 'GET' || u.origin !== location.origin || u.pathname.includes('/control/')) return;   // the coach's Control Center has its own worker
   if (/\/eli\/voice-\d+\.bin$/.test(u.pathname)) {   // cache first: downloaded once, then offline
     e.respondWith(caches.open(ELI).then(c => c.match(req).then(hit => hit || fetch(req).then(res => {
-      if (res.ok) { const copy = res.clone(); c.keys().then(ks => Promise.all(ks.filter(k => k.url !== req.url).map(k => c.delete(k)))).then(() => c.put(req, copy)); }
+      if (res.status === 200) { const copy = res.clone(); c.keys().then(ks => Promise.all(ks.filter(k => k.url !== req.url).map(k => c.delete(k)))).then(() => c.put(req, copy)); }
       return res;
     }))));
     return;
